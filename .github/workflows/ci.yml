@@ -64,7 +64,7 @@ jobs:
       # Includes tui/tests/docs.rs, which fails when doc/farm.1 or
       # doc/completions/ are out of date.
       - name: Test
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
 
       - name: PTY smoke test (verbose)
         if: runner.os != 'Windows'

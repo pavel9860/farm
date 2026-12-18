@@ -1,6 +1,8 @@
 //! Adversarial extract and pack jobs: link chains that leave the
 //! destination, and files swapped for links while an archive is written.
 
+#![cfg(unix)]
+
 mod jobs_common;
 mod vfs_common;
 

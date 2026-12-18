@@ -142,6 +142,7 @@ Both P3/P4 rounds were cut off mid-way by the weekly agent usage limit (Dec 17);
 committed its work, and the leftovers were reviewed, finished and merged by hand on Dec 18.
 
 Known gaps carried forward:
+- macOS: with a symlink and its target both shown in panels, FSEvents reports only one of the two spellings, so one panel may not refresh live (3 tests in `adv_watch.rs` are ignored there until fixed on a real Mac).
 - `[keys]` covers the panels screen only; the viewer, dialogs, overlays (bookmarks, jump box, tree),
   quick search and Alt+letter keep fixed keys. Bare printable keys can't be bound.
 - Terminals without the kitty keyboard protocol report Ctrl+M as Enter, so multi-rename is reached
