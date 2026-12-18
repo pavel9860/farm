@@ -412,10 +412,6 @@ fn setting_aside_a_corrupt_state_file_keeps_an_older_backup() {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "Windows bookmark backup gap; Windows gap, see PLAN.md"
-)]
 fn invalid_bookmark_entries_are_kept_in_a_backup_before_the_next_save() {
     let root = tempfile::tempdir().unwrap();
     let data = tempfile::tempdir().unwrap();

@@ -408,7 +408,6 @@ fn cancel_stops_opening_an_archive() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "7-Zip layout differs; Windows gap, see PLAN.md")]
 fn external_tool_reads_7z_when_installed() {
     let Some(tool) = farm_core::vfs::find_tool() else {
         eprintln!("skipped: no 7z/7zz/7za/bsdtar on PATH");

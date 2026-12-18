@@ -11,10 +11,6 @@ use std::thread;
 /// against another thread creating the destination: if both report
 /// success, the other thread's file was silently destroyed.
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "possible Windows rename race; Windows gap, see PLAN.md"
-)]
 fn rename_entry_never_clobbers_a_concurrently_created_file() {
     let tmp = tempfile::tempdir().unwrap();
     let rounds = 3000;

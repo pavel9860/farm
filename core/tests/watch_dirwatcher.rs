@@ -171,7 +171,6 @@ fn debounce_holds_back_and_then_delivers_the_last_change() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "Windows watcher gap; Windows gap, see PLAN.md")]
 fn deleting_or_renaming_the_watched_directory_is_reported_and_rewatchable() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path().join("cwd");
