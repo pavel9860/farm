@@ -172,14 +172,12 @@ fn command_line_editing_keys() {
     ctrl(&mut app, 'w');
     assert_eq!(app.command_line().text(), "ls ");
     ctrl(&mut app, '[');
-    let expected = format!("ls {}{}", dir.path().display(), std::path::MAIN_SEPARATOR);
+    let dir_text = format!("{}{}", dir.path().display(), std::path::MAIN_SEPARATOR);
+    let expected = format!("ls {}", farm_tui::shell::quote(&dir_text));
     assert_eq!(app.command_line().text(), expected);
     key(&mut app, KeyCode::Esc);
     alt(&mut app, ']');
-    assert_eq!(
-        app.command_line().text(),
-        format!("{}{}", dir.path().display(), std::path::MAIN_SEPARATOR)
-    );
+    assert_eq!(app.command_line().text(), farm_tui::shell::quote(&dir_text));
     key(&mut app, KeyCode::Home);
     key(&mut app, KeyCode::Delete);
     assert!(!app.command_line().text().starts_with('/'));
