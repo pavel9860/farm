@@ -55,15 +55,17 @@ fn rows_are_named_by_relative_path_with_a_parent_row() {
     assert_eq!(panel.cwd(), t.path());
     let shown = names(&panel);
     assert_eq!(shown[0], "..");
-    let mut rest = shown[1..].to_vec();
+    // Separators depend on how the test tree was joined; compare with '/'.
+    let mut rest: Vec<String> = shown[1..].iter().map(|n| n.replace('\\', "/")).collect();
     rest.sort();
-    let sep = std::path::MAIN_SEPARATOR;
-    let mut expected = vec![
-        format!("docs{sep}guide.md"),
-        format!("src{sep}deep"),
-        format!("src{sep}deep{sep}mod.rs"),
-        format!("src{sep}main.rs"),
-    ];
+    let mut expected: Vec<String> = [
+        "docs/guide.md",
+        "src/deep",
+        "src/deep/mod.rs",
+        "src/main.rs",
+    ]
+    .map(String::from)
+    .into();
     expected.sort();
     assert_eq!(rest, expected);
     let deep = panel
