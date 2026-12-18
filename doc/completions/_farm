@@ -1,0 +1,12 @@
+#compdef farm
+# zsh completion for farm
+_arguments -s \
+  '--theme=[colour theme]:theme:(darcula dark-umber grayscale mac-console dos claude-light claude-dark)' \
+  '--cwd-file=[on exit, write the active panel'\''s directory to this file]:file:_files' \
+  '(- *)--check-config[validate the config file and exit]' \
+  '(- *)--print-default-config[print the commented default config file]' \
+  '(- *)--completions=[print a shell completion script]:shell:(bash zsh fish)' \
+  '(- *)'{-h,--help}'[show help]' \
+  '(- *)'{-V,--version}'[show the version]' \
+  '1:left panel directory:_files -/' \
+  '2:right panel directory:_files -/'

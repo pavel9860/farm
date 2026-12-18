@@ -1,0 +1,66 @@
+[package]
+name = "farm-tui"
+version.workspace = true
+description = "Keyboard-first dual-pane terminal file manager in the Far Manager tradition"
+readme = "../README.md"
+keywords = ["file-manager", "tui", "terminal", "far-manager", "orthodox"]
+categories = ["command-line-utilities", "filesystem"]
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[lib]
+name = "farm_tui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "farm"
+path = "src/main.rs"
+
+[dependencies]
+farm-core = { path = "../core" }
+ratatui = "0.30"
+crossterm = "0.29"
+unicode-width = "0.2"
+unicode-segmentation = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+ratatui-image = { version = "12", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
+
+[dev-dependencies]
+farm-testkit = { path = "../testkit" }
+filetime = "0.2"
+tempfile = "3"
+proptest = "1"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+tar = { version = "0.4", default-features = false }
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+
+# Debian package metadata for `cargo deb -p farm-tui` (cargo-deb). Not
+# needed to build. Run `cargo build --release` first; the man page and
+# completions come from doc/ (kept current by tui/tests/docs.rs).
+[package.metadata.deb]
+name = "farm"
+maintainer = "MAINTAINER NAME <MAINTAINER@EXAMPLE.COM>"
+copyright = "farm contributors"
+extended-description = """\
+farm is an orthodox (two-panel) file manager for the terminal in the Far \
+Manager tradition: Far keys by default, background copy/move/delete with \
+progress and cancel, trash and undo, live folder watching, archives as \
+folders, a streaming viewer with syntax highlighting, image previews and a \
+git status column."""
+section = "utils"
+priority = "optional"
+depends = "$auto"
+recommends = "git"
+suggests = "zoxide, 7zip | p7zip-full, libarchive-tools"
+assets = [
+    ["target/release/farm", "usr/bin/", "755"],
+    ["../doc/farm.1", "usr/share/man/man1/farm.1", "644"],
+    ["../doc/completions/farm.bash", "usr/share/bash-completion/completions/farm", "644"],
+    ["../doc/completions/_farm", "usr/share/zsh/vendor-completions/_farm", "644"],
+    ["../doc/completions/farm.fish", "usr/share/fish/vendor_completions.d/farm.fish", "644"],
+    ["../README.md", "usr/share/doc/farm/README.md", "644"],
+    ["../CHANGELOG.md", "usr/share/doc/farm/CHANGELOG.md", "644"],
+]

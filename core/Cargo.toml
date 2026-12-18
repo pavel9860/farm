@@ -1,0 +1,55 @@
+[package]
+name = "farm-core"
+version.workspace = true
+description = "Core of the farm file manager: panels, jobs, viewer, VFS (no terminal I/O)"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+filetime = "0.2"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+notify = "9"
+unicode-width = "0.2"
+toml = { version = "1.2", default-features = false, features = ["std", "parse", "display", "serde"] }
+chrono = { version = "0.4", default-features = false, features = ["alloc"] }
+regex = "1"
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+blake3 = "1"
+tar = { version = "0.4", default-features = false }
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+bzip2 = "0.6"
+lzma-rust2 = { version = "0.26", default-features = false, features = ["std", "xz"] }
+ruzstd = "0.9"
+tempfile = "3"
+crc32fast = "1"
+syntect = { version = "5.3", default-features = false, features = ["parsing", "default-syntaxes", "regex-fancy"] }
+russh = { version = "0.66", default-features = false, features = ["ring", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+russh-sftp = "4"
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "sync", "io-util", "macros"] }
+zeroize = "1"
+hmac = "0.13"
+sha1-11 = { package = "sha1", version = "0.11" }
+data-encoding = "2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+trash = "5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+farm-testkit = { path = "../testkit" }
+lzma-rust2 = { version = "0.26", default-features = false, features = ["std", "xz", "encoder"] }
+proptest = "1"

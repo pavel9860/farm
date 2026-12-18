@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = ["core", "tui", "testkit"]
+
+[workspace.package]
+version = "1.0.0-rc.1"
+edition = "2024"
+rust-version = "1.88"
+# No license has been chosen yet; the owner decides before 1.0.
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

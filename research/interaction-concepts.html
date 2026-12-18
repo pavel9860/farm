@@ -1,0 +1,741 @@
+<title>Farm Interaction Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (~68ch) that widens to full width for sketches and tables; a lab-instrument palette, ink-blue for human and deterministic, signal-orange for anything an LLM or agent produced. */
+:root {
+  --paper: #f2f4f3;
+  --panel: #ffffff;
+  --ink: #15201e;
+  --muted: #586664;
+  --rule: #cfd8d6;
+  --accent: #1f5bb8;
+  --agent: #c2410c;
+  --ok: #2c7a4b;
+  --warn: #a8700f;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1413; --panel: #151d1c; --ink: #e2ebe8; --muted: #93a39f;
+    --rule: #2a3533; --accent: #72a6ff; --agent: #f28b4f; --ok: #5cc48a; --warn: #e0b04a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1413; --panel: #151d1c; --ink: #e2ebe8; --muted: #93a39f;
+  --rule: #2a3533; --accent: #72a6ff; --agent: #f28b4f; --ok: #5cc48a; --warn: #e0b04a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 1.06rem; line-height: 1.6; }
+.wrap { max-width: 1060px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+.col { max-width: 68ch; }
+h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; line-height: 1.12; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; font-stretch: 72%; letter-spacing: -0.01em; }
+h2 { font-size: 1.85rem; font-weight: 750; font-stretch: 80%; margin-top: 3.2rem; }
+h3 { font-size: 1.3rem; font-weight: 700; font-stretch: 88%; }
+h4 { font-size: 1rem; font-weight: 700; }
+p { margin: 0.7em 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.22rem; line-height: 1.5; }
+.mono, code { font-family: var(--mono); font-size: 0.86em; }
+code { background: color-mix(in srgb, var(--rule) 45%, transparent); padding: 0.05em 0.3em; border-radius: 3px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4rem 0; }
+.key { color: var(--accent); font-weight: 600; }
+.agent { color: var(--agent); }
+
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 0.82rem; margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+nav.toc a { text-decoration: none; color: var(--muted); }
+nav.toc a:hover { color: var(--accent); }
+
+.thesis { margin-top: 2rem; padding: 1.2rem 1.4rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; display: grid; gap: 0.4rem; }
+.thesis p { margin: 0; }
+.thesis strong { font-family: var(--display); font-stretch: 90%; }
+
+.tbl { overflow-x: auto; margin: 1.2rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.45; }
+th { text-align: left; font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--ink); padding: 6px 10px 6px 0; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
+td:first-child { font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 0.84rem; white-space: nowrap; }
+
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 1.2rem 0; }
+.principles div { background: var(--paper); padding: 14px 16px; min-width: 0; }
+.principles h4 { font-family: var(--display); font-size: 1.02rem; margin-bottom: 4px; }
+.principles p { margin: 0; font-size: 0.93rem; line-height: 1.5; color: var(--ink); }
+.principles .tag { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); display: block; margin-top: 6px; }
+
+pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto; margin: 1rem 0; }
+pre .c { color: var(--muted); }
+pre .k { color: var(--accent); }
+pre .a { color: var(--agent); }
+
+.concept { margin-top: 3.4rem; }
+.concept-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.concept-head .id { font-family: var(--mono); font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+.horizon { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 99px; color: var(--muted); }
+.horizon.now { border-color: var(--ok); color: var(--ok); }
+.horizon.next { border-color: var(--warn); color: var(--warn); }
+.horizon.later { border-color: var(--agent); color: var(--agent); }
+
+.sketch { overflow-x: auto; margin: 1rem 0 0.4rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+.sketch svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.caption { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); margin: 0 0 1rem; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; margin-top: 1rem; }
+.facts div { min-width: 0; }
+.facts h4 { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.facts p { margin: 0; font-size: 0.93rem; line-height: 1.5; }
+
+/* sketch primitives */
+.sk text { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.sk .t-s { font-size: 9.5px; }
+.sk .t-l { font-size: 13px; font-weight: 600; }
+.sk .mut { fill: var(--muted); }
+.sk .acc { fill: var(--accent); }
+.sk .agt { fill: var(--agent); }
+.sk .okc { fill: var(--ok); }
+.sk .wrn { fill: var(--warn); }
+.sk .frame { fill: var(--paper); stroke: var(--rule); }
+.sk .box { fill: var(--panel); stroke: var(--rule); }
+.sk .box-acc { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.sk .box-agt { fill: none; stroke: var(--agent); stroke-width: 1.4; }
+.sk .sel { fill: var(--accent); fill-opacity: 0.16; }
+.sk .ln { stroke: var(--rule); stroke-width: 1; fill: none; }
+.sk .ln-ink { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.sk .ln-acc { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+.sk .ln-agt { stroke: var(--agent); stroke-width: 1.4; fill: none; }
+.sk .dash { stroke-dasharray: 4 3; }
+.sk .fill-acc { fill: var(--accent); }
+.sk .fill-agt { fill: var(--agent); }
+.sk .fill-ok { fill: var(--ok); }
+.sk .fill-wrn { fill: var(--warn); }
+.sk .fill-mut { fill: var(--muted); }
+.sk .fill-rule { fill: var(--rule); }
+.chip-auto { fill: var(--ok); }
+.chip-ask { fill: var(--warn); }
+.chip-never { fill: var(--agent); }
+
+.slider { display: grid; gap: 8px; margin: 0.6rem 0 0.4rem; padding: 12px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+.slider label { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.slider input { width: 100%; accent-color: var(--accent); }
+.slider .stops { display: grid; grid-template-columns: repeat(3, 1fr); font-family: var(--mono); font-size: 0.72rem; color: var(--muted); gap: 8px; }
+.slider .stops span:nth-child(2) { text-align: center; }
+.slider .stops span:nth-child(3) { text-align: right; }
+.slider output { font-family: var(--mono); font-size: 0.82rem; color: var(--ink); }
+
+.layers { display: grid; gap: 0; margin: 1.2rem 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.layers div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 14px; padding: 10px 14px; border-top: 1px solid var(--rule); background: var(--panel); }
+.layers div:first-child { border-top: 0; }
+.layers b { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); }
+.layers span { font-size: 0.93rem; min-width: 0; }
+@media (max-width: 560px) { .layers div { grid-template-columns: 1fr; gap: 2px; } }
+
+ol.steps { padding-left: 1.3rem; }
+ol.steps li { margin: 0.55rem 0; }
+.sources { font-size: 0.86rem; line-height: 1.5; columns: 2 320px; column-gap: 32px; }
+.sources p { margin: 0 0 0.55rem; break-inside: avoid; }
+.flag { font-family: var(--mono); font-size: 0.72rem; color: var(--warn); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="col" style="max-width: 80ch">
+  <div class="eyebrow">farm · vision v0.4 · rebuilt from the October 2026 state</div>
+  <h1>Farm Interaction Concepts</h1>
+  <p class="lede">How one expert operator drives a computer and its LLM tools from a single workbench. This version starts from scratch. It uses only what is true now (October 2026), how the strongest practitioners actually work today, and projections from current trend lines. Older research and folklore are left out.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#now">State of play</a><a href="#myths">Myths dropped</a><a href="#limits">Fixed limits</a><a href="#projection">Projection</a><a href="#principles">Principles</a><a href="#model">Communication model</a><a href="#concepts">Concepts A–F</a><a href="#hardware">Hardware</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
+  </nav>
+</header>
+
+<div class="thesis col" style="max-width: 80ch">
+  <p><strong>Thesis.</strong> In 2026 the best practitioners no longer type most of their code or scripts. They write specs and invariants, dispatch several LLM tool sessions in parallel, and spend their time judging results. The limit on their output is no longer generation. It is how much they can verify, and how fast.</p>
+  <p>So Farm is a <em>verification and control surface</em> over your files, data and running tool processes. It is measured by <b>verified results per hour of your attention</b>.</p>
+  <p>Roles: you are the only one with intent. <span class="agent">The LLM is a tool that drafts plans and code.</span> <span class="key">The deterministic core checks, executes and records.</span> An "agent" here means a tool process you dispatch with a scoped permission, nothing more. There is no persona and no chat partner. The LLM appears as a draft plan, a label or a summary.</p>
+</div>
+
+<section id="now">
+<h2>State of play, October 2026</h2>
+<p class="col">These are the facts the design is built on. Every row is from 2026.</p>
+<div class="tbl"><table>
+<thead><tr><th>Area</th><th>Current state</th><th>Consequence for Farm</th></tr></thead>
+<tbody>
+<tr><td>Task length LLM tools complete</td><td>Best measured model (May 2026): about <span class="num">16 h</span> of expert work at 50% success and about <span class="num">3 h</span> at 80%. The 2026 trend doubles roughly every <span class="num">4</span> months. The benchmark cannot measure reliably above 16 h.</td><td>The unit you hand off is already a multi-hour task, not a line or a function. The UI has to supervise long jobs and judge their outputs.</td></tr>
+<tr><td>How top engineers work</td><td>Karpathy says he has typed almost no code since Dec 2025. He directs parallel sessions and keeps specs, invariants and security boundaries for himself. Boris Cherny (Claude Code) runs 5 numbered local sessions on separate git worktrees plus 5–10 cloud sessions, starts in plan mode, and uses system notifications to see which one needs him.</td><td>Parallel sessions, isolated worktrees, plan-first and a "who needs me" signal are the working pattern now, not a future one.</td></tr>
+<tr><td>The real bottleneck</td><td>Simon Willison runs several sessions at once but reviews and lands one significant change at a time. Practitioners report that you can run work in parallel faster than you can split your attention.</td><td>Review bandwidth is the scarce resource. Farm has to rank, batch and pre-verify what reaches your eyes.</td></tr>
+<tr><td>What can be automated</td><td>Karpathy (2026): classic software automates what you can specify; LLMs automate what you can <em>verify</em>. Capability is jagged: strong where results are checkable (code, math), weak elsewhere.</td><td>Autonomy should be set per domain by how checkable the result is, not by a global trust level.</td></tr>
+<tr><td>Science and math</td><td>Tao (2026): AI saves more time than it wastes; he uses it for literature, code, calculation and checking. The bottleneck moves to choosing problems, designing workflows and checking results. AI proofs should be Lean-certified before they are trusted. A 2026 survey of autonomous research systems found only 38% release seeds or execution traces.</td><td>Every result needs attached evidence: inputs, code version, seeds, traces, checks. Farm records this automatically.</td></tr>
+<tr><td>CAD and engineering</td><td>LLM tools now write parametric CAD code (FreeCAD, CadQuery-style) and use visual feedback loops. General frontier models still often emit invalid or geometrically inconsistent operations. Visual checking and B-rep face references are what improve them.</td><td>A 3D lens with validity checks (watertight, units, constraints, interference) is the verifier that makes CAD delegation possible.</td></tr>
+<tr><td>Local models</td><td>On a 16–24 GB consumer GPU, 20–30B coding models run at roughly 180 tokens/s and handle tool calling. Frontier hosted models still lead on long multi-file work.</td><td>Plan drafting for file operations can run locally and privately. Long tasks go to a frontier model, with an explicit record of what left the machine.</td></tr>
+<tr><td>Products for LLM tools</td><td>Karpathy (2026): products should be agent-native, with CLIs, MCP servers, structured logs, machine-readable schemas and auditable actions.</td><td>Farm's core has to be callable by external tool processes through the same audited path you use.</td></tr>
+<tr><td>Displays</td><td>Good 2026 AR glasses run at 1920×1200 per eye, with a few around 2448×2064. A 4K desktop monitor still renders small text more sharply.</td><td>Design for 1–3 high-resolution monitors now. Keep the layout model spatial so it can move to headsets later.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="myths">
+<h2>Myths dropped</h2>
+<p class="col">Each of these is still common in tool design. Each one is wrong for this user as of 2026, and each one would push Farm in the wrong direction.</p>
+<div class="tbl"><table>
+<thead><tr><th>Myth</th><th>Reality, Oct 2026</th><th>What Farm does instead</th></tr></thead>
+<tbody>
+<tr><td>"AI makes experts slower."</td><td>That was a snapshot of early-2025 tools. The strongest engineers now delegate most implementation work. What slows them is reviewing it.</td><td>Optimize the review path, not the typing path.</td></tr>
+<tr><td>"LLMs are only good for suggestions and autocomplete."</td><td>Multi-hour tasks complete at useful rates, and the horizon is growing fast.</td><td>Treat dispatched long-running jobs as a first-class object, like a copy queue.</td></tr>
+<tr><td>"The LLM is a teammate."</td><td>It is a statistical tool with jagged capability. Karpathy calls these systems "ghosts" to be approached empirically and with suspicion.</td><td>No persona. Output is a draft until a check or you accept it.</td></tr>
+<tr><td>"Chat is the interface."</td><td>Top users work through spec files, plan mode, diffs, worktrees and notifications. Chat is a small part of it.</td><td>Structured surfaces: plan tables, lenses, evidence. Text input exists, but it produces plans.</td></tr>
+<tr><td>"Keep a human in every loop."</td><td>Where a machine check exists (tests, Lean, simulation, metric thresholds), the human loop is waste.</td><td>Machine verifiers run first. You see what they cannot decide.</td></tr>
+<tr><td>"More parallel sessions means more output."</td><td>Output is capped by how many results you can judge.</td><td>Attention routing: rank by blocked-on-you, batch the rest, show evidence first.</td></tr>
+<tr><td>"Verification means reading diffs."</td><td>For data, models and geometry, reading is the slowest check. Plots, heatmaps, overlays and invariant results are faster and catch more.</td><td>Lenses: visual checks at the cursor, and A/B compare across the two panels.</td></tr>
+<tr><td>"Keyboard is always faster" (or "mouse is always friendlier")</td><td>Neither holds in general. It depends on the task: discrete commands, continuous 2D, 6-DOF navigation, or stating intent.</td><td>Each input device is assigned to the kind of task it fits.</td></tr>
+<tr><td>"Local models are toys."</td><td>A 24 GB GPU runs a model that handles planning and tool calls well.</td><td>Local by default for plan drafting. A frontier model only on demand.</td></tr>
+<tr><td>"AR/VR replaces monitors now."</td><td>Not yet for dense text in 2026.</td><td>Monitors now, with a spatial layout model that can move later.</td></tr>
+<tr><td>"A file manager moves files."</td><td>For this user it is where data, models, geometry and tool output are inspected and accepted.</td><td>A verification and control surface built on an orthodox two-panel core.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="limits">
+<h2>Fixed limits, from first principles</h2>
+<p class="col">These are the constraints that do not change with the next model release. Design starts here.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>You (operator)</th><th>LLM tool</th><th>Deterministic tool</th></tr></thead>
+<tbody>
+<tr><td>Strong at</td><td>Intent, taste, choosing problems, deciding what matters. Very fast visual pattern detection: outliers, divergence, a wrong shape. Spatial memory.</td><td>Drafting plans and code from intent. Recalling APIs. Running many attempts in parallel without tiring. Summaries.</td><td>Exact, repeatable, fast. Cheap proofs: types, hashes, dry runs, tests, solvers, proof checkers. Frame-time response.</td></tr>
+<tr><td>Hard limits</td><td>One thread of focused judgment at a time. Reading text is slow compared with looking at a picture. Understanding cannot be delegated.</td><td>Jagged reliability. Nondeterministic. Seconds to hours of latency. Confident when wrong. <b>Treats text it reads as instructions</b>, so file contents can carry injected commands.</td><td>No intent. Does exactly what was specified, including mistakes in the spec.</td></tr>
+<tr><td>Therefore</td><td>Set goals, write specs and invariants, judge evidence, accept or reject.</td><td>Draft plans and code. Has no authority; its output is a draft until accepted.</td><td>Hold all state, verify, execute, record, undo. Keep navigation and lenses at frame time, always.</td></tr>
+</tbody></table></div>
+<p class="col"><b>The file-manager-specific risk.</b> A file manager shows untrusted text all day: READMEs, PDFs, downloaded datasets, code comments. Once an LLM tool reads that text, the text can steer it. Farm tracks <em>taint</em>. A plan drafted after the model read file contents runs at the lowest autonomy level, whatever the setting.</p>
+</section>
+
+<section id="projection">
+<h2>Projection</h2>
+<p class="col">This is an extrapolation of the 2026 task-length trend: a doubling about every 4 months from the May 2026 measurement. It may slow. The benchmark also covers software tasks, and other domains such as CAD lag behind it. Treat the numbers as planning bands, not forecasts.</p>
+<div class="tbl"><table>
+<thead><tr><th>When</th><th>Task length at 50% / 80% success</th><th>What you hand off</th><th>What stays yours</th><th>What Farm must do</th></tr></thead>
+<tbody>
+<tr><td>Now (late 2026)</td><td class="num">≈16–30 h / ≈3–6 h</td><td>Features, refactors, sweeps, analysis scripts, test-and-fix loops, CAD drafts with visual checks.</td><td>Specs, invariants, security boundaries, problem choice, judging evidence.</td><td>Lens, plan path, parallel-session supervision (A, B, D).</td></tr>
+<tr><td>Mid 2027<br><span class="flag">extrapolation</span></td><td class="num">≈3 work weeks / ≈3 work days</td><td>Whole sub-projects: a paper's experimental section, a part redesign with simulation, a training pipeline.</td><td>Research direction, experimental design, building verifiers, final acceptance.</td><td>Evidence and lineage for every artifact. Verifiers as first-class objects (F, C).</td></tr>
+<tr><td>2028 +<br><span class="flag">extrapolation</span></td><td class="num">months / weeks</td><td>Long programs of work, with you acting as principal investigator or chief engineer.</td><td>Deciding what is interesting and important, and keeping the understanding needed to judge it.</td><td>Portfolio view over many long jobs. Spatial workspace (E) once headsets are good enough for text.</td></tr>
+</tbody></table></div>
+<p class="col"><b>Skills to build now, in order of leverage:</b> writing specs and invariants that a machine can check · building verifiers (tests, property checks, Lean for proofs, simulation and metric gates for engineering and ML) · reading evidence visually and fast · choosing problems · keeping your fundamentals deep enough to judge results. As Karpathy put it, you can outsource your thinking but not your understanding.</p>
+</section>
+
+<section id="principles">
+<h2>Design principles</h2>
+<p class="col">These are written for an operator at the top of the distribution: high information density, nothing hidden, everything scriptable, no wizards. Each principle is a review gate, like the existing focus-preservation gate in <code>CLAUDE.md</code>.</p>
+<div class="principles">
+  <div><h4>1 · One audited write path</h4><p>Your keystrokes, LLM drafts and external tool processes all produce the same <code>Plan</code>. That means one preview, one journal and one undo. The same path is exposed as a CLI and an MCP server.</p><span class="tag">agent-native, auditable actions</span></div>
+  <div><h4>2 · Autonomy follows verifiability</h4><p>A step runs unattended only if it is reversible and a machine check covers it. Inferred, irreversible or tainted steps always ask.</p><span class="tag">automate what you can verify</span></div>
+  <div><h4>3 · Machines check first, then eyes, then reading</h4><p>Run tests, invariants, solvers and metric gates first. Then show the result as a picture. Text explanations come last.</p><span class="tag">reading is the slowest check</span></div>
+  <div><h4>4 · Route review bandwidth</h4><p>Only "blocked on you" interrupts. Everything else waits in a ranked queue with its evidence attached.</p><span class="tag">one significant change at a time</span></div>
+  <div><h4>5 · Deterministic hot path</h4><p>Navigation, selection and lenses never wait on a model. LLM work runs in the background and streams plans in.</p><span class="tag">frame-time, always</span></div>
+  <div><h4>6 · Every artifact carries evidence</h4><p>Each file records its inputs, code version, seeds, run trace, checks and actor. "What produced this?" always has an answer.</p><span class="tag">closes the verification gap</span></div>
+  <div><h4>7 · Two panes = A/B</h4><p>The orthodox layout already pairs two things. Comparison is a first-class verb: tensor diff, mesh deviation, image diff, run diff.</p><span class="tag">Far's identity, repurposed</span></div>
+  <div><h4>8 · Understanding stays yours</h4><p>Plans are readable code. Numbers are raw. Diffs are small. Every accepted plan shows its keystroke equivalent.</p><span class="tag">no persona, no black boxes</span></div>
+</div>
+</section>
+
+<section id="model">
+<h2>Communication model: typed nouns, pure verbs, explicit effects</h2>
+<p class="col">The requirements decide the paradigm. A draft from an LLM must be inspectable before anything happens, which rules out objects whose methods act on hidden state when called. A UI also needs long-lived things with identity, so pure functions alone are not enough. The result is a specific hybrid.</p>
+<div class="tbl"><table>
+<thead><tr><th>Paradigm</th><th>Use it for</th><th>Avoid it for</th></tr></thead>
+<tbody>
+<tr><td>Functional core, imperative shell</td><td>Compiling intents to plans, previews, lens transforms. Pure, so it is property-testable and replayable.</td><td>Not for anything that touches the disk directly.</td></tr>
+<tr><td>Data, not objects ("nouns")</td><td>Typed values that both lenses and LLM tools understand: <code>Table</code>, <code>Tensor</code>, <code>Mesh</code>, <code>Run</code>, <code>Diff</code>.</td><td>Not for objects with methods that perform I/O when called. That is invisible to review.</td></tr>
+<tr><td>Event sourcing</td><td>The journal of applied effects. Undo, provenance, time travel and lineage come from it.</td><td>Not for UI state like cursor position. That is noise.</td></tr>
+<tr><td>Actors / message passing</td><td>The background ops queue (OPS-002), each dispatched tool process, file watchers. This is already a rule in <code>CLAUDE.md</code>.</td><td>Not for shared mutable state behind a broad <code>Mutex</code>.</td></tr>
+<tr><td>Object capabilities</td><td>Tool processes get handles scoped to specific paths and effect kinds, with no ambient authority.</td><td>Not for a global "may do anything in $HOME" setting.</td></tr>
+<tr><td>Data-oriented / ECS</td><td>The render side: GPU buffers for lenses, 100k-row panels, point clouds.</td><td>Not for the domain model.</td></tr>
+</tbody></table></div>
+
+<pre><span class="c">// core/src/plan.rs — sketch, not yet written. Seeds already exist: dispatch::Command, audit::AuditLog, fileops::CollisionPolicy.</span>
+<span class="k">enum</span> Noun   { Dir(PathBuf), File(PathBuf), Table{schema, rows}, Tensor{dtype, shape}, Mesh{tris, units}, Run{id}, Diff{a, b} }
+<span class="k">enum</span> Effect { Copy{from, to, on_collision}, Move{..}, Trash{path}, Write{path, new_hash}, Spawn{cmd, cwd, caps} }
+<span class="k">struct</span> Plan  { intent: String, author: Actor, taint: Taint, effects: Vec&lt;Effect&gt;, checks: Vec&lt;Invariant&gt; }
+
+<span class="k">fn</span> compile(intent: &amp;Intent, ctx: &amp;ReadOnlyFs) -&gt; Plan     <span class="c">// keystroke OR <span class="a">LLM-written plan code in a sandbox</span>: reads allowed, no writes</span>
+<span class="k">fn</span> preview(plan: &amp;Plan, fs: &amp;ReadOnlyFs) -&gt; Preview     <span class="c">// dry run: sizes, collisions, diffs, invariant results</span>
+<span class="k">fn</span> gate(plan: &amp;Plan, policy: &amp;Autonomy) -&gt; Vec&lt;Gate&gt;     <span class="c">// auto / ask, per effect, from reversibility + check coverage + taint</span>
+<span class="k">fn</span> commit(plan: Plan, fs: &amp;mut Fs) -&gt; Journal             <span class="c">// the ONLY function that writes to disk; runs on the ops actor</span>
+<span class="k">fn</span> invert(j: &amp;Journal) -&gt; Plan                             <span class="c">// undo is just another plan, previewed like any other</span></pre>
+<p class="col">F5 and the sentence "copy the selected runs to the NAS" produce the same type. So do requests from an external tool process through the CLI or MCP. Review is identical for all three, and the security-critical code is one small function, <code>commit</code>. By the project's own rule, that function is human-reviewed line by line.</p>
+</section>
+
+<section id="concepts">
+<h2>Six concepts</h2>
+<p class="col">These are <b>layers of one system</b>, all on the Plan substrate. The horizon tags were updated for the current state: supervising parallel sessions (D) is everyday practice now, so it moved from "next" to "now". Ink-blue marks deterministic or operator-driven things; <span class="agent">orange marks anything an LLM tool produced</span>.</p>
+
+<article class="concept" id="concept-a">
+  <div class="concept-head"><span class="id">A</span><h3>Lens: the other panel becomes a typed instrument</h3><span class="horizon now">now</span></div>
+  <p class="col">Far's Ctrl+Q quick view turns the inactive panel into a preview. Farm upgrades it to a <b>Lens</b>: a GPU view chosen by file type that follows the cursor with no command. Tensors appear as sliceable heatmaps with statistics, tables as plots, meshes as an orbitable viewport, and runs as overlaid curves. When both panels have a file under the cursor, the lens switches to <b>compare</b>: tensor difference, mesh deviation map, image diff or config diff.</p>
+  <div class="sketch"><svg class="sk" viewBox="0 0 760 400" role="img" aria-label="Sketch: dual-pane window, left panel lists experiment files, right panel shows a tensor lens with a causal attention heatmap and statistics">
+    <rect class="frame" x="0.5" y="0.5" width="759" height="399" rx="6"/>
+    <text x="14" y="19" class="mut">farm · ~/research/exp-042 · GUI shell</text>
+    <rect class="box" x="10" y="28" width="300" height="312"/>
+    <text x="20" y="46" class="t-l">exp-042/</text>
+    <text x="230" y="46" class="mut t-s">name · size</text>
+    <line class="ln" x1="10" y1="54" x2="310" y2="54"/>
+    <text x="20" y="72">..</text>
+    <text x="20" y="92">ckpt/</text><text x="246" y="92" class="mut">52 items</text>
+    <rect class="sel" x="11" y="99" width="298" height="20"/>
+    <text x="20" y="113" class="acc">attn_L12.npy</text><text x="210" y="113" class="mut">12·64·64 f32</text>
+    <text x="20" y="133">attn_L12_base.npy</text><text x="210" y="133" class="mut">12·64·64 f32</text>
+    <text x="20" y="153">loss.parquet</text><text x="210" y="153" class="mut">2.1M rows</text>
+    <text x="20" y="173">bracket_v3.stl</text><text x="210" y="173" class="mut">84k tris</text>
+    <text x="20" y="193">scan_0412.ply</text><text x="210" y="193" class="mut">3.2M pts</text>
+    <text x="20" y="213">fig3.pdf</text><text x="210" y="213" class="mut">4 pages</text>
+    <text x="20" y="233">train.py</text><rect class="fill-agt" x="196" y="225" width="8" height="8"/><text x="210" y="233" class="agt">A2 · 4 min</text>
+    <text x="20" y="253">config.yaml</text>
+    <text x="20" y="330" class="mut t-s">Insert select · Ctrl+Q lens · Tab other panel</text>
+
+    <rect class="box" x="320" y="28" width="430" height="312"/>
+    <text x="332" y="46" class="t-l acc">LENS · tensor</text><text x="450" y="46" class="mut">attn_L12.npy</text>
+    <line class="ln" x1="320" y1="54" x2="750" y2="54"/>
+    <g id="heat" transform="translate(334,64)"></g>
+    <rect class="ln-ink" x="334" y="64" width="216" height="216"/>
+    <text x="334" y="296" class="mut t-s">query →  key ↓   causal mask detected</text>
+    <text x="566" y="78" class="mut">dtype</text><text x="630" y="78">float32</text>
+    <text x="566" y="96" class="mut">shape</text><text x="630" y="96">(12, 64, 64)</text>
+    <text x="566" y="114" class="mut">slice</text><text x="630" y="114" class="acc">head 3 / 12</text>
+    <text x="566" y="132" class="mut">min</text><text x="630" y="132">0.000</text>
+    <text x="566" y="150" class="mut">max</text><text x="630" y="150">0.912</text>
+    <text x="566" y="168" class="mut">row sum</text><text x="630" y="168" class="okc">1.000 ✓</text>
+    <text x="566" y="186" class="mut">NaN/Inf</text><text x="630" y="186" class="okc">0 / 0</text>
+    <g id="hist" transform="translate(566,200)"></g>
+    <line class="ln-ink" x1="566" y1="262" x2="736" y2="262"/>
+    <text x="566" y="276" class="mut t-s">histogram, log y</text>
+    <text x="332" y="326" class="mut t-s">←/→ head · c colormap · l log scale · d compare with other panel</text>
+
+    <rect class="box" x="10" y="348" width="740" height="22"/>
+    <text x="20" y="363" class="mut">~/research/exp-042 ›</text><rect class="fill-acc" x="160" y="353" width="7" height="13"/>
+    <text x="14" y="390" class="t-s"><tspan class="acc">1</tspan>Help  <tspan class="acc">2</tspan>Menu  <tspan class="acc">3</tspan>View  <tspan class="acc">4</tspan>Edit  <tspan class="acc">5</tspan>Copy  <tspan class="acc">6</tspan>Move  <tspan class="acc">7</tspan>MkDir  <tspan class="acc">8</tspan>Trash  <tspan class="acc">9</tspan>Plan  <tspan class="acc">10</tspan>Quit      ·  journal: 41 ops, all undoable</text>
+  </svg></div>
+  <p class="caption">Sketch A. Keystroke path: arrows move the cursor and the lens follows; Ctrl+Q toggles it; <b>d</b> compares with the file under the other panel's cursor. F8 becomes Trash, because undo replaces confirmation.</p>
+  <div class="facts">
+    <div><h4>Why it fits you</h4><p>Most checks on ML and CAD output are visual: is the attention causal, are there NaNs, is the mesh watertight, did the loss diverge. It is also the fastest way to judge what an LLM tool produced.</p></div>
+    <div><h4>Lens set, first wave</h4><p><code>.npy .npz .safetensors .pt .h5 .zarr</code> as tensors · <code>.csv .parquet .arrow</code> as tables and plots · <code>.stl .obj .ply .gltf</code> as meshes and point clouds · <code>.exr .tiff</code> stacks · metrics logs as curves.</p></div>
+    <div><h4>Cost and risk</h4><p>Lens parsers read untrusted input and need fuzzing (see <code>known-bugs.md</code>). STEP/IGES needs OpenCascade, which is heavy, so it is an optional engine under PLT-003.</p></div>
+  </div>
+</article>
+
+<article class="concept" id="concept-b">
+  <div class="concept-head"><span class="id">B</span><h3>Intent line: spec, plan, evidence, commit</h3><span class="horizon now">now</span></div>
+  <p class="col">This is the plan-first pattern top practitioners use, built into the command line. A short request (typed, or spoken with push-to-talk) or a spec file compiles into a <b>Plan table</b>. The table lists every effect, its size, the machine checks that cover it, and anything the model <em>inferred</em> without being asked. Each row is gated by reversibility and check coverage. You accept with Enter, edit the plan as code with <b>e</b>, or discard it.</p>
+  <div class="sketch"><svg class="sk" viewBox="0 0 760 300" role="img" aria-label="Sketch: an intent line with a natural-language request and the compiled plan table with gates per row">
+    <rect class="frame" x="0.5" y="0.5" width="759" height="299" rx="6"/>
+    <rect class="box-agt" x="12" y="12" width="736" height="30" rx="3"/>
+    <text x="24" y="32" class="agt">intent ›</text>
+    <text x="86" y="32">archive checkpoints before epoch 40 to the NAS, keep best and every 10th</text>
+    <text x="680" y="32" class="mut">● voice</text>
+    <text x="14" y="62" class="mut t-s">PLAN #218 · compiled by local model in 4.1 s · taint: none (used names and metadata only) · plan code: 23 lines, press e to read</text>
+    <line class="ln-ink" x1="12" y1="72" x2="748" y2="72"/>
+    <text x="14" y="86" class="mut t-s">OP</text><text x="84" y="86" class="mut t-s">TARGET</text><text x="430" y="86" class="mut t-s">DETAIL</text><text x="610" y="86" class="mut t-s">REVERSIBLE</text><text x="690" y="86" class="mut t-s">GATE</text>
+    <line class="ln" x1="12" y1="92" x2="748" y2="92"/>
+
+    <text x="14" y="110" class="acc">MOVE</text><text x="84" y="110">ckpt/ep_001…ep_039 (35 files)</text><text x="430" y="110">→ nas:/archive/exp-042</text><text x="610" y="110" class="okc">yes</text>
+    <rect id="g0" class="chip-auto" x="688" y="99" width="54" height="15" rx="7"/><text id="gt0" x="715" y="110" text-anchor="middle" style="fill:var(--panel)" class="t-s">auto</text>
+    <text x="14" y="132" class="acc">KEEP</text><text x="84" y="132">ep_010, ep_020, ep_030, best.pt→ep_037</text><text x="430" y="132" class="mut">rule from intent</text><text x="610" y="132" class="mut">n/a</text>
+    <rect id="g1" class="chip-auto" x="688" y="121" width="54" height="15" rx="7"/><text id="gt1" x="715" y="132" text-anchor="middle" style="fill:var(--panel)" class="t-s">auto</text>
+    <text x="14" y="154" class="acc">CHECK</text><text x="84" y="154">sha256 after copy, before source removal</text><text x="430" y="154" class="mut">cross-device move</text><text x="610" y="154" class="mut">read-only</text>
+    <rect id="g2" class="chip-auto" x="688" y="143" width="54" height="15" rx="7"/><text id="gt2" x="715" y="154" text-anchor="middle" style="fill:var(--panel)" class="t-s">auto</text>
+    <rect class="fill-agt" x="12" y="164" width="3" height="20"/>
+    <text x="20" y="178" class="agt">EDIT</text><text x="84" y="178">config.yaml: resume_from → nas:/…/ep_039.pt</text><text x="430" y="178" class="agt">inferred, not asked</text><text x="610" y="178" class="okc">yes</text>
+    <rect id="g3" class="chip-never" x="688" y="167" width="54" height="15" rx="7"/><text id="gt3" x="715" y="178" text-anchor="middle" style="fill:var(--panel)" class="t-s">ask</text>
+    <text x="14" y="200" class="acc">CHECK</text><text x="84" y="200">invariant: nothing referenced by train.py is moved</text><text x="430" y="200" class="okc">pass ✓</text><text x="610" y="200" class="mut">read-only</text>
+    <rect id="g4" class="chip-auto" x="688" y="189" width="54" height="15" rx="7"/><text id="gt4" x="715" y="200" text-anchor="middle" style="fill:var(--panel)" class="t-s">auto</text>
+    <line class="ln-ink" x1="12" y1="212" x2="748" y2="212"/>
+    <text x="14" y="232">35 moves · 0 deletes · 98.4 GB over network · ETA 14 min in background queue · journal entry #1187</text>
+    <text x="14" y="256" class="mut"><tspan class="acc">Enter</tspan> accept   <tspan class="acc">Space</tspan> toggle row   <tspan class="acc">e</tspan> edit plan code   <tspan class="acc">p</tspan> preview file list   <tspan class="acc">Esc</tspan> discard</text>
+    <text x="14" y="282" class="mut t-s">Same table appears for F5/F6 on a multi-selection. Keystrokes and LLM drafts go through one review path.</text>
+  </svg></div>
+  <div class="slider">
+    <label for="auto">Autonomy level for this plan (try it). The gate chips in the sketch above update.</label>
+    <input id="auto" type="range" min="0" max="2" step="1" value="2">
+    <div class="stops"><span>0 · only read-only runs alone</span><span>1 · plus single reversible edits</span><span>2 · plus bulk reversible moves</span></div>
+    <output id="autoOut" for="auto">Level 2: reversible moves run in the background. Inferred steps still ask.</output>
+  </div>
+  <p class="caption">Sketch B. Inferred or irreversible effects always ask. A plan built after the model read file <em>contents</em> is capped at level 0, which guards against prompt injection.</p>
+  <div class="facts">
+    <div><h4>Why it fits you</h4><p>Bulk work on checkpoints, datasets and sweep outputs is where plain language beats globs, and where one mistake costs hours of GPU time. The plan makes the mistake visible before it happens.</p></div>
+    <div><h4>Model choice</h4><p>Local model by default for compiling plans, since it only needs names and metadata. A hosted model is optional, per request, and the UI shows exactly what leaves the machine. This resolves open question REV-004 in the spec.</p></div>
+    <div><h4>Builds on</h4><p><code>dispatch::Command</code> grows into <code>Plan</code>. OPS-002 becomes the executor of committed plans. <code>AuditLog</code> becomes the journal.</p></div>
+  </div>
+  <p class="caption">Sketch B. Inferred or irreversible effects always ask. A plan drafted after the model read file <em>contents</em> is capped at level 0, which guards against injected instructions.</p>
+  <div class="facts">
+    <div><h4>Why it fits you</h4><p>Bulk work on checkpoints, datasets and sweep outputs is where a sentence beats a glob, and where one mistake costs hours of GPU time. The plan shows the mistake before it happens.</p></div>
+    <div><h4>Model choice</h4><p>A local 20–30B model drafts file-operation plans, since it only needs names and metadata. A frontier model is used per request for long tasks, and the UI shows exactly what leaves the machine. This answers open question REV-004 in the spec.</p></div>
+    <div><h4>Builds on</h4><p><code>dispatch::Command</code> grows into <code>Plan</code>. OPS-002 becomes the executor of accepted plans. <code>AuditLog</code> becomes the journal.</p></div>
+  </div>
+</article>
+
+<article class="concept" id="concept-d">
+  <div class="concept-head"><span class="id">D</span><h3>Session control: parallel tool runs, one attention queue</h3><span class="horizon now">now</span></div>
+  <p class="col">This is the current top-practitioner setup, made native: several numbered sessions, each on its own worktree with a scoped capability, changes visible live in the panels and colored by actor, and a single queue sorted by one question, <b>which run is blocked on me?</b> Finished work arrives with its checks already run, so you judge evidence rather than raw diffs.</p>
+  <div class="sketch"><svg class="sk" viewBox="0 0 760 350" role="img" aria-label="Sketch: agent lanes on the left, change list by actor in the middle, review card with diff on the right">
+    <rect class="frame" x="0.5" y="0.5" width="759" height="349" rx="6"/>
+    <rect class="box" x="10" y="10" width="740" height="28"/>
+    <text x="20" y="28" class="t-l">ATTENTION</text>
+    <rect class="fill-wrn" x="112" y="17" width="10" height="10"/><text x="128" y="28">1 needs you</text>
+    <rect class="fill-acc" x="232" y="17" width="10" height="10"/><text x="248" y="28">1 ready to review</text>
+    <rect class="fill-ok" x="388" y="17" width="10" height="10"/><text x="404" y="28">2 running</text>
+    <text x="560" y="28" class="mut t-s">focus mode: hold until 11:30</text>
+
+    <text x="14" y="58" class="mut t-s">SESSIONS · scope</text>
+    <rect class="box" x="10" y="64" width="232" height="54"/><text x="20" y="82">A1 refactor dataloader</text><text x="20" y="98" class="mut t-s">scope data/ · 6 files edited</text>
+    <rect class="fill-rule" x="20" y="105" width="210" height="5"/><rect class="fill-ok" x="20" y="105" width="130" height="5"/>
+    <rect class="box" x="10" y="124" width="232" height="54"/><text x="20" y="142">A2 lr sweep × 12</text><text x="20" y="158" class="mut t-s">7/12 done · best val 0.231 @ 3e-4</text>
+    <rect class="fill-rule" x="20" y="165" width="210" height="5"/><rect class="fill-ok" x="20" y="165" width="122" height="5"/>
+    <rect class="box" x="10" y="184" width="232" height="62"/><rect class="fill-wrn" x="10" y="184" width="4" height="62"/>
+    <text x="22" y="202">A3 fix STEP export units</text><text x="22" y="218" class="wrn t-s">asks: legacy parts in mm or inch?</text><text x="22" y="236" class="mut t-s">blocked 6 min · <tspan class="acc">1</tspan> mm  <tspan class="acc">2</tspan> inch  <tspan class="acc">3</tspan> open</text>
+    <rect class="box" x="10" y="252" width="232" height="54"/><rect class="fill-acc" x="10" y="252" width="4" height="54"/>
+    <text x="22" y="270">A4 tests for mesh io</text><text x="22" y="286" class="acc t-s">done · +214 −12 · 31/31 ✓</text>
+
+    <text x="256" y="58" class="mut t-s">CHANGES SINCE 09:00 · by actor</text>
+    <rect class="box" x="252" y="64" width="248" height="242"/>
+    <rect class="fill-ok" x="262" y="76" width="8" height="8"/><text x="278" y="84">data/loader.py</text><text x="450" y="84" class="mut t-s">A1 2m</text>
+    <rect class="fill-ok" x="262" y="96" width="8" height="8"/><text x="278" y="104">data/augment.py</text><text x="450" y="104" class="mut t-s">A1 5m</text>
+    <rect class="fill-wrn" x="262" y="116" width="8" height="8"/><text x="278" y="124">cad/export_step.py</text><text x="450" y="124" class="mut t-s">A3 9m</text>
+    <rect class="fill-acc" x="262" y="136" width="8" height="8"/><text x="278" y="144">tests/test_mesh_io.py</text><text x="450" y="144" class="mut t-s">A4 new</text>
+    <rect class="fill-ok" x="262" y="156" width="8" height="8"/><text x="278" y="164">runs/sweep_07/…</text><text x="450" y="164" class="mut t-s">A2 ×7</text>
+    <rect class="fill-mut" x="262" y="176" width="8" height="8"/><text x="278" y="184">configs/sweep.yaml</text><text x="450" y="184" class="mut t-s">you</text>
+    <rect class="ln-agt" x="262" y="196" width="8" height="8"/><text x="278" y="204" class="agt">data/raw/manifest.csv</text><text x="438" y="204" class="agt t-s">unknown ⚠</text>
+    <text x="262" y="232" class="mut t-s">⚠ outside every agent's scope;</text>
+    <text x="262" y="246" class="mut t-s">  changed by an external process</text>
+    <text x="262" y="292" class="mut t-s">Enter opens in lens · u undo actor's batch</text>
+
+    <text x="514" y="58" class="mut t-s">REVIEW · A4</text>
+    <rect class="box" x="510" y="64" width="240" height="242"/>
+    <text x="520" y="84">tests/test_mesh_io.py</text>
+    <text x="520" y="106" class="okc t-s">+ def test_stl_roundtrip_units():</text>
+    <text x="520" y="120" class="okc t-s">+     m = load("bracket_v3.stl")</text>
+    <text x="520" y="134" class="okc t-s">+     assert m.units == "mm"</text>
+    <text x="520" y="148" class="agt t-s">− # TODO units</text>
+    <text x="520" y="162" class="mut t-s">  … 28 more hunks</text>
+    <line class="ln" x1="520" y1="176" x2="740" y2="176"/>
+    <text x="520" y="194" class="okc">tests 31/31 ✓</text>
+    <text x="520" y="212" class="okc">scope: tests/ only ✓</text>
+    <text x="520" y="230">coverage mesh_io 61→83%</text>
+    <text x="520" y="248" class="mut t-s">agent's note: 2 tests skipped (no .3mf)</text>
+    <text x="520" y="290" class="mut t-s"><tspan class="acc">a</tspan> accept  <tspan class="acc">r</tspan> request change  <tspan class="acc">d</tspan> full diff</text>
+    <text x="14" y="334" class="mut t-s">On a second monitor this runs as an ambient strip. Only the yellow item may notify, and only outside focus mode.</text>
+  </svg></div>
+  <p class="caption">Sketch D. Concrete win: the change to <code>manifest.csv</code> came from no known session. It stands out because every other change is attributed.</p>
+  <div class="facts">
+    <div><h4>Why it fits you</h4><p>Sweeps, training runs, simulations and refactors all run unattended for hours. Your review bandwidth is the limit, so the UI routes your attention instead of competing for it.</p></div>
+    <div><h4>Builds on</h4><p>REV-002 (watch) and REV-003 (provenance), plus Claude Code, Codex or any CLI tool started with a capability handle. Farm supervises tool processes. It does not need to contain one.</p></div>
+  </div>
+</article>
+
+<article class="concept" id="concept-c">
+  <div class="concept-head"><span class="id">C</span><h3>Typed pipelines with a live preview at each stage</h3><span class="horizon next">next</span></div>
+  <p class="col">This is a structured shell in the spirit of Nushell. Files become typed nouns, verbs chain into a pipeline, and the cursor on any stage shows that stage's output in the lens. An LLM tool can draft the pipeline, and you can read it, because every stage is one line. Changing one stage recomputes only the stages after it. A saved pipeline doubles as a reusable verifier.</p>
+  <div class="sketch"><svg class="sk" viewBox="0 0 760 270" role="img" aria-label="Sketch: four pipeline stages from parquet files to a filtered, grouped table and a loss plot with error bands">
+    <rect class="frame" x="0.5" y="0.5" width="759" height="269" rx="6"/>
+    <g id="pipe"></g>
+    <text x="14" y="258" class="mut t-s">←/→ move between stages · Enter edit stage · cursor stage shown in lens · pin with Ctrl+P sends the figure to the canvas (E)</text>
+  </svg></div>
+  <p class="caption">Sketch C. Each stage shows its type and size, so a filter that silently drops most of the rows is visible before you look at the plot.</p>
+  <div class="facts">
+    <div><h4>Why it fits you</h4><p>This covers the space between "ls" and opening a notebook: comparing 48 runs, finding the bad seed, making a quick figure. The same pipeline can gate an automated sweep.</p></div>
+    <div><h4>Engine</h4><p>Polars or DataFusion (Rust, Arrow-native) for tables, and ndarray for tensors. These are libraries, not a runtime, so the size budget holds.</p></div>
+  </div>
+</article>
+
+<article class="concept" id="concept-f">
+  <div class="concept-head"><span class="id">F</span><h3>Lineage and evidence: what produced this, and is it still valid?</h3><span class="horizon next">next</span></div>
+  <p class="col">Every effect goes through the journal, so Farm can answer this for any artifact: <b>which inputs, which code version, which seed, which actor, which checks passed, and is it stale?</b> This is the evidence the 2026 verification gap is missing, and it is collected as a side effect of normal work. A time scrubber replays the folder state. When an input changes, everything downstream is marked stale.</p>
+  <div class="sketch"><svg class="sk" viewBox="0 0 760 250" role="img" aria-label="Sketch: lineage graph from raw scans to a figure, with a stale marker and a time scrubber">
+    <rect class="frame" x="0.5" y="0.5" width="759" height="249" rx="6"/>
+    <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="fill-mut"/></marker></defs>
+    <g id="lin"></g>
+    <line class="ln-ink" x1="20" y1="200" x2="740" y2="200"/>
+    <g id="ticks"></g>
+    <circle cx="560" cy="200" r="6" class="fill-acc"/>
+    <text x="20" y="232" class="mut t-s">Oct 09 16:40 · fig3.pdf regenerated by A2 · its input dataset.zarr changed 2 h earlier by an external process → fig3 marked stale  ·  [ / ] step through time</text>
+  </svg></div>
+  <p class="caption">Sketch F. This uses only data the journal already records, plus git commit hashes. No separate tracking system is needed when Plan is the only write path.</p>
+</article>
+
+<article class="concept" id="concept-e">
+  <div class="concept-head"><span class="id">E</span><h3>Workbench canvas: linked views for the thinking phase</h3><span class="horizon later">later</span></div>
+  <p class="col">A zoomable canvas per project, where you pin lenses as live cards: the 3D part, the loss curves, a confusion matrix, a parameter table, a note. The cards are <b>linked</b>, so selecting a row in the sweep table highlights that run's curve and loads that geometry variant. Each workspace saves and restores in one keystroke. This is where you choose the next problem, which is the part of the work that stays yours.</p>
+  <div class="sketch"><svg class="sk" viewBox="0 0 760 370" role="img" aria-label="Sketch: canvas with a 3D bracket wireframe showing a stress hotspot, loss curves, a confusion matrix, a note and a sweep table linked by dashed lines">
+    <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" class="fill-rule"/></pattern></defs>
+    <rect class="frame" x="0.5" y="0.5" width="759" height="369" rx="6"/>
+    <rect x="1" y="1" width="758" height="368" fill="url(#dots)"/>
+    <rect class="box" x="18" y="18" width="310" height="212" rx="4"/>
+    <text x="28" y="36" class="t-s mut">3D · bracket_v3.stl · variant r=1.5 mm</text>
+    <polyline class="ln-ink" points="70,190 70,90 100,90 100,160 200,160 200,190 70,190"/>
+    <polyline class="ln-ink" points="120,160 120,60 150,60 150,130 250,130 250,160 120,160"/>
+    <path class="ln-ink" d="M70 190 L120 160 M70 90 L120 60 M100 90 L150 60 M100 160 L150 130 M200 160 L250 130 M200 190 L250 160"/>
+    <circle cx="100" cy="160" r="14" class="fill-agt" fill-opacity="0.25"/><circle cx="100" cy="160" r="5" class="fill-agt"/>
+    <text x="112" y="182" class="agt t-s">σmax 212 MPa</text>
+    <path class="ln-acc" d="M290 205 l18 0 M290 205 l0 -18 M290 205 l-10 8"/><text x="310" y="208" class="t-s acc">x</text><text x="286" y="183" class="t-s acc">z</text><text x="272" y="220" class="t-s acc">y</text>
+    <text x="28" y="222" class="mut t-s">SpaceMouse orbits · keyboard focus stays on canvas</text>
+
+    <rect class="box" x="346" y="18" width="200" height="132" rx="4"/>
+    <text x="356" y="36" class="t-s mut">val loss · sweep_07</text>
+    <path class="ln" d="M360 136 H536 M360 46 V136"/>
+    <path class="ln-ink" d="M362 56 C390 100, 420 118, 532 126" opacity="0.45"/>
+    <path class="ln-ink" d="M362 60 C392 96, 430 112, 532 118" opacity="0.45"/>
+    <path class="ln-acc" d="M362 52 C384 92, 420 108, 532 112" stroke-width="2.2"/>
+    <text x="470" y="104" class="acc t-s">run 7</text>
+
+    <rect class="box" x="564" y="18" width="178" height="178" rx="4"/>
+    <text x="574" y="36" class="t-s mut">confusion · defect classes</text>
+    <g id="conf" transform="translate(580,46)"></g>
+
+    <rect class="box" x="346" y="168" width="200" height="88" rx="4"/>
+    <text x="356" y="186" class="t-s mut">note</text>
+    <text x="356" y="204" class="t-s">fillet r &lt; 2 mm → hotspot at</text>
+    <text x="356" y="218" class="t-s">inner corner. Check FEA run 7</text>
+    <text x="356" y="232" class="t-s">vs crack class in confusion.</text>
+
+    <rect class="box" x="18" y="250" width="310" height="102" rx="4"/>
+    <text x="28" y="268" class="t-s mut">sweep table · fillet r · σmax · val loss</text>
+    <text x="28" y="288" class="t-s">run 5   2.5 mm   171 MPa   0.244</text>
+    <text x="28" y="304" class="t-s">run 6   2.0 mm   188 MPa   0.238</text>
+    <rect class="sel" x="22" y="310" width="302" height="16"/>
+    <text x="28" y="322" class="t-s acc">run 7   1.5 mm   212 MPa   0.231</text>
+    <text x="28" y="340" class="t-s">run 8   1.0 mm   259 MPa   0.236</text>
+    <path class="ln-acc dash" d="M324 318 C 340 318, 330 200, 250 160"/>
+    <path class="ln-acc dash" d="M324 318 C 380 318, 420 200, 470 110"/>
+    <rect class="box" x="600" y="296" width="140" height="60" rx="3"/>
+    <rect class="sel" x="606" y="302" width="40" height="26"/>
+    <text x="612" y="346" class="mut t-s">minimap · Ctrl+1..9</text>
+    <text x="564" y="226" class="mut t-s">workspace: bracket-redesign</text>
+    <text x="564" y="242" class="mut t-s">saved 14:02 · 6 cards · linked</text>
+  </svg></div>
+  <p class="caption">Sketch E. Selecting run 7 in the table (dashed links) highlights its curve and loads the r = 1.5 mm geometry with its stress hotspot.</p>
+  <div class="facts">
+    <div><h4>Why it fits you</h4><p>Design and ML iteration means holding many related views at once. The canvas holds them, and you can return to them days later.</p></div>
+    <div><h4>Future mapping</h4><p>The canvas is a 2D projection of a spatial workspace. When headsets render dense text as well as a 4K monitor, the same cards and links move into 3D, and the 3D card becomes an object on the desk.</p></div>
+  </div>
+</article>
+</section>
+
+<section id="layers">
+<h2>How the six fit together</h2>
+<div class="layers">
+  <div><b>Surface</b><span>Panels and lens (A) for operating · intent line (B) for dispatching · session control (D) in the periphery · canvas (E) for thinking.</span></div>
+  <div><b>Language</b><span>Typed nouns and pipeline verbs (C). Readable by you, writable by LLM tools, reusable as verifiers.</span></div>
+  <div><b>Substrate</b><span>Plan → preview → gate → commit → journal. The only write path, exposed as CLI and MCP. Human-reviewed.</span></div>
+  <div><b>Memory</b><span>Journal, provenance, lineage and evidence (F). Undo, time travel and staleness come from it.</span></div>
+  <div><b>Tool processes</b><span>External LLM tools holding capability handles. Farm supervises them.</span></div>
+</div>
+</section>
+
+<section id="hardware">
+<h2>Interface on current hardware</h2>
+<p class="col">Assign each input device to the kind of task it fits. In CAD practice the off hand drives 3D navigation while the main hand works on precise input; Farm uses the same split.</p>
+<div class="tbl"><table>
+<thead><tr><th>Channel</th><th>Best for</th><th>Farm use</th></tr></thead>
+<tbody>
+<tr><td>Keyboard</td><td>Discrete, exact commands</td><td>The primary flow. F-keys kept, modal layers, a leader key. Every concept has a full keyboard path.</td></tr>
+<tr><td>SpaceMouse (6-DOF)</td><td>Continuous 3D navigation with the off hand</td><td>Orbit and pan the mesh or point-cloud lens while the keyboard keeps focus. Linux reads it through spacenavd or hidapi.</td></tr>
+<tr><td>Mouse / trackpad</td><td>Continuous 2D pointing</td><td>Brushing plots, arranging the canvas, picking a region in a heatmap. Optional, never required.</td></tr>
+<tr><td>Voice, push-to-talk</td><td>Stating intent quickly</td><td>Only into the intent line, and only producing plans. Local recognition. Not used for editing.</td></tr>
+<tr><td>Monitors 1–3</td><td>Focus and periphery</td><td>Panels, lens and intent line in front. Session control and canvas on the side.</td></tr>
+<tr><td>Local GPU (16–24 GB)</td><td>Private plan drafting, lens rendering</td><td>A 20–30B model for plans. The same GPU renders the 3D and tensor lenses.</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:2rem">Architecture decision this raises</h3>
+<p class="col"><code>CLAUDE.md</code> locks the GUI shell to a system webview (wry/tao) for the 100 MB budget. Your visual needs put pressure on that decision, and it should be revisited explicitly rather than worked around.</p>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>For</th><th>Against</th></tr></thead>
+<tbody>
+<tr><td>1 · Keep webview, WebGL2 lenses</td><td>Matches the current lock. Rich 2D UI, three.js-class rendering.</td><td>WebGPU support in system webviews is uneven across platforms. WebHID is Chromium-only, so a SpaceMouse is out of reach from WebKitGTK. Large point clouds must cross an IPC boundary.</td></tr>
+<tr><td>2 · Webview chrome plus a native wgpu surface for lenses</td><td>Native 3D and tensor speed, web UI elsewhere.</td><td>Two UI stacks. Embedding a native surface in a webview window is fiddly on each OS.</td></tr>
+<tr><td>3 · All native (egui or a similar wgpu UI)</td><td>One Rust stack shared with the core. Rerun uses this approach for tensors, point clouds and meshes. Direct HID access. Small binary.</td><td>Less polished text layout than a browser. HTML and doc preview (NVW-004) would need a separate webview window.</td></tr>
+</tbody></table></div>
+<p class="col"><b>Recommendation:</b> run a one-week spike of option 3 against option 1 with the same three lenses (a 64×64×12 tensor, a 3M-point cloud, an 84k-triangle mesh with SpaceMouse orbit). Measure frame time, binary size and key-to-pixel latency, and decide on the numbers. The TUI stays for SSH, where lenses fall back to Kitty or Sixel graphics as THM-001 and NVW-001 already require.</p>
+</section>
+
+<section id="next">
+<h2>Concrete next steps in this repo</h2>
+<ol class="steps col">
+  <li><b>Spec v0.3.</b> Add PLAN-001 (single audited write path, CLI and MCP exposed), LENS-001 (typed lens in the quick-view slot), CMP-001 (A/B compare), SES-001 (session control and attention queue) and EVD-001 (lineage and evidence). Rewrite REV-004 on top of PLAN-001. Each needs EARS criteria and a test ID, as the project requires.</li>
+  <li><b><code>core/src/plan.rs</code>.</b> Effect, Plan, preview and journal, wrapping the existing <code>fileops</code>. <code>dispatch::Command</code> compiles to a Plan. Property test: <code>commit</code> then <code>invert</code> restores the tree exactly.</li>
+  <li><b>OPS-002 as the plan executor.</b> An actor with a progress channel. It fixes Far's top complaint and gives tool processes one place to submit work.</li>
+  <li><b>Renderer spike</b> (options 1 vs 3 above) before any GUI code is written.</li>
+  <li><b>First lenses:</b> tensor (<code>.npy</code>), table (<code>.parquet</code>/<code>.csv</code>), mesh (<code>.stl</code>), each with fuzzed parsers and an A/B compare mode.</li>
+  <li><b>Intent line</b> with a local model writing plan code in a sandbox, taint tracking, and the gate.</li>
+</ol>
+</section>
+
+<hr>
+<section id="sources">
+<h2>Sources (2026 only)</h2>
+<div class="sources">
+<p>Karpathy (2026). <a href="https://karpathy.bearblog.dev/sequoia-ascent-2026/">Sequoia Ascent 2026 talk summary</a>: verifiability, jagged capability, agent-native products, outsourcing thinking vs understanding.</p>
+<p><a href="https://www.forbes.com/sites/josipamajic/2026/03/22/ai-agents-wrote-80-of-karpathys-code-junior-developers-are-paying-the-price/">Forbes, Mar 2026</a>: Karpathy directing parallel sessions.</p>
+<p>METR (2026). <a href="https://metr.org/">Time-horizon results</a> · <a href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/">modelling-assumptions note</a> · <a href="https://www.lesswrong.com/posts/EYb2K9acKfyG2bome/metr-time-horizons-now-10x-year">"Now 10x/year" analysis</a> · <a href="https://ai2027-tracker.com/predictions/metr-doubling/">doubling tracker</a>.</p>
+<p>Boris Cherny's workflow, Jan 2026: <a href="https://venturebeat.com/technology/the-creator-of-claude-code-just-revealed-his-workflow-and-developers-are">VentureBeat</a> · <a href="https://newsletter.pragmaticengineer.com/p/building-claude-code-with-boris-cherny">Pragmatic Engineer</a> · <a href="https://paddo.dev/blog/how-boris-uses-claude-code/">paddo.dev</a>.</p>
+<p><a href="https://blog.vibecoder.me/multi-claude-parallel-agents-anthropic-workflow">Multi-Claude parallelism playbook</a> (secondary) · <a href="https://blog.kilo.ai/p/how-7-kilo-code-engineers-run-up">Kilo Code engineers on parallel sessions</a>.</p>
+<p>Simon Willison on parallel sessions and review limits: <a href="https://simonwillison.net/">simonwillison.net</a>.</p>
+<p>Tao (2026). <a href="https://academy.openai.com/public/blogs/terence-tao-ai-is-ready-for-primetime-in-math-and-theoretical-physics-2026-03-06">AI is ready for primetime in math and theoretical physics</a> · <a href="https://teorth.github.io/tao-web/ai-views.html">Tao's AI views page</a> · <a href="https://terrytao.wordpress.com/2026/10/05/the-future-of-mathematics/">The Future of Mathematics</a> (guest post by Avigad).</p>
+<p><a href="https://arxiv.org/pdf/2608.05179">Autonomous Research Agents: A Survey of AI Scientists and the Verification Gap</a> (2026), with <a href="https://www.besthub.dev/articles/survey-of-autonomous-research-agents-ai-scientists-and-the-verification-gap-d9da42805e78">summary</a>. <span class="flag">Figures from the summary, not checked against the PDF.</span></p>
+<p>CAD agents (2026): <a href="https://arxiv.org/html/2609.22325">ReliCAD</a> · <a href="https://arxiv.org/pdf/2609.22688">Vision2CAD</a> · <a href="https://arxiv.org/pdf/2609.03773">RealCADBench</a> · <a href="https://arxiv.org/pdf/2604.15184">Agent-Aided Design</a>.</p>
+<p>Local models (2026): <a href="https://techfuelhq.com/articles/best-local-llm-coding-2026/">16 GB RTX 5080 hands-on test</a> · <a href="https://www.tembo.io/blog/best-local-llm-for-coding">Tembo guide</a>.</p>
+<p>AR glasses (2026): <a href="https://www.unseen-reality.com/blog/ar-glasses-for-software-engineers">AR glasses for software engineers</a> · <a href="https://smartglasslogic.com/guides/best-ar-glasses-for-productivity/">productivity guide</a>.</p>
+<p><a href="https://github.com/rerun-io/rerun">Rerun</a>: Rust multimodal visualization (tensors, point clouds, meshes).</p>
+</div>
+</section>
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  // deterministic pseudo-noise so the sketch is identical on every load
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  // A: causal attention heatmap, 24x24 cells standing in for 64x64
+  var heat = document.getElementById("heat"), vals = [];
+  var N = 24, c = 9;
+  for (var i = 0; i < N; i++) {
+    var row = [], s = 0;
+    for (var j = 0; j < N; j++) {
+      var v = j > i ? 0 : Math.exp(-((i - j) * (i - j)) / 6) + (j === 0 ? 0.6 : 0) + 0.08 * rnd();
+      row.push(v); s += v;
+    }
+    for (var j2 = 0; j2 < N; j2++) {
+      var p = s ? row[j2] / s : 0;
+      vals.push(p);
+      if (p > 0) el("rect", { x: j2 * c, y: i * c, width: c, height: c, "class": "fill-acc", "fill-opacity": Math.min(1, 0.06 + p * 2.4).toFixed(3) }, heat);
+    }
+  }
+  // histogram of the nonzero values, log-ish heights
+  var hist = document.getElementById("hist"), bins = new Array(17).fill(0);
+  vals.forEach(function (p) { if (p > 0) bins[Math.min(16, Math.floor(p * 34))]++; });
+  bins.forEach(function (b, k) {
+    var h = b ? 6 + Math.log(b + 1) * 9 : 0;
+    el("rect", { x: k * 10, y: 62 - h, width: 8, height: h, "class": "fill-acc", "fill-opacity": "0.75" }, hist);
+  });
+
+  // B: autonomy slider updates gate chips
+  var risks = [2, 0, 0, 9, 0];
+  var labels = [
+    "Level 0: only read-only checks run alone. Every move or edit waits for Enter.",
+    "Level 1: single reversible edits also run. Bulk moves still ask. Inferred steps always ask.",
+    "Level 2: reversible moves run in the background. Inferred steps still ask."
+  ];
+  var input = document.getElementById("auto"), out = document.getElementById("autoOut");
+  function setGates() {
+    var lvl = +input.value;
+    risks.forEach(function (r, k) {
+      var chip = document.getElementById("g" + k), t = document.getElementById("gt" + k);
+      var auto = r <= lvl;
+      chip.setAttribute("class", r === 9 ? "chip-never" : (auto ? "chip-auto" : "chip-ask"));
+      t.textContent = auto && r !== 9 ? "auto" : "ask";
+    });
+    out.textContent = labels[lvl];
+  }
+  input.addEventListener("input", setGates);
+  setGates();
+
+  // C: pipeline stages with previews
+  var pipe = document.getElementById("pipe");
+  var stages = [
+    ["runs/*/metrics.parquet", "Table · 48 runs · 2.1M × 9"],
+    ["where lr ≤ 3e-4", "Table · 0.71M × 9 (−66%)"],
+    ["group seed · mean ± sd", "Table · 3 × 400 × 3"],
+    ["plot val_loss ~ step", "Figure · 3 series"]
+  ];
+  stages.forEach(function (s, k) {
+    var x = 12 + k * 186;
+    el("rect", { x: x, y: 14, width: 170, height: 34, rx: 3, "class": k === 3 ? "box-acc" : "box" }, pipe);
+    el("text", { x: x + 10, y: 35, "class": k === 3 ? "acc" : "" }, pipe, s[0]);
+    if (k < 3) el("path", { d: "M" + (x + 172) + " 31 h12", "class": "ln-ink" }, pipe);
+    el("text", { x: x + 2, y: 66, "class": "mut t-s" }, pipe, s[1]);
+    el("rect", { x: x, y: 76, width: 170, height: 160, "class": "box" }, pipe);
+  });
+  // stage 1, 2: tiny tables
+  [0, 1].forEach(function (k) {
+    var x = 12 + k * 186;
+    for (var r = 0; r < 8; r++) {
+      var y = 92 + r * 17;
+      el("line", { x1: x + 8, y1: y, x2: x + 162, y2: y, "class": "ln" }, pipe);
+      el("text", { x: x + 10, y: y - 4, "class": "t-s mut" }, pipe,
+        k === 0 ? ("run" + (r + 1) + "  lr " + ["1e-3", "3e-4", "1e-4", "3e-3"][r % 4] + "  …")
+                : ("run" + [2, 3, 6, 7, 10, 11, 14, 15][r] + "  lr " + ["3e-4", "1e-4"][r % 2] + "  …"));
+    }
+  });
+  // stage 3: grouped
+  var x3 = 12 + 2 * 186;
+  ["seed  step  mean    sd", "0     400   0.238   .004", "1     400   0.231   .003", "2     400   0.247   .006"].forEach(function (t, r) {
+    el("text", { x: x3 + 10, y: 96 + r * 20, "class": r ? "t-s" : "t-s mut" }, pipe, t);
+  });
+  el("text", { x: x3 + 10, y: 200, "class": "t-s wrn" }, pipe, "seed 2 outlier: +0.009");
+  // stage 4: plot with bands
+  var x4 = 12 + 3 * 186, px0 = x4 + 14, px1 = x4 + 162, py0 = 92, py1 = 222;
+  el("path", { d: "M" + px0 + " " + py1 + " H" + px1 + " M" + px0 + " " + py0 + " V" + py1, "class": "ln" }, pipe);
+  [[0.238, ""], [0.231, "acc"], [0.247, "agt"]].forEach(function (sr, k) {
+    var top = [], bot = [], line = [];
+    for (var t = 0; t <= 20; t++) {
+      var xx = px0 + (px1 - px0) * t / 20;
+      var v = sr[0] + 0.5 * Math.exp(-t / 4);
+      var sd = 0.02 * Math.exp(-t / 8) + 0.004;
+      var Y = function (val) { return py1 - (0.78 - val) / 0.6 * (py1 - py0); };
+      line.push(xx.toFixed(1) + "," + Y(v).toFixed(1));
+      top.push(xx.toFixed(1) + "," + Y(v + sd).toFixed(1));
+      bot.unshift(xx.toFixed(1) + "," + Y(v - sd).toFixed(1));
+    }
+    var cls = sr[1] === "acc" ? "fill-acc" : sr[1] === "agt" ? "fill-agt" : "fill-mut";
+    el("polygon", { points: top.concat(bot).join(" "), "class": cls, "fill-opacity": "0.15" }, pipe);
+    el("polyline", { points: line.join(" "), "class": sr[1] === "acc" ? "ln-acc" : sr[1] === "agt" ? "ln-agt" : "ln-ink" }, pipe);
+  });
+  el("text", { x: px1 - 36, y: py0 + 10, "class": "t-s mut" }, pipe, "step →");
+
+  // E: confusion matrix 6x6
+  var conf = document.getElementById("conf");
+  for (var a = 0; a < 6; a++) for (var b = 0; b < 6; b++) {
+    var v = a === b ? 0.75 + 0.2 * rnd() : (a === 4 && b === 2 ? 0.45 : 0.05 * rnd());
+    el("rect", { x: b * 24, y: a * 24, width: 23, height: 23, "class": a === 4 && b === 2 ? "fill-agt" : "fill-acc", "fill-opacity": v.toFixed(2) }, conf);
+  }
+  el("text", { x: 0, y: 160, "class": "t-s agt" }, conf, "crack ↔ porosity mix-up");
+
+  // F: lineage graph
+  var lin = document.getElementById("lin");
+  var nodes = [
+    [20, 24, "data/scan_raw/", "412 files"],
+    [180, 24, "preprocess.py", "@a1b2c3 · you"],
+    [340, 24, "dataset.zarr", "external ⚠ 14:38", "agt"],
+    [20, 110, "train.py + config", "@9f3e1d · A1"],
+    [180, 110, "ckpt/ep_052.pt", "A2 sweep run 7"],
+    [340, 110, "eval.py", "@9f3e1d"],
+    [520, 110, "fig3.pdf", "stale: input changed", "agt"]
+  ];
+  nodes.forEach(function (n) {
+    el("rect", { x: n[0], y: n[1], width: 140, height: 44, rx: 3, "class": n[4] === "agt" ? "box-agt" : "box" }, lin);
+    el("text", { x: n[0] + 10, y: n[1] + 18 }, lin, n[2]);
+    el("text", { x: n[0] + 10, y: n[1] + 34, "class": "t-s " + (n[4] === "agt" ? "agt" : "mut") }, lin, n[3]);
+  });
+  [["M160 46 H178"], ["M320 46 H338"], ["M410 68 C410 90, 110 86, 92 108"], ["M160 132 H178"], ["M320 132 H338"], ["M480 132 H518"], ["M480 46 C560 46, 590 70, 590 108"]].forEach(function (d) {
+    el("path", { d: d[0], "class": "ln-ink", "marker-end": "url(#arr)", opacity: "0.7" }, lin);
+  });
+  el("text", { x: 520, y: 40, "class": "t-s mut" }, lin, "also feeds fig3 directly");
+  var ticks = document.getElementById("ticks");
+  for (var t = 0; t <= 24; t++) {
+    var tx = 20 + t * 30;
+    el("line", { x1: tx, y1: 195, x2: tx, y2: t % 6 === 0 ? 210 : 204, "class": "ln-ink" }, ticks);
+    if (t % 6 === 0) el("text", { x: tx + 3, y: 220, "class": "t-s mut" }, ticks, "Oct " + (6 + t / 6));
+  }
+  el("rect", { x: 515, y: 190, width: 6, height: 20, "class": "fill-agt" }, ticks);
+})();
+</script>

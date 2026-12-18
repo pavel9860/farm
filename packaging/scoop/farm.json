@@ -1,0 +1,26 @@
+{
+    "version": "{{VERSION}}",
+    "description": "Keyboard-first dual-pane terminal file manager (Far Manager lineage)",
+    "homepage": "{{HOMEPAGE}}",
+    "license": "{{LICENSE}}",
+    "architecture": {
+        "64bit": {
+            "url": "{{WINDOWS_ZIP_URL}}",
+            "hash": "{{WINDOWS_ZIP_SHA256}}"
+        }
+    },
+    "extract_dir": "farm-{{VERSION}}-x86_64-pc-windows-msvc",
+    "bin": "farm.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "{{HOMEPAGE}}/releases/download/v$version/farm-$version-x86_64-pc-windows-msvc.zip",
+                "hash": {
+                    "url": "$url.sha256"
+                }
+            }
+        },
+        "extract_dir": "farm-$version-x86_64-pc-windows-msvc"
+    }
+}

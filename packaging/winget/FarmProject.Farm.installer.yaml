@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+# Template: replace every {{PLACEHOLDER}} (see packaging/README.md).
+PackageIdentifier: FarmProject.Farm
+PackageVersion: "{{VERSION}}"
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: farm-{{VERSION}}-x86_64-pc-windows-msvc\farm.exe
+    PortableCommandAlias: farm
+Installers:
+  - Architecture: x64
+    InstallerUrl: "{{WINDOWS_ZIP_URL}}"
+    InstallerSha256: "{{WINDOWS_ZIP_SHA256}}"
+ManifestType: installer
+ManifestVersion: 1.6.0

@@ -1,0 +1,395 @@
+.TH FARM 1 "December 2026" "farm 1.0.0-rc.1" "User Commands"
+.SH NAME
+farm \- keyboard\-first dual\-pane terminal file manager
+.SH SYNOPSIS
+.B farm
+.RI [ LEFT " [" RIGHT ]]
+.RB [ \-\-theme
+.IR NAME ]
+.RB [ \-\-cwd\-file
+.IR PATH ]
+.br
+.B farm
+.BR \-\-check\-config " | " \-\-print\-default\-config " | " \-\-completions
+.I SHELL
+.br
+.B farm
+.BR \-h " | " \-V
+.SH DESCRIPTION
+.B farm
+is an orthodox (two\-panel) file manager for the terminal in the tradition of
+Far Manager and Norton Commander.
+Two panels list folders side by side; a command line under them runs shell
+commands in the active panel's folder.
+Copying, moving, deleting, searching, folder sizes and previews run in the
+background and can be cancelled, the panels follow changes on disk, and
+deleting moves to the trash by default (Ctrl+Z undoes the last trash, move,
+rename or new folder).
+Archives (zip, tar, tar.gz/bz2/xz/zst; 7z and rar through an installed 7\-Zip
+or bsdtar) open as read\-only folders.
+.PP
+.I LEFT
+and
+.I RIGHT
+are the folders the panels start in; both default to the current folder, and
+.I RIGHT
+defaults to
+.IR LEFT .
+.SH OPTIONS
+.TP
+\fB\-\-theme\fR \fINAME\fR
+Colour theme, one of darcula, dark\-umber, grayscale, mac\-console, dos, claude\-light, claude\-dark. Overrides FARM_THEME and ui.theme.
+.TP
+\fB\-\-cwd\-file\fR \fIPATH\fR
+When farm quits, write the active panel's directory to PATH (no trailing newline), for a shell function that changes to it.
+.TP
+\fB\-\-check\-config\fR
+Validate the config file and report every problem with its line and column; exit status 1 if there are errors.
+.TP
+\fB\-\-print\-default\-config\fR
+Print the commented default config file.
+.TP
+\fB\-\-completions\fR \fISHELL\fR
+Print a completion script for SHELL (bash, zsh or fish).
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Show usage and exit.
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Show the version (and the git commit it was built from) and exit.
+.SH KEYS
+The built\-in keymap of the panels screen; F1 shows the keys in effect.
+Keys marked * need a terminal with the kitty keyboard protocol.
+.SS Panels
+.TP
+\fBTab\fR
+Switch panel
+.TP
+\fBUp  Down  PgUp  PgDn  Home  End\fR
+Move the cursor
+.TP
+\fBLeft  Right\fR
+Previous / next column (Brief view)
+.TP
+\fBEnter\fR
+Enter directory / open file
+.TP
+\fBEnter (command line has text)\fR
+Run the command line
+.TP
+\fBCtrl+PgUp  Ctrl+PgDn\fR
+Parent directory / enter directory
+.TP
+\fBCtrl+\e*\fR
+Root directory
+.TP
+\fBAlt+letter\fR
+Quick search (Down/Up or Ctrl+Enter: next/previous)
+.TP
+\fBCtrl+R\fR
+Re\-read both panels
+.TP
+\fBCtrl+U\fR
+Swap panels
+.TP
+\fBCtrl+P\fR
+Hide / show the inactive panel
+.TP
+\fBAlt+Enter Ctrl+F\fR
+Full screen: active panel, no bars
+.TP
+\fBCtrl+Q\fR
+Quick view in the inactive panel
+.TP
+\fBCtrl+O\fR
+Show the terminal output (any key returns)
+.TP
+\fBCtrl+H\fR
+Show / hide hidden files
+.TP
+\fBCtrl+1..4\fR
+Brief / Full / Wide / Detailed view
+.TP
+\fBCtrl+F3..F7\fR
+Sort by name / extension / time / size / unsorted
+.SS Selection
+.TP
+\fBIns Shift+Down\fR
+Toggle selection and move down
+.TP
+\fBShift+Up\fR
+Toggle selection and move up
+.TP
+\fBGray +  Gray \-\fR
+Select / deselect by mask
+.TP
+\fBGray *\fR
+Invert selection
+.SS Command line
+.TP
+\fBCtrl+Enter Ctrl+J\fR
+Insert the cursor file name
+.TP
+\fBCtrl+[* Alt+[\fR
+Insert the left panel path
+.TP
+\fBCtrl+]* Ctrl+5 Alt+]\fR
+Insert the right panel path
+.TP
+\fBCtrl+E Alt+Up  Ctrl+X Alt+Down\fR
+Previous / next command
+.TP
+\fBCtrl+W\fR
+Delete the previous word
+.TP
+\fBEsc\fR
+Clear the command line / stop folder sizes
+.TP
+\fBAlt+F8\fR
+Command history
+.TP
+\fBAlt+F12\fR
+Folder history (both panels, kept across sessions)
+.TP
+\fBz words  zi\fR
+Jump to the best frecency match / open the jump box
+.SS Navigation
+.TP
+\fBCtrl+G\fR
+Jump box: type words, Enter jumps to the best\-ranked folder
+.TP
+\fBCtrl+B\fR
+Bookmarks: Enter or 0\-9 go, Ins add, Del remove, F4 label
+.TP
+\fBCtrl+Shift+0..9\fR
+Give the current folder bookmark digit 0..9
+.TP
+\fBAlt+F10\fR
+Folder tree (Left/Right fold, type to search, Enter goes)
+.TP
+\fBAlt+F1  Alt+F2\fR
+Drives / mount points for the left / right panel
+.TP
+\fBP (in find results)\fR
+Show the results as a temporary panel
+.TP
+\fBCtrl+PgUp\fR
+Leave a temporary panel
+.SS Files
+.TP
+\fBF1\fR
+This list
+.TP
+\fBF2\fR
+User menu ([[menu]] in the config)
+.TP
+\fBF3\fR
+View; on folders: compute their sizes (Esc stops)
+.TP
+\fBF4\fR
+Edit in the built\-in editor (F2 save, F7 find, Ctrl+Z/R undo/redo, Ctrl+Y delete line)
+.TP
+\fBShift+F4\fR
+Edit in $VISUAL, $EDITOR
+.TP
+\fBF5  Shift+F5\fR
+Copy / copy within the panel
+.TP
+\fBF6  Shift+F6\fR
+Move / rename
+.TP
+\fBF7\fR
+Make folder
+.TP
+\fBF8\fR
+Move to trash
+.TP
+\fBShift+F8 Shift+Del\fR
+Delete permanently
+.TP
+\fBCtrl+Z\fR
+Undo the last trash, move, rename or new folder
+.TP
+\fBAlt+F7\fR
+Find files
+.TP
+\fBCtrl+M*\fR
+Multi\-rename (also F9 → Commands)
+.TP
+\fBCtrl+Shift+M*\fR
+Rename in $EDITOR (also F9 → Commands)
+.TP
+\fBCtrl+A\fR
+Attributes
+.TP
+\fBAlt+F6\fR
+Create link
+.TP
+\fBCtrl+F9\fR
+Compare folders (selects differences)
+.TP
+\fBShift+F1\fR
+Add to a new archive (zip, tar.gz, tar.zst)
+.TP
+\fBF9\fR
+Options; Commands… for more tools; Edit config reloads it
+.TP
+\fBF10\fR
+Quit
+.TP
+\fBF12\fR
+Background jobs (Del cancels)
+.SS Archives
+.TP
+\fBEnter  Ctrl+PgDn\fR
+Open an archive as a folder (Ctrl+PgDn: any file); .. leaves
+.TP
+\fBF5\fR
+In an archive: extract to the other panel
+.TP
+\fBF3\fR
+In an archive: view the file (Esc cancels reading)
+.SS SFTP
+.TP
+\fBShift+F12\fR
+Connect to an SFTP host (or type sftp://user@host:port/path)
+.TP
+\fBF5  F7  F8  Shift+F6\fR
+On a host: upload, download, make folder, delete, rename
+.SS Viewer
+.TP
+\fBArrows PgUp PgDn Home End\fR
+Scroll
+.TP
+\fBF2\fR
+Wrap lines
+.TP
+\fBF4\fR
+Hex
+.TP
+\fBF5\fR
+Syntax highlighting on/off
+.TP
+\fBF7  Shift+F7  Alt+F7\fR
+Search / next / previous
+.TP
+\fBF  Ctrl+F\fR
+Follow the end of a growing file
+.TP
+\fBEsc  F3  F10\fR
+Close
+.SH CONFIGURATION
+farm reads one TOML file, the first that exists of:
+.TP
+any platform
+.B $FARM_CONFIG
+(only this file when set)
+.TP
+Linux, BSD
+.BR $XDG_CONFIG_HOME/farm/config.toml ", " ~/.config/farm/config.toml
+.TP
+macOS
+.BR $XDG_CONFIG_HOME/farm/config.toml ", " "~/Library/Application Support/farm/config.toml" ", " ~/.config/farm/config.toml
+.TP
+Windows
+.B %APPDATA%\efarm\econfig.toml
+.PP
+Without a file every setting has its default.
+F9 > Edit config opens the file in the editor (creating it from the commented
+default) and reloads it when the editor exits.
+A broken file never stops farm: problems are listed at startup and by
+.BR "farm \-\-check\-config" .
+.B farm \-\-print\-default\-config
+prints every setting with its default and an explanation, including the
+.B [keys]
+section that rebinds the keys above and the list of action names.
+.SH ENVIRONMENT
+.TP
+\fBFARM_CONFIG\fR
+Config file to read instead of the platform location (only this file when set).
+.TP
+\fBFARM_THEME\fR
+Colour theme when \-\-theme is not given; overrides ui.theme in the config.
+.TP
+\fBFARM_NO_ZOXIDE\fR
+When set and not empty, the jump box (Ctrl+G, z) does not import zoxide's database.
+.TP
+\fBFARM_NO_KBD_PROTOCOL\fR
+When set to anything but empty or 0, farm does not enable the kitty keyboard protocol (use it when a terminal or multiplexer misreads the protocol's sequences).
+.TP
+\fBNO_COLOR\fR
+When set and not empty, farm draws without colour (https://no\-color.org).
+.TP
+\fBCOLORTERM\fR
+truecolor or 24bit selects 24\-bit colour; otherwise a TERM containing 256color selects 256 colours, else 16.
+.TP
+\fBTERM\fR
+Colour depth, keyboard protocol and image protocol detection; dumb, unknown and linux get no keyboard protocol.
+.TP
+\fBTERM_PROGRAM, KITTY_WINDOW_ID, WEZTERM_EXECUTABLE, LC_TERMINAL, KONSOLE_VERSION\fR
+Which image protocol quick view uses with [preview] images = "auto".
+.TP
+\fBTMUX\fR
+Inside tmux (or a TERM of screen* or tmux*) images fall back to half blocks.
+.TP
+\fBVISUAL, EDITOR\fR
+Editor for F4, rename in $EDITOR and F9 > Edit config (VISUAL first).
+.TP
+\fBSHELL\fR
+Shell that runs the command line, the user menu and association commands (COMSPEC, normally cmd.exe, on Windows).
+.TP
+\fBHOME, XDG_CONFIG_HOME, XDG_DATA_HOME\fR
+Where the config file and the state files are looked for on Linux and macOS.
+.TP
+\fBAPPDATA, LOCALAPPDATA, USERPROFILE\fR
+Where the config file and the state files are looked for on Windows.
+.TP
+\fBPATH\fR
+Where git (git status column), zoxide, 7z/7zz/7za and bsdtar (7z and rar archives) and the system opener are found.
+.SH FILES
+.TP
+.I config.toml
+See CONFIGURATION.
+.TP
+.IR bookmarks.toml ", " frecency.txt ", " folder_history.txt
+Bookmarks, the jump box's frecency database and the folder history, in
+.B $XDG_DATA_HOME/farm
+(default
+.BR ~/.local/share/farm )
+on Linux,
+.B ~/Library/Application Support/farm
+on macOS and
+.B %LOCALAPPDATA%\efarm
+on Windows.
+A file farm cannot read is renamed to
+.I NAME.corrupt
+rather than overwritten.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+A terminal error while running, or
+.B \-\-check\-config
+found errors.
+.TP
+.B 2
+Bad arguments, a folder that cannot be opened, or standard input or output
+not a terminal.
+.SH NOTES
+Terminals without the kitty keyboard protocol cannot send some chords
+(Ctrl+M arrives as Enter, Ctrl+I as Tab, Ctrl+[ as Esc, Ctrl+Shift+letter as
+Ctrl+letter); F1 marks such keys with *, and the F9 menus reach the same
+actions.
+Some desktops take Alt+F1 and Alt+F2 for themselves; rebind
+.B drive_left
+and
+.B drive_right
+in
+.B [keys]
+if so.
+.SH SEE ALSO
+.BR git (1),
+.BR zoxide (1),
+.BR mc (1)

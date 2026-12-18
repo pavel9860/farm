@@ -1,0 +1,138 @@
+name: Release build
+
+# Builds release binaries for a version tag and uploads them as workflow
+# artifacts. Nothing is published: no GitHub release is created and no
+# secrets are used. Attach the artifacts to a release by hand.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Release binary size budget (plan §1): 15 MiB.
+  SIZE_LIMIT_BYTES: 15728640
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+          - target: universal-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.97
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97"
+          targets: >-
+            ${{ matrix.target == 'universal-apple-darwin'
+                && 'aarch64-apple-darwin,x86_64-apple-darwin'
+                || matrix.target }}
+
+      - name: Install musl tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          version=$(cargo metadata --format-version 1 --no-deps --locked \
+            | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "farm-tui"))')
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$tag" != "$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the crate version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "name=farm-$version-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build (Linux, static musl)
+        if: contains(matrix.target, 'musl')
+        run: cargo build --release --locked -p farm-tui --target ${{ matrix.target }}
+
+      - name: Build (macOS universal)
+        if: matrix.target == 'universal-apple-darwin'
+        run: |
+          cargo build --release --locked -p farm-tui --target aarch64-apple-darwin
+          cargo build --release --locked -p farm-tui --target x86_64-apple-darwin
+          mkdir -p target/universal-apple-darwin/release
+          lipo -create -output target/universal-apple-darwin/release/farm \
+            target/aarch64-apple-darwin/release/farm \
+            target/x86_64-apple-darwin/release/farm
+          lipo -info target/universal-apple-darwin/release/farm
+
+      - name: Build (Windows, static CRT)
+        if: matrix.target == 'x86_64-pc-windows-msvc'
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release --locked -p farm-tui --target ${{ matrix.target }}
+
+      - name: Smoke test and size gate
+        shell: bash
+        run: |
+          bin=target/${{ matrix.target }}/release/farm
+          if [ "$RUNNER_OS" = "Windows" ]; then bin="$bin.exe"; fi
+          "$bin" --version
+          "$bin" --version | grep -F "${{ steps.version.outputs.version }}"
+          "$bin" --print-default-config > /dev/null
+          size=$(wc -c < "$bin" | tr -d ' ')
+          echo "### ${{ matrix.target }}: $size bytes" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$size" -gt "$SIZE_LIMIT_BYTES" ]; then
+            echo "::error::release binary is $size bytes, over the $SIZE_LIMIT_BYTES byte budget"
+            exit 1
+          fi
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            file "$bin"
+            if ldd "$bin" 2>/dev/null | grep -q '=>'; then
+              echo "::error::the musl binary is dynamically linked"
+              exit 1
+            fi
+          fi
+
+      - name: Package
+        shell: bash
+        run: |
+          name=${{ steps.version.outputs.name }}
+          mkdir -p "dist/$name/completions"
+          bin=target/${{ matrix.target }}/release/farm
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "$bin.exe" "dist/$name/"
+          else
+            cp "$bin" "dist/$name/"
+            cp doc/farm.1 "dist/$name/"
+          fi
+          cp doc/completions/* "dist/$name/completions/"
+          cp README.md CHANGELOG.md "dist/$name/"
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a -tzip "$name.zip" "$name" > /dev/null
+            sha256sum "$name.zip" | cut -d' ' -f1 > "$name.zip.sha256"
+          else
+            tar -czf "$name.tar.gz" "$name"
+            shasum -a 256 "$name.tar.gz" | cut -d' ' -f1 > "$name.tar.gz.sha256"
+          fi
+          rm -r "$name"
+          ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.name }}
+          path: dist/*
+          if-no-files-found: error

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+# Template: replace every {{PLACEHOLDER}} (see packaging/README.md).
+PackageIdentifier: FarmProject.Farm
+PackageVersion: "{{VERSION}}"
+PackageLocale: en-US
+Publisher: "{{PUBLISHER}}"
+PackageName: farm
+PackageUrl: "{{HOMEPAGE}}"
+License: "{{LICENSE}}"
+ShortDescription: Keyboard-first dual-pane terminal file manager (Far Manager lineage)
+Description: >-
+  farm is an orthodox two-panel file manager for the terminal: Far Manager
+  keys, background file operations with progress and cancel, Recycle Bin and
+  undo, live folder watching, archives as folders, a streaming viewer with
+  syntax highlighting and a git status column.
+Moniker: farm
+Tags:
+  - file-manager
+  - terminal
+  - tui
+  - far-manager
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
