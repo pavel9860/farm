@@ -66,10 +66,6 @@ fn no_part_files(dir: &Path) {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "extract asks questions on Windows; Windows gap, see PLAN.md"
-)]
 fn extracts_every_format_with_metadata() {
     let tmp = tempfile::tempdir().unwrap();
     let vfs = Vfs::default();
@@ -143,10 +139,6 @@ fn a_single_file_can_be_extracted_under_a_new_name() {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "extract asks questions on Windows; Windows gap, see PLAN.md"
-)]
 fn conflicts_follow_the_policy_and_answers() {
     let tmp = tempfile::tempdir().unwrap();
     let a = write(tmp.path(), "t.zip", &zip(&sample()));
@@ -285,10 +277,6 @@ fn cancelling_mid_file_leaves_no_partial_file() {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "extract asks questions on Windows; Windows gap, see PLAN.md"
-)]
 fn hostile_archives_write_nothing_outside_the_destination() {
     let tmp = tempfile::tempdir().unwrap();
     let base = tmp.path().join("base");
