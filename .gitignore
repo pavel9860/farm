@@ -2,3 +2,4 @@ target/
 vendor/
 *.zip
 *.pid
+*.farm-part*
