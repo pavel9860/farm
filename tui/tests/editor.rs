@@ -250,3 +250,67 @@ fn tabs_wide_characters_and_scrolling_render_within_the_window() {
     let t = lines(&render(&mut app, 40, 10)).join("\n");
     assert!(t.contains("END"), "scrolled right to the cursor:\n{t}");
 }
+
+#[test]
+fn f8_reinterprets_the_encoding_and_refuses_while_modified() {
+    let bytes =
+        farm_core::textenc::encode("Привет", farm_core::textedit::Encoding::Windows1251, false)
+            .unwrap();
+    let (dir, mut app, _) = open_in_editor("r.txt", &bytes);
+    assert!(shown(&mut app).contains("Latin-1"));
+    for _ in 0..10 {
+        fkey(&mut app, 8, NONE);
+        if shown(&mut app).contains("Windows-1251") {
+            break;
+        }
+    }
+    let t = shown(&mut app);
+    assert!(t.contains("Windows-1251") && t.contains("Привет"), "{t}");
+    type_text(&mut app, "!");
+    fkey(&mut app, 8, NONE);
+    assert!(
+        shown(&mut app).contains("Save or undo"),
+        "reload would lose edits"
+    );
+    fkey(&mut app, 2, NONE);
+    assert_eq!(
+        fs::read(dir.path().join("r.txt")).unwrap(),
+        farm_core::textenc::encode("!Привет", farm_core::textedit::Encoding::Windows1251, false)
+            .unwrap()
+    );
+}
+
+#[test]
+fn utf16_files_open_as_text() {
+    let bytes =
+        farm_core::textenc::encode("hi\nthere", farm_core::textedit::Encoding::Utf16Le, true)
+            .unwrap();
+    let (dir, mut app, _) = open_in_editor("u.txt", &bytes);
+    let t = shown(&mut app);
+    assert!(
+        t.contains("UTF-16 LE") && t.contains("there") && t.contains("Ln 1/2"),
+        "{t}"
+    );
+    fkey(&mut app, 2, NONE);
+    assert_eq!(
+        fs::read(dir.path().join("u.txt")).unwrap(),
+        bytes,
+        "BOM and encoding kept"
+    );
+}
+
+#[test]
+fn tab_follows_the_file_style_and_ctrl_t_trims() {
+    let (_d, mut app, _) = open_in_editor("Makefile", b"all:\n\tcc x.c   \n\tcc y.c\n");
+    key(&mut app, KeyCode::Tab);
+    assert!(
+        shown(&mut app).contains("Col 2"),
+        "one tab character, not four spaces"
+    );
+    ctrl(&mut app, 't');
+    assert!(shown(&mut app).contains("Trimmed 1 line"));
+
+    let (_d, mut app, _) = open_in_editor("a.py", b"if x:\n    y\n");
+    key(&mut app, KeyCode::Tab);
+    assert!(shown(&mut app).contains("Col 5"), "four spaces");
+}

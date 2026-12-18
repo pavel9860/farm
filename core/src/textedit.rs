@@ -10,15 +10,7 @@ use std::path::Path;
 /// text is held in memory).
 pub const MAX_BYTES: u64 = 256 * 1024 * 1024;
 
-/// How the file's bytes map to characters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Encoding {
-    /// UTF-8, optionally with a byte-order mark.
-    Utf8,
-    /// One byte per character (ISO-8859-1): used when the file is not
-    /// valid UTF-8 or looks binary, so every byte survives a save.
-    Latin1,
-}
+pub use crate::textenc::Encoding;
 
 /// A position: line, then character column.
 pub type Pos = (usize, usize);
@@ -42,6 +34,7 @@ pub struct TextBuffer {
     final_newline: bool,
     encoding: Encoding,
     bom: bool,
+    indent_tabs: bool,
     /// Selection start; the other end is the cursor.
     anchor: Option<Pos>,
     /// First row changed since the last [`TextBuffer::take_dirty_from`].
@@ -78,6 +71,8 @@ impl TextBuffer {
         if lines.is_empty() {
             lines.push(String::new());
         }
+        let tabs = lines.iter().filter(|l| l.starts_with('\t')).count();
+        let spaces = lines.iter().filter(|l| l.starts_with("  ")).count();
         TextBuffer {
             lines,
             cursor: (0, 0),
@@ -86,6 +81,7 @@ impl TextBuffer {
             final_newline,
             encoding: Encoding::Utf8,
             bom: false,
+            indent_tabs: tabs > spaces,
             anchor: None,
             dirty_from: None,
             undo: Vec::new(),
@@ -109,24 +105,55 @@ impl TextBuffer {
 
     /// Decodes `bytes` as [`TextBuffer::open`] does.
     pub fn from_bytes(bytes: Vec<u8>) -> io::Result<TextBuffer> {
-        let (bom, body) = match bytes.strip_prefix(b"\xEF\xBB\xBF") {
-            Some(rest) => (true, rest),
-            None => (false, &bytes[..]),
-        };
-        let utf8 = (!body.contains(&0))
-            .then(|| std::str::from_utf8(body).ok())
-            .flatten();
-        let mut buf = match utf8 {
-            Some(text) => TextBuffer::from_text(text),
-            None => {
-                let text: String = bytes.iter().map(|&b| char::from(b)).collect();
-                let mut b = TextBuffer::from_text(&text);
-                b.encoding = Encoding::Latin1;
-                return Ok(b);
-            }
-        };
-        buf.bom = bom;
-        Ok(buf)
+        TextBuffer::decode_bytes(&bytes, None)
+    }
+
+    fn decode_bytes(bytes: &[u8], forced: Option<Encoding>) -> io::Result<TextBuffer> {
+        let d = crate::textenc::decode(bytes, forced)?;
+        let mut b = TextBuffer::from_text(&d.text);
+        b.encoding = d.encoding;
+        b.bom = d.bom;
+        Ok(b)
+    }
+
+    /// Reads `path` as `encoding` instead of detecting it.
+    pub fn open_as(path: &Path, encoding: Encoding) -> io::Result<TextBuffer> {
+        if fs::metadata(path)?.len() > MAX_BYTES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "file is too large",
+            ));
+        }
+        TextBuffer::decode_bytes(&fs::read(path)?, Some(encoding))
+    }
+
+    /// Whether the file indents with tabs (so Tab should insert one).
+    pub fn uses_tabs(&self) -> bool {
+        self.indent_tabs
+    }
+
+    /// Removes spaces and tabs at the ends of lines, as one undoable step.
+    /// Returns how many lines changed.
+    pub fn trim_trailing_whitespace(&mut self) -> usize {
+        let trimmed: Vec<&str> = self
+            .lines
+            .iter()
+            .map(|l| l.trim_end_matches([' ', '\t']))
+            .collect();
+        let changed = trimmed
+            .iter()
+            .zip(&self.lines)
+            .filter(|(t, l)| t.len() != l.len())
+            .count();
+        if changed > 0 {
+            let before = self.cursor;
+            let text = trimmed.join("\n");
+            let last = self.lines.len() - 1;
+            self.do_edit((0, 0), (last, self.line_len(last)), &text);
+            self.cursor = self.clamp(before);
+            self.want = self.cursor.1;
+        }
+        changed
     }
 
     /// The file's encoding.
@@ -159,30 +186,9 @@ impl TextBuffer {
     }
 
     /// The bytes [`TextBuffer::save`] writes. Fails when a character does
-    /// not fit a Latin-1 file.
+    /// not fit the file's encoding.
     pub fn to_bytes(&self) -> io::Result<Vec<u8>> {
-        let text = self.to_text();
-        match self.encoding {
-            Encoding::Utf8 => {
-                let mut out = Vec::with_capacity(text.len() + 3);
-                if self.bom {
-                    out.extend_from_slice(b"\xEF\xBB\xBF");
-                }
-                out.extend_from_slice(text.as_bytes());
-                Ok(out)
-            }
-            Encoding::Latin1 => text
-                .chars()
-                .map(|c| {
-                    u8::try_from(u32::from(c)).map_err(|_| {
-                        io::Error::new(
-                            io::ErrorKind::InvalidData,
-                            format!("'{c}' cannot be saved in a Latin-1 file"),
-                        )
-                    })
-                })
-                .collect(),
-        }
+        crate::textenc::encode(&self.to_text(), self.encoding, self.bom)
     }
 
     /// Lines of text.

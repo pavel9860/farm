@@ -33,6 +33,7 @@ pub mod sort;
 pub mod state;
 pub mod textedit;
 pub mod textedit_syntax;
+pub mod textenc;
 pub mod tree;
 pub mod undo;
 pub mod vfs;

@@ -55,10 +55,7 @@ impl EditorScreen {
 
     /// What the status line says about the file's encoding and grammar.
     pub fn info(&self) -> String {
-        let enc = match self.buf.encoding() {
-            Encoding::Utf8 => "UTF-8",
-            Encoding::Latin1 => "Latin-1",
-        };
+        let enc = self.buf.encoding().label();
         match &self.highlighter {
             Some(h) => format!("{enc}  {}", h.name()),
             None => enc.to_owned(),
@@ -103,6 +100,33 @@ impl EditorScreen {
             self.left = x + 1 - cols;
         }
         x
+    }
+
+    /// Re-reads the file as the next (or previous) encoding. Refused while
+    /// there are unsaved changes, which the reload would discard.
+    fn reload_as(&mut self, back: bool) {
+        if self.buf.is_modified() {
+            self.notice = Some("Save or undo your changes before changing the encoding".into());
+            return;
+        }
+        let mut enc = self.buf.encoding();
+        for _ in 0..Encoding::ALL.len() {
+            enc = enc.cycle(back);
+            match TextBuffer::open_as(&self.path, enc) {
+                Ok(buf) => {
+                    self.buf = buf;
+                    self.notice = Some(format!("Reloaded as {}", enc.label()));
+                    self.top = 0;
+                    self.left = 0;
+                    self.highlighter = self
+                        .make_highlighter()
+                        .filter(|_| self.highlighter.is_some());
+                    return;
+                }
+                Err(_) => continue,
+            }
+        }
+        self.notice = Some("No other encoding fits this file".into());
     }
 
     fn save(&mut self) {
@@ -154,7 +178,8 @@ impl App {
                     screen.highlighter = screen.make_highlighter();
                 }
                 if screen.buf.encoding() == Encoding::Latin1 {
-                    screen.notice = Some("Not UTF-8: opened byte for byte as Latin-1".into());
+                    screen.notice =
+                        Some("Not UTF-8: opened as Latin-1 (F8 picks another encoding)".into());
                 }
                 self.screen = Screen::Editor(Box::new(screen));
             }
@@ -240,6 +265,12 @@ impl App {
             KeyCode::Char(_) if ctrl_char(&key, 'v') => e.buf.insert_str(&self.clipboard),
             KeyCode::Insert if mods == KeyModifiers::SHIFT => e.buf.insert_str(&self.clipboard),
             KeyCode::F(5) if none => e.toggle_syntax(),
+            KeyCode::F(8) if none => e.reload_as(false),
+            KeyCode::F(8) if mods == KeyModifiers::SHIFT => e.reload_as(true),
+            KeyCode::Char(_) if ctrl_char(&key, 't') => {
+                let n = e.buf.trim_trailing_whitespace();
+                e.notice = Some(format!("Trimmed {n} line(s)"));
+            }
             KeyCode::F(7) if none => {
                 let form = Form::new(
                     FormKind::EditorSearch,
@@ -285,7 +316,14 @@ impl App {
             KeyCode::Enter => e.buf.insert_newline(),
             KeyCode::Backspace => e.buf.backspace(),
             KeyCode::Delete => e.buf.delete(),
-            KeyCode::Tab if none => e.buf.insert_str(&" ".repeat(TAB)),
+            KeyCode::Tab if none => {
+                let tab = if e.buf.uses_tabs() {
+                    "\t".to_owned()
+                } else {
+                    " ".repeat(TAB)
+                };
+                e.buf.insert_str(&tab);
+            }
             KeyCode::Char(c) if is_printable(&key) => e.buf.insert_char(c),
             _ => {}
         }
