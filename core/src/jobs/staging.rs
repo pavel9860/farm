@@ -84,7 +84,14 @@ pub(crate) fn make_symlink(target: &Path, _src: &Path, link: &Path) -> io::Resul
 #[cfg(windows)]
 pub(crate) fn make_symlink(target: &Path, src: &Path, link: &Path) -> io::Result<()> {
     use std::os::windows::fs::{FileTypeExt, symlink_dir, symlink_file};
-    let is_dir_link = fs::symlink_metadata(src)?.file_type().is_symlink_dir();
+    // `src` is an existing link when copying one; when extracting from an
+    // archive it does not exist, so look at what the target resolves to.
+    let is_dir_link = match fs::symlink_metadata(src) {
+        Ok(m) => m.file_type().is_symlink_dir(),
+        Err(_) => link
+            .parent()
+            .is_some_and(|p| fs::metadata(p.join(target)).is_ok_and(|m| m.is_dir())),
+    };
     if is_dir_link {
         symlink_dir(target, link)
     } else {
