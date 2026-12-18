@@ -575,6 +575,10 @@ fn copies_ten_thousand_files_and_a_deep_tree() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "needs a sparse 4 GiB file; runner disk is too small"
+)]
 fn copies_sparse_file_larger_than_4_gib() {
     use std::io::{Seek, SeekFrom, Write};
     let tmp = tempfile::tempdir().unwrap();
