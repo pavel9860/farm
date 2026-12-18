@@ -27,6 +27,10 @@ fn sparse_file(dir: &tempfile::TempDir) -> std::path::PathBuf {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "NTFS files are not sparse by default; reads are zero-filled and slow"
+)]
 fn sparse_five_gib_file_opens_ends_and_jumps_fast() {
     let dir = tempfile::tempdir().unwrap();
     let path = sparse_file(&dir);
