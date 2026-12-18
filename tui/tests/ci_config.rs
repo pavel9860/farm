@@ -21,7 +21,7 @@ fn ci_runs_on_all_three_systems_with_the_checks_we_rely_on() {
     for cmd in [
         "cargo fmt --all -- --check",
         "cargo clippy --workspace --all-targets --locked -- -D warnings",
-        "cargo test --workspace --locked",
+        "cargo test --workspace --locked --no-fail-fast",
         "cargo build --release --locked -p farm-tui",
     ] {
         assert!(ci.contains(cmd), "CI does not run `{cmd}`");

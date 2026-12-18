@@ -54,30 +54,18 @@ fn check_both_reported(real: &Path, link: &Path, order: [&Path; 2]) {
 }
 
 #[test]
-#[cfg_attr(
-    target_os = "macos",
-    ignore = "FSEvents reports only one spelling of a linked directory; see PLAN.md known gaps"
-)]
 fn symlink_and_target_are_both_reported_link_first() {
     let (_tmp, real, link) = setup();
     check_both_reported(&real, &link, [&link, &real]);
 }
 
 #[test]
-#[cfg_attr(
-    target_os = "macos",
-    ignore = "FSEvents reports only one spelling of a linked directory; see PLAN.md known gaps"
-)]
 fn symlink_and_target_are_both_reported_target_first() {
     let (_tmp, real, link) = setup();
     check_both_reported(&real, &link, [&real, &link]);
 }
 
 #[test]
-#[cfg_attr(
-    target_os = "macos",
-    ignore = "FSEvents reports only one spelling of a linked directory; see PLAN.md known gaps"
-)]
 fn unwatching_one_spelling_keeps_the_other_alive() {
     for keep_link in [false, true] {
         let (_tmp, real, link) = setup();

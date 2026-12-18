@@ -117,6 +117,7 @@ fn symlink_to_file_reports_target_size_and_broken_links_are_flagged() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_name_keeps_exact_bytes() {
     use std::os::unix::ffi::{OsStrExt, OsStringExt};
     let dir = tempfile::tempdir().unwrap();

@@ -65,17 +65,30 @@ impl Shared {
         );
         for path in &paths {
             // The directory itself: its own listing may be gone.
-            if let Some(dirs) = self.keys.get(path) {
-                if gone {
-                    self.stale.extend(dirs.iter().cloned());
-                }
-                self.dirty.extend(dirs.iter().cloned());
+            let own = self.dirs_at(path);
+            if gone {
+                self.stale.extend(own.iter().cloned());
             }
+            self.dirty.extend(own);
             // An entry of a watched directory (including a watched subdirectory).
-            if let Some(dirs) = path.parent().and_then(|p| self.keys.get(p)) {
-                self.dirty.extend(dirs.iter().cloned());
+            if let Some(parent) = path.parent() {
+                let dirs = self.dirs_at(parent);
+                self.dirty.extend(dirs);
             }
         }
+    }
+
+    /// The watched directories reachable at `path`, under whatever spelling
+    /// the backend used: as reported, and with links resolved, so a link and
+    /// its target are both found from either name.
+    fn dirs_at(&self, path: &Path) -> HashSet<PathBuf> {
+        let mut found: HashSet<PathBuf> = self.keys.get(path).cloned().unwrap_or_default();
+        if let Ok(real) = std::fs::canonicalize(path)
+            && let Some(dirs) = self.keys.get(&real)
+        {
+            found.extend(dirs.iter().cloned());
+        }
+        found
     }
 
     fn forget(&mut self, dir: &Path) {
@@ -300,4 +313,86 @@ impl DirWatcher {
 
 fn lock(shared: &Mutex<Shared>) -> MutexGuard<'_, Shared> {
     shared.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use notify::event::CreateKind;
+
+    fn register(shared: &mut Shared, dir: &Path) {
+        for key in path_keys(dir) {
+            shared
+                .keys
+                .entry(key)
+                .or_default()
+                .insert(dir.to_path_buf());
+        }
+    }
+
+    fn created(path: PathBuf) -> notify::Result<Event> {
+        Ok(Event::new(EventKind::Create(CreateKind::File)).add_path(path))
+    }
+
+    /// Native backends differ in which spelling of a linked directory they
+    /// put in events (FSEvents resolves links, inotify keeps the watched
+    /// name). Whatever they report, every watched spelling must be marked.
+    #[cfg(unix)]
+    #[test]
+    fn an_event_in_any_spelling_marks_every_spelling() {
+        let tmp = tempfile::tempdir().unwrap();
+        let real = tmp.path().join("real");
+        let link = tmp.path().join("link");
+        std::fs::create_dir(&real).unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let canonical = std::fs::canonicalize(&real).unwrap();
+        for reported in [real.clone(), link.clone(), canonical] {
+            let mut shared = Shared::default();
+            register(&mut shared, &real);
+            register(&mut shared, &link);
+            shared.record(created(reported.join("new.txt")));
+            let dirty: HashSet<_> = shared.dirty.iter().cloned().collect();
+            assert_eq!(
+                dirty,
+                HashSet::from([real.clone(), link.clone()]),
+                "event under {reported:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unrelated_directories_stay_clean_and_removal_marks_stale() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (a, b) = (tmp.path().join("a"), tmp.path().join("b"));
+        std::fs::create_dir(&a).unwrap();
+        std::fs::create_dir(&b).unwrap();
+        let mut shared = Shared::default();
+        register(&mut shared, &a);
+        register(&mut shared, &b);
+        shared.record(created(a.join("x")));
+        assert_eq!(shared.dirty, HashSet::from([a.clone()]));
+        shared.record(Ok(Event::new(EventKind::Remove(
+            notify::event::RemoveKind::Folder,
+        ))
+        .add_path(b.clone())));
+        assert!(shared.stale.contains(&b) && !shared.stale.contains(&a));
+    }
+
+    #[test]
+    fn access_events_and_rescans() {
+        let tmp = tempfile::tempdir().unwrap();
+        let a = tmp.path().join("a");
+        std::fs::create_dir(&a).unwrap();
+        let mut shared = Shared::default();
+        register(&mut shared, &a);
+        shared.record(Ok(Event::new(EventKind::Access(
+            notify::event::AccessKind::Read,
+        ))
+        .add_path(a.join("f"))));
+        assert!(shared.dirty.is_empty(), "reads are not changes");
+        shared.record(Ok(Event::new(EventKind::Other)
+            .add_path(a.clone())
+            .set_flag(notify::event::Flag::Rescan)));
+        assert!(shared.dirty.contains(&a), "rescan marks everything");
+    }
 }

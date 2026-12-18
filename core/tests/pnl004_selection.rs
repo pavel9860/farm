@@ -159,6 +159,7 @@ fn selection_struct_tracks_names_and_bytes() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_names_are_selected_and_targeted_exactly() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
