@@ -425,6 +425,7 @@ fn special_files_are_skipped_with_an_error_entry() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn copies_non_utf8_names() {
     use std::os::unix::ffi::OsStrExt;
     let tmp = tempfile::tempdir().unwrap();

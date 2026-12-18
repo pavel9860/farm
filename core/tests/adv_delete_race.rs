@@ -113,6 +113,7 @@ fn race(max_rounds: usize, budget: Duration) {
 }
 
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn swaps_at_every_level_never_escape_the_tree() {
     race(100, Duration::from_secs(5));
 }

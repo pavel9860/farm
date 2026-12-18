@@ -223,7 +223,7 @@ impl russh_sftp::server::Handler for FsHandler {
         id: u32,
         filename: String,
         pflags: OpenFlags,
-        attrs: FileAttributes,
+        #[cfg_attr(not(unix), allow(unused_variables))] attrs: FileAttributes,
     ) -> Result<Handle, Self::Error> {
         let path = self.local(&filename);
         let mut o = fs::OpenOptions::new();

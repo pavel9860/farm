@@ -125,6 +125,7 @@ fn rename_entry_reports_missing_source() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn rename_entry_accepts_non_utf8_names() {
     use std::os::unix::ffi::OsStrExt;
     let tmp = tempfile::tempdir().unwrap();

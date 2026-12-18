@@ -115,6 +115,7 @@ fn keeps_its_source_text() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_names_match_through_their_lossy_form() {
     use std::os::unix::ffi::OsStrExt;
     let name = OsStr::from_bytes(b"bad\xffname.txt");

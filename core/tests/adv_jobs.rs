@@ -64,6 +64,15 @@ fn snapshot(root: &Path) -> BTreeMap<Vec<u8>, Node> {
 }
 
 /// Names that stress encoding handling.
+fn raw_name(bytes: Vec<u8>) -> OsString {
+    // APFS refuses file names that are not valid UTF-8.
+    if cfg!(target_os = "macos") {
+        OsString::from("raw-bytes")
+    } else {
+        OsString::from_vec(bytes)
+    }
+}
+
 fn name_strategy() -> impl Strategy<Value = OsString> {
     prop_oneof![
         "[a-z]{1,8}".prop_map(OsString::from),
@@ -73,8 +82,8 @@ fn name_strategy() -> impl Strategy<Value = OsString> {
         Just(OsString::from("line\nbreak")),
         Just(OsString::from(" spaced  ")),
         Just(OsString::from(".hidden")),
-        Just(OsString::from_vec(vec![0xFF, 0xFE, b'x'])),
-        Just(OsString::from_vec(vec![b'a', 0x80, b'b'])),
+        Just(raw_name(vec![0xFF, 0xFE, b'x'])),
+        Just(raw_name(vec![b'a', 0x80, b'b'])),
         Just(OsString::from("x".repeat(255))),
     ]
 }
@@ -424,6 +433,7 @@ fn hard_link_onto_itself_is_refused_without_data_loss() {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_and_newline_names_trash_and_restore_record() {
     let tmp = tempfile::tempdir().unwrap();
     let trash = tmp.path().join("Trash");

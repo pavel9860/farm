@@ -453,6 +453,7 @@ fn editor_line_count_must_match() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_unicode_names_survive() {
     use std::ffi::OsStr;
     use std::os::unix::ffi::OsStrExt;

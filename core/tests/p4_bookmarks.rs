@@ -68,6 +68,7 @@ fn toml_round_trips_labels_keys_and_order() {
 
 #[cfg(unix)]
 #[test]
+#[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_paths_round_trip_as_bytes() {
     use std::os::unix::ffi::OsStrExt;
     let raw = PathBuf::from(std::ffi::OsStr::from_bytes(b"/bad/\xff"));
