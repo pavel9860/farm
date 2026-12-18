@@ -468,10 +468,19 @@ mod unix {
         key(&mut app, KeyCode::Tab);
         key(&mut app, KeyCode::Left);
         key(&mut app, KeyCode::Enter);
+        let shown = match app.dialog() {
+            Some(Dialog::Message(m)) => format!("message: {m:?}"),
+            Some(_) => "form still open".to_string(),
+            None => "no dialog".to_string(),
+        };
         let ino = |p: &Path| {
             fs::metadata(p)
                 .unwrap_or_else(|e| {
-                    panic!("{}: {e}; tmp holds {:?}", p.display(), walk(tmp.path()))
+                    panic!(
+                        "{}: {e}; tmp holds {:?}; {shown}",
+                        p.display(),
+                        walk(tmp.path())
+                    )
                 })
                 .ino()
         };
