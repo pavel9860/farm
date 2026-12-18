@@ -461,7 +461,7 @@ mod unix {
         assert!(app.panel(1).entries().any(|e| e.name == "target"));
 
         press(&mut app, KeyCode::F(6), KeyModifiers::ALT);
-        for _ in 0..40 {
+        for _ in 0..300 {
             key(&mut app, KeyCode::Backspace);
         }
         type_text(&mut app, "hard");
