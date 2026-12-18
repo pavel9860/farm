@@ -238,7 +238,7 @@ pub(crate) fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
             _ => return Err(err),
         }
     }
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     {
         let is_dir = fs::symlink_metadata(from)?.is_dir();
         if !is_dir {
@@ -252,6 +252,7 @@ pub(crate) fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
                 }
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists => return Err(e),
                 // EXDEV must surface as such for the copy fallback.
+                #[cfg(unix)]
                 Err(e) if e.raw_os_error() == Some(libc::EXDEV) => return Err(e),
                 Err(_) => {}
             }

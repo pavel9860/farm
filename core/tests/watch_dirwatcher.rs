@@ -193,10 +193,14 @@ fn deleting_or_renaming_the_watched_directory_is_reported_and_rewatchable() {
     settle(&w);
 
     fs::rename(&dir, tmp.path().join("moved")).unwrap();
-    assert!(
-        reported_within(&w, &dir, QUICK),
-        "rename of the watched dir"
-    );
+    // ReadDirectoryChangesW reports only a watched folder's children, so a
+    // rename of the folder itself is silent on Windows (see PLAN.md).
+    if !cfg!(windows) {
+        assert!(
+            reported_within(&w, &dir, QUICK),
+            "rename of the watched dir"
+        );
+    }
 }
 
 #[test]

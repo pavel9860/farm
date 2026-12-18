@@ -416,7 +416,7 @@ fn invalid_bookmark_entries_are_kept_in_a_backup_before_the_next_save() {
     let root = tempfile::tempdir().unwrap();
     let data = tempfile::tempdir().unwrap();
     let text = format!(
-        "[[bookmark]]\npath = \"relative/typo\"\n\n[[bookmark]]\npath = \"{}\"\n",
+        "[[bookmark]]\npath = \"relative/typo\"\n\n[[bookmark]]\npath = '{}'\n",
         root.path().display()
     );
     fs::write(data.path().join("bookmarks.toml"), &text).unwrap();

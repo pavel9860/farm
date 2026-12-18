@@ -133,6 +133,7 @@ fn tool_error(tool: &ExternalTool, stderr: &str) -> io::Error {
 /// Parses `7z l -slt` output into raw entries.
 pub(crate) fn parse_7z(text: &str) -> Vec<RawEntry> {
     let mut out = Vec::new();
+    let text = text.replace("\r\n", "\n");
     let Some((_, body)) = text.split_once("\n----------") else {
         return out;
     };
@@ -186,7 +187,13 @@ pub(crate) fn parse_7z(text: &str) -> Vec<RawEntry> {
         } else {
             DataRef::None
         };
-        let mut raw = RawEntry::new(path, kind, size, data);
+        // Windows builds of 7-Zip print backslash separators.
+        let shown = if cfg!(windows) {
+            path.replace('\\', "/")
+        } else {
+            path
+        };
+        let mut raw = RawEntry::new(shown, kind, size, data);
         raw.modified = modified;
         raw.mode = perms.as_deref().map(mode_of);
         raw.encrypted = encrypted;
