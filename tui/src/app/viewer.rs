@@ -192,8 +192,22 @@ impl App {
 
     /// Opens the viewer screen on `path`.
     pub(super) fn open_viewer(&mut self, path: PathBuf) {
+        if super::preview::is_image(&path) && self.open_image(&path) {
+            return;
+        }
+        if farm_core::docs::is_document(&path) {
+            self.open_document(path);
+        } else {
+            self.open_viewer_as(path.clone(), path);
+        }
+    }
+
+    /// Opens the viewer on the file `real`, titled as `shown`.
+    pub(super) fn open_viewer_as(&mut self, real: PathBuf, shown: PathBuf) {
+        let path = real;
         match ViewerScreen::open(&path) {
             Ok(mut screen) => {
+                screen.path = shown;
                 let cfg = &self.settings.config.viewer;
                 let styled = screen.viewer.set_syntax(cfg.syntax, cfg.syntax_max_size);
                 screen.report(styled);

@@ -2,10 +2,12 @@
 //! cursor entry: text (highlighted), images, or a folder summary.
 
 use super::App;
+use super::docview::{DocJob, DocResult};
 use super::preview::{ImagePreview, is_image};
 use crate::graphics;
 use crate::theme::ColorMode;
 use farm_core::config::ImagePreview as ImageMode;
+use farm_core::docs::{DocCache, is_document};
 use farm_core::viewer::FileViewer;
 use ratatui_image::picker::{Picker, ProtocolType};
 use std::fs;
@@ -20,6 +22,8 @@ pub enum QuickViewContent {
     File(Box<FileViewer>),
     /// An image.
     Image(Box<ImagePreview>),
+    /// A document whose text is being extracted.
+    Extracting(DocJob),
     /// A directory: number of direct children and their total file size.
     Dir {
         /// Number of entries directly inside.
@@ -51,6 +55,7 @@ pub struct QuickView {
     options: PreviewOptions,
     /// The image picker, chosen the first time an image is shown.
     picker: Option<Option<Picker>>,
+    docs: DocCache,
 }
 
 impl QuickView {
@@ -61,6 +66,7 @@ impl QuickView {
             content: QuickViewContent::Empty,
             options,
             picker: None,
+            docs: DocCache::new(),
         }
     }
 
@@ -100,6 +106,21 @@ impl QuickView {
     /// Takes finished background work (highlighted rows, decoded or
     /// encoded images). Returns whether the panel should be redrawn.
     pub fn poll(&mut self) -> bool {
+        if let QuickViewContent::Extracting(job) = &mut self.content {
+            let result = job.poll();
+            let original = job.path().to_path_buf();
+            match result {
+                DocResult::Pending => return false,
+                DocResult::Text(text) => {
+                    self.content = match self.docs.store(&original, &text) {
+                        Ok(tmp) => self.open_text(&tmp),
+                        Err(err) => QuickViewContent::Error(err.to_string()),
+                    };
+                }
+                DocResult::Failed(err) => self.content = QuickViewContent::Error(err),
+            }
+            return true;
+        }
         match &mut self.content {
             QuickViewContent::File(v) => v.poll_syntax(),
             QuickViewContent::Image(i) => i.poll(),
@@ -134,6 +155,13 @@ impl QuickView {
                 picker,
             )));
         }
+        if is_document(path) {
+            return QuickViewContent::Extracting(DocJob::start(path.to_path_buf()));
+        }
+        self.open_text(path)
+    }
+
+    fn open_text(&mut self, path: &Path) -> QuickViewContent {
         match FileViewer::open(path) {
             Ok(mut viewer) => {
                 // A highlighter that cannot start leaves the text plain.

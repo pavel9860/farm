@@ -13,6 +13,7 @@ pub mod config;
 pub mod dir_history;
 pub mod dirsize;
 pub mod dispatch;
+pub mod docs;
 pub mod drives;
 pub mod entry;
 pub mod fileops;

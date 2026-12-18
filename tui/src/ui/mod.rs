@@ -26,6 +26,8 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     app.sync_scroll();
     draw::fill(frame.buffer_mut(), area, styles.screen());
     let mut cursor = None;
+    let graphics = app.dialog().is_none();
+    let color = app.color_mode();
     match app.screen_mut() {
         Screen::Panels => cursor = render_panels(frame, app),
         Screen::Viewer(v) => viewer::render(frame.buffer_mut(), v, &styles, area),
@@ -35,6 +37,9 @@ pub fn render(frame: &mut Frame, app: &mut App) {
             screens::help(frame.buffer_mut(), &styles, area, &lines, scroll);
         }
         Screen::Find(f) => screens::find(frame.buffer_mut(), &styles, area, f),
+        Screen::Image(i) => {
+            preview::image_screen(frame.buffer_mut(), &styles, area, i, color, graphics);
+        }
         Screen::Editor(e) => cursor = editor::render(frame.buffer_mut(), e, &styles, area),
         Screen::Jobs { cursor: job } => {
             let job = *job;

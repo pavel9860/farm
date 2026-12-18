@@ -52,6 +52,9 @@ pub fn quick_view(
     match content {
         QuickViewContent::Empty => {}
         QuickViewContent::File(v) => viewer::rows(buf, v, inner, styles),
+        QuickViewContent::Extracting(_) => {
+            put(buf, inner.x, inner.y, "extracting text…", w, styles.dim());
+        }
         QuickViewContent::Image(img) => image(buf, styles, inner, img, color, graphics),
         QuickViewContent::Dir { items, bytes } => {
             let lines = [
@@ -74,6 +77,37 @@ pub fn quick_view(
             );
         }
     }
+}
+
+/// F3 on an image: a title line, then the picture over the rest.
+pub fn image_screen(
+    buf: &mut Buffer,
+    styles: &Styles,
+    area: Rect,
+    screen: &mut crate::app::ImageScreen,
+    color: ColorMode,
+    graphics: bool,
+) {
+    if area.height < 2 {
+        return;
+    }
+    let (n, total) = screen.place();
+    let name = screen
+        .path()
+        .file_name()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+    let title = Rect::new(area.x, area.y, area.width, 1);
+    fill(buf, title, styles.status());
+    put(
+        buf,
+        area.x,
+        area.y,
+        &format!(" {name}  │  {n}/{total}  │  Space/Backspace: next/previous  Esc: close"),
+        area.width,
+        styles.status(),
+    );
+    let body = Rect::new(area.x, area.y + 1, area.width, area.height - 1);
+    image(buf, styles, body, &mut screen.preview, color, graphics);
 }
 
 fn protocol_name(p: ProtocolType) -> &'static str {

@@ -17,11 +17,13 @@ mod bindings;
 mod bookmark_menu;
 mod configure;
 mod dirsizes;
+mod docview;
 mod drive_menu;
 mod editor;
 mod find;
 mod git;
 mod help;
+mod imageview;
 mod job_events;
 mod jump;
 mod mouse;
@@ -39,10 +41,12 @@ mod tree;
 mod viewer;
 
 pub use bookmark_menu::BookmarkMenu;
+pub use docview::{DocJob, DocResult};
 pub use drive_menu::DriveMenu;
 pub use editor::{Cell, EditorScreen, cells, visible_text};
 pub use find::FindScreen;
 pub use help::help_lines;
+pub use imageview::ImageScreen;
 pub use jump::JumpBox;
 pub use nav::Overlay;
 pub use quickview::{PreviewOptions, QuickView, QuickViewContent};
@@ -95,6 +99,8 @@ pub enum Screen {
     Find(Box<FindScreen>),
     /// F4 built-in editor.
     Editor(Box<EditorScreen>),
+    /// F3 on an image.
+    Image(Box<ImageScreen>),
 }
 
 /// A line in the status bar.
@@ -155,6 +161,12 @@ pub struct App {
     quick_view: Option<QuickView>,
     /// Text copied in the editor.
     clipboard: String,
+    /// Document text being extracted for F3.
+    doc_job: Option<DocJob>,
+    /// The image picker, chosen the first time an image is shown.
+    picker: Option<Option<ratatui_image::picker::Picker>>,
+    /// Extracted document texts.
+    doc_cache: farm_core::docs::DocCache,
     quick_search: Option<String>,
     default_policy: ConflictPolicy,
     serial: bool,
@@ -200,6 +212,9 @@ impl App {
             fullscreen: false,
             quick_view: None,
             clipboard: String::new(),
+            doc_job: None,
+            picker: None,
+            doc_cache: farm_core::docs::DocCache::new(),
             quick_search: None,
             default_policy: ConflictPolicy::Ask,
             serial: true,
@@ -289,6 +304,11 @@ impl App {
     /// The time of the last tick.
     pub fn now(&self) -> Instant {
         self.now
+    }
+
+    /// The terminal's colour mode.
+    pub fn color_mode(&self) -> crate::theme::ColorMode {
+        self.color
     }
 
     /// The status message, if still current.
@@ -434,6 +454,7 @@ impl App {
             Screen::Jobs { .. } => self.jobs_key(key),
             Screen::Find(_) => self.find_key(key),
             Screen::Editor(_) => self.editor_key(key),
+            Screen::Image(_) => self.image_key(key),
         }
     }
 
@@ -456,10 +477,12 @@ impl App {
         match &mut self.screen {
             Screen::Viewer(v) => self.dirty |= v.tick(now),
             Screen::Find(f) => self.dirty |= f.poll(),
+            Screen::Image(i) => self.dirty |= i.preview.poll(),
             _ => {}
         }
         self.nav_tick(now);
         self.poll_quick_view();
+        self.poll_document();
         self.poll_git();
     }
 

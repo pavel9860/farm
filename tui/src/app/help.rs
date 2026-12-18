@@ -154,7 +154,7 @@ const LAYOUT: &[Row] = &[
     bound(&[A::UserMenu], "User menu ([[menu]] in the config)"),
     bound(
         &[A::View],
-        "View; on folders: compute their sizes (Esc stops)",
+        "View: text, hex, documents (PDF, Word, Excel, PowerPoint, OpenDocument) as text, images full screen; on folders: sizes (Esc stops)",
     ),
     bound(
         &[A::Edit],

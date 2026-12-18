@@ -7,6 +7,9 @@ All notable changes to farm. The format follows
 
 ## Unreleased
 
+- F3 and quick view on documents (PDF, docx, xlsx, pptx, odt, ods, odp): their text is extracted in the background and shown like a text file. F3 on an image shows it full screen; Space/Backspace step through the folder's images.
+- Editor encodings: UTF-16 (with or without BOM), Windows-1250/1251/1252, KOI8-R, Shift_JIS, GBK, EUC-KR and Latin-1; F8 / Shift+F8 reload the file as the next / previous one. Tab inserts a tab in tab-indented files; Ctrl+T trims trailing whitespace.
+
 - Built-in editor on F4: files up to 256 MiB, selection (Shift+arrows, Ctrl+A), copy/cut/paste, find and replace (one by one or all), syntax highlighting (F5 toggles), undo/redo, atomic save keeping line ends, BOM and permissions. Files that are not UTF-8, or binary, open byte for byte as Latin-1 and save unchanged. Shift+F4 (`edit_external`) still opens `$VISUAL`/`$EDITOR`.
 - CI configuration is checked by `tui/tests/ci_config.rs`; clippy deprecation noise from `filetime` is silenced locally.
 
