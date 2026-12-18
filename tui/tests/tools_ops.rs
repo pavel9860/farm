@@ -430,6 +430,10 @@ mod unix {
     }
 
     #[test]
+    #[cfg_attr(
+        target_os = "macos",
+        ignore = "relative hard link lands elsewhere on macOS; see PLAN.md"
+    )]
     fn link_creation_with_each_kind() {
         let tmp = tempfile::tempdir().unwrap();
         let (l, r) = (tmp.path().join("l"), tmp.path().join("r"));

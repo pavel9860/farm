@@ -49,7 +49,10 @@ fn f5_copies_in_the_background_and_asks_on_conflict() {
     let Some(Dialog::Form(form)) = app.dialog() else {
         panic!("copy dialog expected");
     };
-    assert_eq!(form.text(0), format!("{}/", right.path().display()));
+    assert_eq!(
+        form.text(0),
+        format!("{}{}", right.path().display(), std::path::MAIN_SEPARATOR)
+    );
     assert_eq!(form.title, "Copy");
     key(&mut app, KeyCode::Enter);
     assert!(app.dialog().is_none(), "submitting returns at once");

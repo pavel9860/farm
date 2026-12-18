@@ -299,6 +299,10 @@ fn quick_search_is_case_insensitive_and_cycles() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
+)]
 fn settings_changes_keep_the_cursor_on_the_same_entry_without_disk_access() {
     let t = tempfile::tempdir().unwrap();
     for name in ["a.rs", "b.txt", ".hidden", "big.rs"] {

@@ -196,6 +196,7 @@ proptest! {
     #![proptest_config(ProptestConfig { cases: 120, ..ProptestConfig::default() })]
 
     #[test]
+    #[cfg_attr(windows, ignore = "file name is not valid on Windows")]
     fn panel_follows_the_model(ops in proptest::collection::vec(op(), 1..60)) {
         let tmp = tempfile::tempdir().unwrap();
         let dir = tmp.path();
@@ -343,6 +344,7 @@ fn refresh_of_a_deleted_directory_relocates_to_the_nearest_ancestor() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "file name is not valid on Windows")]
 fn go_parent_lands_on_the_child_even_with_odd_names() {
     let tmp = tempfile::tempdir().unwrap();
     for name in ["line\nbreak", "日本", "e\u{301}", " sp ", "..."] {

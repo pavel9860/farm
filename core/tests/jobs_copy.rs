@@ -612,6 +612,7 @@ fn copies_sparse_file_larger_than_4_gib() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs more free disk than the runner has")]
 fn cancel_stops_large_copy_quickly_and_leaves_nothing() {
     let tmp = tempfile::tempdir().unwrap();
     let src = tmp.path().join("huge");

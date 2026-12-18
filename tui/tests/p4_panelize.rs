@@ -95,7 +95,10 @@ fn f5_copies_the_real_files_and_ctrl_pgup_leaves() {
         .collect();
     expected.sort();
     assert_eq!(sources, expected);
-    assert_eq!(form.text(0), format!("{}/", right.path().display()));
+    assert_eq!(
+        form.text(0),
+        format!("{}{}", right.path().display(), std::path::MAIN_SEPARATOR)
+    );
     key(&mut app, KeyCode::Enter);
     assert!(pump_until(&mut app, WAIT, |a| a.tracker().active_count() == 0));
     for name in ["deep.log", "mid.log", "top.log"] {

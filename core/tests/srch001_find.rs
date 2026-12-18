@@ -121,6 +121,10 @@ fn oversized_files_are_not_content_searched() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
+)]
 fn skip_hidden_prunes_hidden_entries_and_their_subtrees() {
     let t = tempfile::tempdir().unwrap();
     fs::create_dir(t.path().join(".git")).unwrap();

@@ -119,6 +119,7 @@ fn last_component_matches_rank_above_higher_scores() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "test data uses Unix absolute paths")]
 fn zoxide_output_parses_and_merges() {
     let out = b"  12.5 /home/me/zox\n 3 /home/me/both\n  bad line\n4 relative/path\n 1.0e1 /sp ace/dir\r\n\nnan /x\n";
     let parsed = parse_zoxide_scores(out);
@@ -169,6 +170,7 @@ fn z_command_lines_are_recognized() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "test data uses Unix absolute paths")]
 fn database_text_round_trips_and_skips_bad_lines() {
     let mut db = Frecency::new();
     db.visit(Path::new("/a"), T0);
@@ -188,6 +190,7 @@ fn database_text_round_trips_and_skips_bad_lines() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "test data uses Unix absolute paths")]
 fn folder_history_is_deduped_capped_and_round_trips() {
     let mut h = DirHistory::new(3);
     for d in ["/a", "/b", "/a", "/c", "/d"] {

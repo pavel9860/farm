@@ -328,9 +328,10 @@ fn command_line_shows_the_prompt_and_cursor() {
         .unwrap();
     let buf = terminal.backend().buffer().clone();
     let line = &lines(&buf)[usize::from(H) - 1];
-    let expected = format!("{}> make test", dir.path().display());
-    assert!(line.starts_with(&expected), "{line}");
+    // A long working directory is cut from the left, so compare the end.
+    let shown = line.trim_end();
+    assert!(shown.ends_with("> make test"), "{line}");
     let cursor = terminal.get_cursor_position().unwrap();
     assert_eq!(cursor.y, H - 1);
-    assert_eq!(cursor.x as usize, expected.len());
+    assert_eq!(cursor.x as usize, shown.chars().count());
 }

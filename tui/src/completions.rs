@@ -152,6 +152,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "needs a POSIX bash")]
     fn bash_script_parses() {
         let Ok(out) = std::process::Command::new("bash")
             .arg("-n")
@@ -199,6 +200,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "needs a POSIX bash")]
     fn bash_candidates_with_spaces_and_globs_stay_whole() {
         let dir = tempfile::tempdir().unwrap();
         for d in ["my dir", "[ab]", "a", "b"] {

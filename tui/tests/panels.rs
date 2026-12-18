@@ -52,7 +52,11 @@ fn enter_and_leave_a_directory_lands_on_where_we_came_from() {
     assert_eq!(cursor_name(&app), "alpha");
 
     ctrl(&mut app, '\\');
-    assert_eq!(app.active_panel().cwd(), std::path::Path::new("/"));
+    assert_eq!(
+        app.active_panel().cwd(),
+        dir.path().ancestors().last().unwrap(),
+        "Ctrl+\\ goes to the root of the current drive"
+    );
 }
 
 #[test]
@@ -156,6 +160,7 @@ fn command_line_handles_cd_and_runs_other_commands_in_the_panel_dir() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "shell quoting differs on Windows")]
 fn command_line_editing_keys() {
     let (dir, mut app) = fixture();
     type_text(&mut app, "ls ");
@@ -215,6 +220,10 @@ fn enter_on_files_follows_associations_and_f4_edits() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
+)]
 fn sort_view_hidden_swap_and_hide_keys() {
     let (dir, mut app) = fixture();
     fs::write(dir.path().join("big.dat"), vec![0u8; 5000]).unwrap();

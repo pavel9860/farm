@@ -228,6 +228,10 @@ fn paths_outside_the_base_show_in_full_and_missing_or_duplicate_ones_are_skipped
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
+)]
 fn hidden_rows_follow_the_hidden_flag_by_final_component() {
     let t = tree();
     fs::write(t.path().join("src/.secret"), "s").unwrap();

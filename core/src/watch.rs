@@ -252,8 +252,21 @@ impl DirWatcher {
     }
 
     fn unwatch(&mut self, dir: &Path) {
+        // Backends watch the resolved directory, so unwatching one spelling
+        // of a linked folder would also drop the watch the other still uses.
+        let removed = self.watched.remove(dir);
+        let resolved = std::fs::canonicalize(dir).ok();
+        let shared_with_other = resolved.as_ref().is_some_and(|r| {
+            self.watched.iter().any(|(d, b)| {
+                Some(b) == removed.as_ref() && std::fs::canonicalize(d).ok().as_ref() == Some(r)
+            })
+        });
+        if shared_with_other {
+            lock(&self.shared).forget(dir);
+            return;
+        }
         // Errors mean the watch is already gone (e.g. the directory was deleted).
-        match self.watched.remove(dir) {
+        match removed {
             Some(WatchBackend::Native) => {
                 if let Some(w) = self.native.as_mut() {
                     let _ = w.unwatch(dir);
