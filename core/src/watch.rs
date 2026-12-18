@@ -119,6 +119,9 @@ pub struct DirWatcher {
     poll: Option<PollWatcher>,
     primary: WatchBackend,
     watched: HashMap<PathBuf, WatchBackend>,
+    /// Parent folders watched only to see their child being renamed or
+    /// deleted (Windows reports a folder's own removal only to its parent).
+    parents: HashMap<PathBuf, usize>,
     shared: Arc<Mutex<Shared>>,
     last_reported: HashMap<PathBuf, Instant>,
     held: HashSet<PathBuf>,
@@ -146,6 +149,7 @@ impl DirWatcher {
             poll: None,
             primary: WatchBackend::Poll,
             watched: HashMap::new(),
+            parents: HashMap::new(),
             shared: Arc::new(Mutex::new(Shared::default())),
             last_reported: HashMap::new(),
             held: HashSet::new(),
@@ -246,8 +250,43 @@ impl DirWatcher {
         match backend {
             Some(b) => {
                 self.watched.insert(dir.to_path_buf(), b);
+                if cfg!(windows) && b == WatchBackend::Native {
+                    self.watch_parent(dir);
+                }
             }
             None => lock(&self.shared).forget(dir),
+        }
+    }
+
+    fn watch_parent(&mut self, dir: &Path) {
+        let Some(parent) = dir.parent().filter(|p| !p.as_os_str().is_empty()) else {
+            return;
+        };
+        let count = self.parents.entry(parent.to_path_buf()).or_insert(0);
+        *count += 1;
+        if *count == 1
+            && !self.watched.contains_key(parent)
+            && let Some(w) = self.native.as_mut()
+        {
+            let _ = w.watch(parent, RecursiveMode::NonRecursive);
+        }
+    }
+
+    fn unwatch_parent(&mut self, dir: &Path) {
+        let Some(parent) = dir.parent().filter(|p| !p.as_os_str().is_empty()) else {
+            return;
+        };
+        let Some(count) = self.parents.get_mut(parent) else {
+            return;
+        };
+        *count -= 1;
+        if *count == 0 {
+            self.parents.remove(parent);
+            if !self.watched.contains_key(parent)
+                && let Some(w) = self.native.as_mut()
+            {
+                let _ = w.unwatch(parent);
+            }
         }
     }
 
@@ -270,6 +309,9 @@ impl DirWatcher {
             Some(WatchBackend::Native) => {
                 if let Some(w) = self.native.as_mut() {
                     let _ = w.unwatch(dir);
+                }
+                if cfg!(windows) {
+                    self.unwatch_parent(dir);
                 }
             }
             Some(WatchBackend::Poll) => {

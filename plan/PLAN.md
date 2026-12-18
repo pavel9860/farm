@@ -181,7 +181,6 @@ Known gaps carried forward:
 - Windows: alternate data stream names (`a:b`) in downloads/extracts untested; SFTP not cross-checked
   here (ring needs a mingw compiler), so Windows CI is the first real build.
 - 1.0 needs the owner: license, real Windows/macOS testing, code signing, packaging URLs/hashes, publishing.
-- Windows (found by CI, fixed since): archive symlink extraction, no-replace rename, 7z listing (CRLF and
-  backslashes). Still open: renaming the watched folder itself raises no event (ReadDirectoryChangesW reports
-  children only); bash completion tests are ignored there.
+- Windows (found by CI, fixed since): archive symlink extraction, no-replace rename, 7z listing, watcher
+  rename of the watched folder (parent watch), `%` quoting for cmd.exe. Unverified on a real machine.
 - macOS: relative hard-link creation (`tools_ops.rs`) lands in the wrong folder.

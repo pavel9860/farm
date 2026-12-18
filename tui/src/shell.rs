@@ -6,6 +6,12 @@ use std::io;
 use std::path::Path;
 use std::process::{Command, ExitStatus, Stdio};
 
+/// Double-quotes `arg` for `cmd.exe`. `%` is expanded even inside quotes,
+/// so each one is written outside them behind a caret (`"a"^%"b"`).
+fn quote_cmd(arg: &str) -> String {
+    format!("\"{}\"", arg.replace('"', "\"\"").replace('%', "\"^%\""))
+}
+
 /// Quotes `arg` for the platform shell if it contains anything but
 /// characters that are always safe unquoted.
 ///
@@ -19,7 +25,7 @@ pub fn quote(arg: &str) -> String {
         return arg.to_owned();
     }
     if cfg!(windows) {
-        return format!("\"{}\"", arg.replace('"', "\"\""));
+        return quote_cmd(arg);
     }
     let mut out = String::with_capacity(arg.len() + 2);
     out.push('\'');
@@ -120,6 +126,12 @@ fn open_with_command(path: &Path) -> io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn cmd_quoting_hides_percent_from_expansion() {
+        assert_eq!(super::quote_cmd("a b"), "\"a b\"");
+        assert_eq!(super::quote_cmd("50%\"x"), "\"50\"^%\"\"\"x\"");
+    }
+
     use super::*;
 
     #[test]

@@ -160,25 +160,25 @@ fn command_line_handles_cd_and_runs_other_commands_in_the_panel_dir() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "shell quoting differs on Windows")]
 fn command_line_editing_keys() {
     let (dir, mut app) = fixture();
     type_text(&mut app, "ls ");
     goto(&mut app, "a b.bin");
     press(&mut app, KeyCode::Enter, KeyModifiers::CONTROL);
-    assert_eq!(app.command_line().text(), "ls 'a b.bin' ");
+    let q = if cfg!(windows) { '"' } else { '\'' };
+    assert_eq!(app.command_line().text(), format!("ls {q}a b.bin{q} "));
     ctrl(&mut app, 'w');
-    assert_eq!(app.command_line().text(), "ls 'a ");
+    assert_eq!(app.command_line().text(), format!("ls {q}a "));
     ctrl(&mut app, 'w');
     assert_eq!(app.command_line().text(), "ls ");
     ctrl(&mut app, '[');
-    let expected = format!("ls {}/", dir.path().display());
+    let expected = format!("ls {}{}", dir.path().display(), std::path::MAIN_SEPARATOR);
     assert_eq!(app.command_line().text(), expected);
     key(&mut app, KeyCode::Esc);
     alt(&mut app, ']');
     assert_eq!(
         app.command_line().text(),
-        format!("{}/", dir.path().display())
+        format!("{}{}", dir.path().display(), std::path::MAIN_SEPARATOR)
     );
     key(&mut app, KeyCode::Home);
     key(&mut app, KeyCode::Delete);
