@@ -430,11 +430,17 @@ mod unix {
     }
 
     #[test]
-    #[cfg_attr(
-        target_os = "macos",
-        ignore = "relative hard link lands elsewhere on macOS; see PLAN.md"
-    )]
     fn link_creation_with_each_kind() {
+        fn walk(p: &Path) -> Vec<String> {
+            let mut v = Vec::new();
+            for e in fs::read_dir(p).into_iter().flatten().flatten() {
+                v.push(e.path().display().to_string());
+                if e.path().is_dir() {
+                    v.extend(walk(&e.path()));
+                }
+            }
+            v
+        }
         let tmp = tempfile::tempdir().unwrap();
         let (l, r) = (tmp.path().join("l"), tmp.path().join("r"));
         fs::create_dir(&l).unwrap();
@@ -462,7 +468,13 @@ mod unix {
         key(&mut app, KeyCode::Tab);
         key(&mut app, KeyCode::Left);
         key(&mut app, KeyCode::Enter);
-        let ino = |p: &Path| fs::metadata(p).unwrap().ino();
+        let ino = |p: &Path| {
+            fs::metadata(p)
+                .unwrap_or_else(|e| {
+                    panic!("{}: {e}; tmp holds {:?}", p.display(), walk(tmp.path()))
+                })
+                .ino()
+        };
         assert_eq!(
             ino(&l.join("hard")),
             ino(&l.join("target")),
