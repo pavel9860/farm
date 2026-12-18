@@ -404,7 +404,6 @@ fn deleting_the_root_is_refused() {
 
 mod panel {
     use super::*;
-    use farm_core::entry::EntryKind;
     use farm_core::panel::PanelState;
     use farm_core::sort::SortMode;
     use farm_core::vfs::{Backend, VPath, is_not_loaded};
@@ -435,6 +434,7 @@ mod panel {
         assert!(names(&p).contains(&"docs".to_string()));
         #[cfg(unix)]
         {
+            use farm_core::entry::EntryKind;
             let ln = p.entries().find(|e| e.name == "ln").unwrap();
             assert!(
                 matches!(ln.kind, EntryKind::Symlink { .. }) && ln.is_dir(),

@@ -60,7 +60,7 @@ fn detection_picks_bom_utf16_utf8_and_falls_back_to_latin1() {
         decode("ж".as_bytes(), None).unwrap().encoding,
         Encoding::Utf8
     );
-    assert_eq!(decode(b"\xEF\xBB\xBFhi", None).unwrap().bom, true);
+    assert!(decode(b"\xEF\xBB\xBFhi", None).unwrap().bom);
     for junk in [
         &b"a\0b\xff"[..],
         &[0xe9, b'x'][..],

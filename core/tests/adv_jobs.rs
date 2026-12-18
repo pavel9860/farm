@@ -292,7 +292,9 @@ fn deep_tree_copy_move_and_delete_do_not_overflow() {
     // Deep enough to defeat recursion on a small stack, short names to stay
     // under PATH_MAX.
     let mut p = src.clone();
-    for _ in 0..1500 {
+    // macOS limits paths to 1024 bytes, Linux to 4096.
+    let depth = if cfg!(target_os = "macos") { 400 } else { 1500 };
+    for _ in 0..depth {
         p.push("d");
     }
     fs::create_dir_all(&p).unwrap();
