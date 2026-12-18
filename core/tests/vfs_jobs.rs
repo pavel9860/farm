@@ -42,7 +42,7 @@ fn tree(dir: &Path) -> Vec<String> {
                 .strip_prefix(dir)
                 .unwrap()
                 .to_string_lossy()
-                .into_owned();
+                .replace('\\', "/");
             let ft = e.file_type().unwrap();
             if ft.is_dir() {
                 out.push(format!("{rel}/"));
