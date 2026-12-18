@@ -74,12 +74,12 @@ def send(data, settle=0.3):
 ok = wait_for(b"Name")
 if ok:
     send(b"\x1b[B")  # Down
-    send(b"\r")  # Enter: into the directory under the cursor
+    send(b"\r", settle=1.5)  # Enter: into the directory; let the listing load
     send(b"\x1b[18~")  # F7
     ok = wait_for(b"Make folder")
 if ok:
-    send(b"newdir")
-    send(b"\r")
+    send(b"newdir", settle=0.6)
+    send(b"\r", settle=0.8)
     send(b"\x1b[21~")  # F10
     ok = wait_for(b"quit farm")
 if ok:
