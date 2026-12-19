@@ -147,7 +147,7 @@ Known gaps carried forward:
 - Terminals without the kitty keyboard protocol report Ctrl+M as Enter, so multi-rename is reached
   through F9 → Commands there; same for Ctrl+\ / Ctrl+Enter / Ctrl+[ (fallback keys exist; F1 marks
   such chords with `*`, `--check-config` warns when `[keys]` uses one).
-- Strict 1 s panel_scale checks are #[ignore]d (run with `--release -- --ignored`).
+- The strict 1 s panel_scale budget runs with `FARM_PERF=1`; the default run allows 30 s.
 - Undo of a move records no dev/ino, so it can move back a different item that took the old name (never overwrites).
 - Repeated Ctrl+Z can run dependent undo jobs at once; steps may fail out of order (never overwrite).
 - Verify reads the checksum file itself with a blocking read (a FIFO named *.sha256 would hang the worker).

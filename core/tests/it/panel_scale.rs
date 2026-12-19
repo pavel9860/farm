@@ -1,10 +1,10 @@
 //! A 100k-entry panel must stay interactive: building, re-sorting,
 //! filtering and bulk selection are near-linear.
 //!
-//! The default tests check the results and allow a generous time that
-//! only a quadratic algorithm would exceed, so they don't fail on a loaded
-//! machine. The one-second budget is checked by the ignored `*_within_a_second`
-//! tests: `cargo test --release --test it panel_scale -- --ignored`.
+//! The tests check the results and allow a generous time that only a
+//! quadratic algorithm would exceed, so they don't fail on a loaded
+//! machine. Set `FARM_PERF=1` for the one-second budget:
+//! `FARM_PERF=1 cargo test --release --test it panel_scale`.
 
 use farm_core::entry::{EntryKind, PanelEntry};
 use farm_core::glob::Mask;
@@ -58,8 +58,16 @@ fn listing() -> Vec<PanelEntry> {
 
 /// Generous limit for the default runs (debug builds, loaded machines).
 const SLACK: Duration = Duration::from_secs(30);
-/// The interactive budget, checked by the ignored tests.
+/// The interactive budget, checked when `FARM_PERF` is set.
 const BUDGET: Duration = Duration::from_secs(1);
+
+fn limit() -> Duration {
+    if std::env::var_os("FARM_PERF").is_some() {
+        BUDGET
+    } else {
+        SLACK
+    }
+}
 
 fn assert_within(started: Instant, limit: Duration) {
     let elapsed = started.elapsed();
@@ -68,16 +76,7 @@ fn assert_within(started: Instant, limit: Duration) {
 
 #[test]
 fn building_and_resorting_keeps_the_cursor() {
-    building_and_resorting_keeps_the_cursor_in(SLACK);
-}
-
-#[test]
-#[ignore = "wall-clock budget: run with --release -- --ignored"]
-fn building_and_resorting_keeps_the_cursor_within_a_second() {
-    building_and_resorting_keeps_the_cursor_in(BUDGET);
-}
-
-fn building_and_resorting_keeps_the_cursor_in(limit: Duration) {
+    let limit = limit();
     let entries = listing();
     let started = Instant::now();
 
@@ -108,16 +107,7 @@ fn building_and_resorting_keeps_the_cursor_in(limit: Duration) {
 
 #[test]
 fn bulk_selection_and_targets() {
-    bulk_selection_and_targets_in(SLACK);
-}
-
-#[test]
-#[ignore = "wall-clock budget: run with --release -- --ignored"]
-fn bulk_selection_and_targets_within_a_second() {
-    bulk_selection_and_targets_in(BUDGET);
-}
-
-fn bulk_selection_and_targets_in(limit: Duration) {
+    let limit = limit();
     let entries = listing();
     let started = Instant::now();
 
@@ -139,16 +129,7 @@ fn bulk_selection_and_targets_in(limit: Duration) {
 
 #[test]
 fn hiding_and_filtering_with_a_large_selection() {
-    hiding_and_filtering_with_a_large_selection_in(SLACK);
-}
-
-#[test]
-#[ignore = "wall-clock budget: run with --release -- --ignored"]
-fn hiding_and_filtering_with_a_large_selection_within_a_second() {
-    hiding_and_filtering_with_a_large_selection_in(BUDGET);
-}
-
-fn hiding_and_filtering_with_a_large_selection_in(limit: Duration) {
+    let limit = limit();
     let entries = listing();
     let started = Instant::now();
 
