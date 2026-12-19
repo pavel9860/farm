@@ -44,7 +44,7 @@ fn start_find(app: &mut App, mask_suffix: &str, content: &str) {
 
 #[test]
 fn finds_by_mask_and_jumps_to_the_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(
         dir.path(),
         &[
@@ -86,7 +86,7 @@ fn finds_by_mask_and_jumps_to_the_file() {
 
 #[test]
 fn content_search_filters_matches() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["x/"]);
     std::fs::write(dir.path().join("one.txt"), "alpha\nNeedle\n").unwrap();
     std::fs::write(dir.path().join("x/two.txt"), "needle in x\n").unwrap();
@@ -101,7 +101,7 @@ fn content_search_filters_matches() {
 
 #[test]
 fn escape_closes_and_bad_masks_are_reported() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["f.txt"]);
     let mut app = app(dir.path(), dir.path());
     start_find(&mut app, "", "");

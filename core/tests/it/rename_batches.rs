@@ -29,7 +29,7 @@ proptest! {
         targets in prop::collection::vec(0u8..8, 1..6),
         outsiders in prop::collection::vec(0u8..8, 0..3),
     ) {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let dir = tmp.path();
         // Sources are s0..sN; targets name either sources or new names.
         let name = |n: u8| if n < 4 { format!("s{n}") } else { format!("t{n}") };

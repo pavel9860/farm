@@ -13,7 +13,7 @@ fn delete(paths: &[PathBuf]) -> JobSpec {
 
 #[test]
 fn deletes_trees_and_files_with_counts() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let tree = tmp.path().join("tree");
     write(&tree.join("a"), b"12");
     write(&tree.join("sub/b"), b"345");
@@ -34,7 +34,7 @@ fn deletes_trees_and_files_with_counts() {
 #[test]
 fn delete_never_follows_symlinks() {
     use std::os::unix::fs::symlink;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let outside = tmp.path().join("outside");
     write(&outside.join("keep"), b"keep");
     let tree = tmp.path().join("tree");
@@ -56,7 +56,7 @@ fn delete_never_follows_symlinks() {
 
 #[test]
 fn delete_of_sparse_file_counts_bytes_beyond_4_gib() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let big = tmp.path().join("big");
     let size = 5u64 << 30;
     fs::File::create(&big).unwrap().set_len(size).unwrap();
@@ -69,7 +69,7 @@ fn delete_of_sparse_file_counts_bytes_beyond_4_gib() {
 
 #[test]
 fn delete_error_can_be_skipped() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let missing = tmp.path().join("missing");
     let present = tmp.path().join("present");
     write(&present, b"x");
@@ -92,7 +92,7 @@ fn delete_error_can_be_skipped() {
 
 #[test]
 fn cancel_unblocks_a_job_waiting_on_an_error() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let missing = tmp.path().join("missing");
     let present = tmp.path().join("present");
     write(&present, b"x");
@@ -134,7 +134,7 @@ mod freedesktop {
 
     #[test]
     fn trashes_into_home_trash_by_rename() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let trash = tmp.path().join("data/Trash");
         let item = tmp.path().join("my file.txt");
         write(&item, b"contents");
@@ -159,7 +159,7 @@ mod freedesktop {
 
     #[test]
     fn colliding_names_get_unique_trash_names() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let trash = tmp.path().join("Trash");
         for dir in ["one", "two"] {
             let item = tmp.path().join(dir).join("same.txt");
@@ -174,7 +174,7 @@ mod freedesktop {
 
     #[test]
     fn trashes_directories_and_percent_encodes_raw_bytes() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let trash = tmp.path().join("Trash");
         let dir = tmp.path().join(std::ffi::OsStr::from_bytes(b"d\xff%"));
         write(&dir.join("inside"), b"x");
@@ -192,7 +192,7 @@ mod freedesktop {
 
     #[test]
     fn missing_item_is_an_error_and_leaves_no_record() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let trash = tmp.path().join("Trash");
         assert!(move_to_trash_with_home(&tmp.path().join("nope"), &trash).is_err());
         assert!(
@@ -203,7 +203,7 @@ mod freedesktop {
     #[test]
     fn other_device_uses_topdir_trash() {
         let shm = Path::new("/dev/shm");
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let home_trash = tmp.path().join("Trash");
         let dev = |p: &Path| fs::metadata(p).unwrap().dev();
         if !shm.is_dir() || dev(shm) == dev(tmp.path()) {

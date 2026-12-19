@@ -23,7 +23,7 @@ fn names(panel: &PanelState) -> Vec<String> {
 
 /// base/{alpha/inner/, beta/, gamma/, file.txt}
 fn tree() -> tempfile::TempDir {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir_all(t.path().join("alpha/inner")).unwrap();
     fs::create_dir(t.path().join("beta")).unwrap();
     fs::create_dir(t.path().join("gamma")).unwrap();
@@ -185,7 +185,7 @@ fn entering_a_file_hands_it_back() {
 #[cfg(unix)]
 #[test]
 fn entering_a_special_file_does_nothing() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let _l = std::os::unix::net::UnixListener::bind(t.path().join("sock")).unwrap();
     let mut panel = PanelState::open(t.path(), SortMode::default()).unwrap();
     panel.select_name(OsStr::new("sock"));
@@ -269,7 +269,7 @@ fn paging_moves_cursor_and_window_by_a_page() {
 
 #[test]
 fn quick_search_is_case_insensitive_and_cycles() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     for name in ["Report.txt", "readme.md", "zeta", "rust"] {
         fs::write(t.path().join(name), "").unwrap();
     }
@@ -304,7 +304,7 @@ fn quick_search_is_case_insensitive_and_cycles() {
     ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
 )]
 fn settings_changes_keep_the_cursor_on_the_same_entry_without_disk_access() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     for name in ["a.rs", "b.txt", ".hidden", "big.rs"] {
         fs::write(t.path().join(name), name.repeat(10)).unwrap();
     }

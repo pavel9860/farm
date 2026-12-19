@@ -88,7 +88,7 @@ fn quoted_names_read_back_unchanged_in_fish() {
 
 #[test]
 fn quoted_names_read_back_unchanged_in_sh() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     for name in NASTY {
         let line = format!("printf '%s\\0' {}", quote(name));
         let out = Command::new("/bin/sh")
@@ -104,7 +104,7 @@ fn quoted_names_read_back_unchanged_in_sh() {
 
 #[test]
 fn a_name_starting_with_a_dash_is_not_taken_for_an_option() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     for name in ["-n", "-n x"] {
         let file = tmp.path().join(name);
         std::fs::write(&file, "hello\n").unwrap();

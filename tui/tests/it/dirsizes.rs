@@ -53,7 +53,7 @@ fn row<'a>(rows: &'a [String], name: &str) -> &'a str {
 
 #[test]
 fn f3_on_a_folder_shows_its_size_instead_of_dir() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     tree(dir.path());
     let mut app = app(dir.path(), dir.path());
     fkey(&mut app, 2, KeyModifiers::CONTROL);
@@ -81,7 +81,7 @@ fn f3_on_a_folder_shows_its_size_instead_of_dir() {
 
 #[test]
 fn selected_folders_are_all_computed_and_counted_in_the_selection() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     tree(dir.path());
     let mut app = app(dir.path(), dir.path());
     for name in ["alpha", "beta", "file.txt"] {
@@ -101,7 +101,7 @@ fn selected_folders_are_all_computed_and_counted_in_the_selection() {
 
 #[test]
 fn esc_stops_the_calculation() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     tree(dir.path());
     let mut app = app(dir.path(), dir.path());
     type_text(&mut app, "ls");
@@ -120,7 +120,7 @@ fn esc_stops_the_calculation() {
 
 #[test]
 fn a_change_inside_the_folder_drops_its_size() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     tree(dir.path());
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "alpha");

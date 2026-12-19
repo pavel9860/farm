@@ -42,8 +42,8 @@ impl App {
             Action::EditConfig => self.edit_config(fx),
             Action::Commands => self.commands_menu(),
             Action::Refresh => {
-                self.refresh_panel(0);
-                self.refresh_panel(1);
+                self.refresh_panel_in_background(0);
+                self.refresh_panel_in_background(1);
             }
             Action::SwitchPanel => self.active = 1 - a,
             Action::SwapPanels => {

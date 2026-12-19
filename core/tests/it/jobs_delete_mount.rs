@@ -19,7 +19,7 @@ impl Drop for Mount<'_> {
 
 #[test]
 fn a_mounted_filesystem_inside_the_tree_is_not_emptied() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let root = tmp.path().join("victim");
     let mnt = root.join("sub/mnt");
     fs::create_dir_all(&mnt).unwrap();
@@ -66,7 +66,7 @@ fn a_mounted_filesystem_inside_the_tree_is_not_emptied() {
 
 #[test]
 fn a_bind_mount_of_the_same_filesystem_inside_the_tree_is_not_emptied() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let precious = tmp.path().join("precious");
     write(&precious.join("keep"), b"keep");
     let root = tmp.path().join("victim");

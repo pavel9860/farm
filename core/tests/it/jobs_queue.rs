@@ -19,7 +19,7 @@ struct Blocked {
 }
 
 fn blocking_copy(m: &mut JobManager) -> (JobId, Blocked) {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a");
     write(&src, b"new");
     let dest = tmp.path().join("dest");
@@ -49,7 +49,7 @@ fn quiet_events(m: &JobManager) -> Vec<JobEvent> {
 fn serial_copies_wait_for_the_previous_one() {
     let mut m = JobManager::new();
     let (first, _blocked) = blocking_copy(&mut m);
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("b");
     write(&src, b"b");
     let dest = tmp.path().join("out");
@@ -79,7 +79,7 @@ fn serial_copies_wait_for_the_previous_one() {
 fn deletes_run_while_a_copy_is_blocked() {
     let mut m = JobManager::new();
     let (first, _blocked) = blocking_copy(&mut m);
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let doomed = tmp.path().join("doomed");
     write(&doomed, b"x");
 
@@ -101,7 +101,7 @@ fn deletes_run_while_a_copy_is_blocked() {
 fn queued_job_can_be_cancelled() {
     let mut m = JobManager::new();
     let (first, blocked) = blocking_copy(&mut m);
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("b");
     write(&src, b"b");
     let dest = tmp.path().join("out");
@@ -125,7 +125,7 @@ fn parallel_mode_starts_copies_immediately() {
     let mut m = JobManager::new();
     m.set_serial(false);
     let (first, _blocked) = blocking_copy(&mut m);
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("b");
     write(&src, b"b");
     let second = m.submit(copy(&[&src], &tmp.path().join("out")), ConflictPolicy::Ask);
@@ -161,7 +161,7 @@ fn answers_for_unknown_jobs_are_ignored() {
 #[test]
 fn try_events_drains_without_blocking() {
     let mut m = JobManager::new();
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a");
     write(&src, b"a");
     let id = m.submit(

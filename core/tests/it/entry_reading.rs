@@ -15,7 +15,7 @@ fn find<'a>(entries: &'a [PanelEntry], name: &str) -> &'a PanelEntry {
 
 #[test]
 fn first_row_is_the_parent_entry() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("a.txt"), "abc").unwrap();
     let entries = read_directory(dir.path()).unwrap();
 
@@ -37,7 +37,7 @@ fn root_has_no_parent_row() {
 
 #[test]
 fn files_and_directories_with_sizes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("five.bin"), b"12345").unwrap();
     fs::create_dir(dir.path().join("sub")).unwrap();
     let entries = read_directory(dir.path()).unwrap();
@@ -58,14 +58,14 @@ fn files_and_directories_with_sizes() {
 
 #[test]
 fn missing_directory_is_an_error() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     assert!(read_directory(&dir.path().join("nope")).is_err());
 }
 
 #[cfg(unix)]
 #[test]
 fn symlink_to_directory_counts_as_a_directory() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::create_dir(dir.path().join("real")).unwrap();
     std::os::unix::fs::symlink(dir.path().join("real"), dir.path().join("link")).unwrap();
     let entries = read_directory(dir.path()).unwrap();
@@ -85,7 +85,7 @@ fn symlink_to_directory_counts_as_a_directory() {
 #[cfg(unix)]
 #[test]
 fn symlink_to_file_reports_target_size_and_broken_links_are_flagged() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("data"), vec![0u8; 1000]).unwrap();
     std::os::unix::fs::symlink("data", dir.path().join("to_data")).unwrap();
     std::os::unix::fs::symlink("missing", dir.path().join("dangling")).unwrap();
@@ -120,7 +120,7 @@ fn symlink_to_file_reports_target_size_and_broken_links_are_flagged() {
 #[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_name_keeps_exact_bytes() {
     use std::os::unix::ffi::{OsStrExt, OsStringExt};
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let raw = OsString::from_vec(b"caf\xe9.txt".to_vec());
     fs::write(dir.path().join(&raw), "x").unwrap();
     let entries = read_directory(dir.path()).unwrap();
@@ -138,7 +138,7 @@ fn non_utf8_name_keeps_exact_bytes() {
 #[cfg(unix)]
 #[test]
 fn dot_files_are_hidden() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join(".hidden"), "").unwrap();
     fs::write(dir.path().join("shown"), "").unwrap();
     let entries = read_directory(dir.path()).unwrap();
@@ -151,7 +151,7 @@ fn dot_files_are_hidden() {
 #[test]
 fn permission_bits_are_recorded() {
     use std::os::unix::fs::PermissionsExt;
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("script.sh");
     fs::write(&path, "").unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o4754)).unwrap();
@@ -162,7 +162,7 @@ fn permission_bits_are_recorded() {
 #[cfg(unix)]
 #[test]
 fn special_files_are_other() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let _listener = std::os::unix::net::UnixListener::bind(dir.path().join("sock")).unwrap();
     let entries = read_directory(dir.path()).unwrap();
     let sock = find(&entries, "sock");

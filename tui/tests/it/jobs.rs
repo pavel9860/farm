@@ -16,15 +16,15 @@ const SHIFT: KeyModifiers = KeyModifiers::SHIFT;
 const WAIT: Duration = Duration::from_secs(10);
 
 fn two_dirs() -> (tempfile::TempDir, tempfile::TempDir) {
-    let left = tempfile::tempdir().unwrap();
-    let right = tempfile::tempdir().unwrap();
+    let left = crate::tmp();
+    let right = crate::tmp();
     populate(left.path(), &["a.txt", "sub/", "sub/b.txt", "c.txt"]);
     fs::write(right.path().join("a.txt"), "old").unwrap();
     (left, right)
 }
 
 fn idle(app: &App) -> bool {
-    app.tracker().active_count() == 0
+    app.tracker().active_count() == 0 && !app.reading()
 }
 
 fn conflict_open(app: &App) -> bool {

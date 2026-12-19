@@ -78,7 +78,7 @@ fn undo_redo_and_modified_flag() {
 
 #[test]
 fn save_is_atomic_and_keeps_line_ends_and_mode() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("f.txt");
     std::fs::write(&path, "a\r\nb\r\n").unwrap();
     let mut b = TextBuffer::open(&path).unwrap();
@@ -96,7 +96,7 @@ fn save_is_atomic_and_keeps_line_ends_and_mode() {
 
 #[test]
 fn non_utf8_and_binary_open_as_latin1_and_save_byte_for_byte() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = dir.path().join("b");
     for bytes in [
         &b"a\0b\r\n\xff\xfe"[..],
@@ -133,7 +133,7 @@ fn utf8_bom_is_kept() {
 
 #[test]
 fn oversize_files_are_refused_with_a_message() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = dir.path().join("big");
     let f = std::fs::File::create(&p).unwrap();
     f.set_len(farm_core::textedit::MAX_BYTES + 1).unwrap();

@@ -26,8 +26,8 @@ fn find_and_panelize(app: &mut App, mask_suffix: &str) {
 }
 
 fn tree_fixture() -> (tempfile::TempDir, tempfile::TempDir) {
-    let left = tempfile::tempdir().unwrap();
-    let right = tempfile::tempdir().unwrap();
+    let left = crate::tmp();
+    let right = crate::tmp();
     populate(
         left.path(),
         &[

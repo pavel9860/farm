@@ -173,7 +173,7 @@ fn no_part_files(root: &Path) {
 }
 
 fn check_copy_and_move(spec: Spec, dest_root: &Path) -> Result<(), TestCaseError> {
-    let src_tmp = tempfile::tempdir().unwrap();
+    let src_tmp = crate::tmp();
     let src = src_tmp.path().join("tree");
     let spec = match spec {
         Spec::Dir(_) => spec,
@@ -216,7 +216,7 @@ proptest! {
 
     #[test]
     fn random_trees_copy_and_move_exactly_same_device(spec in spec_strategy()) {
-        let dest = tempfile::tempdir().unwrap();
+        let dest = crate::tmp();
         check_copy_and_move(spec, dest.path())?;
     }
 
@@ -229,7 +229,7 @@ proptest! {
 
 #[test]
 fn sparse_file_stays_sparse_and_exact() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("sparse");
     let len = 1u64 << 34; // 16 GiB apparent size
     {
@@ -256,7 +256,7 @@ fn sparse_file_stays_sparse_and_exact() {
 
 #[test]
 fn delete_never_follows_symlinks_anywhere_in_the_tree() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let outside = tmp.path().join("outside");
     write(&outside.join("precious"), b"keep me");
     write(&outside.join("sub/also"), b"keep me too");
@@ -285,7 +285,7 @@ fn delete_never_follows_symlinks_anywhere_in_the_tree() {
 
 #[test]
 fn deep_tree_copy_move_and_delete_do_not_overflow() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("deep");
     // Deep enough to defeat recursion on a small stack, short names to stay
     // under PATH_MAX.
@@ -330,7 +330,7 @@ fn big_file(path: &Path, len: usize) {
 
 #[test]
 fn cancelled_copy_and_cross_device_move_stop_fast_and_leave_no_partial_file() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("big.bin");
     big_file(&src, 128 << 20);
     let shm = other_device_tmp();
@@ -380,7 +380,7 @@ fn cancelled_copy_and_cross_device_move_stop_fast_and_leave_no_partial_file() {
 
 #[test]
 fn move_onto_existing_file_with_skip_keeps_both() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     let b = tmp.path().join("b");
     write(&a.join("f"), b"new");
@@ -393,7 +393,7 @@ fn move_onto_existing_file_with_skip_keeps_both() {
 
 #[test]
 fn rename_new_with_maximal_name_does_not_lose_the_file() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let name = "n".repeat(255);
     let a = tmp.path().join("a");
     let b = tmp.path().join("b");
@@ -413,7 +413,7 @@ fn rename_new_with_maximal_name_does_not_lose_the_file() {
 
 #[test]
 fn hard_link_onto_itself_is_refused_without_data_loss() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     write(&a, b"data");
     let dir = tmp.path().join("d");
@@ -435,7 +435,7 @@ fn hard_link_onto_itself_is_refused_without_data_loss() {
 #[test]
 #[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn non_utf8_and_newline_names_trash_and_restore_record() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let trash = tmp.path().join("Trash");
     for raw in [
         b"line\nbreak".to_vec(),
@@ -477,7 +477,7 @@ fn non_utf8_and_newline_names_trash_and_restore_record() {
 #[cfg(all(unix, not(target_os = "macos")))]
 #[test]
 fn trash_of_a_maximal_length_name_succeeds_twice() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let trash = tmp.path().join("Trash");
     for (i, unit) in ["a", "é", "日"].iter().enumerate() {
         // Longest name of whole characters that fits NAME_MAX.
@@ -510,7 +510,7 @@ fn trash_of_a_maximal_length_name_succeeds_twice() {
 
 #[test]
 fn recopy_with_overwrite_replaces_links_to_directories() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     write(&src.join("v1/file"), b"x");
     std::os::unix::fs::symlink("v1", src.join("current")).unwrap();
@@ -543,7 +543,7 @@ fn recopy_with_overwrite_replaces_links_to_directories() {
 
 #[test]
 fn cancel_during_scan_and_delete_of_a_wide_tree_is_prompt() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let root = tmp.path().join("wide");
     for d in 0..30 {
         let dir = root.join(format!("d{d}"));
@@ -581,7 +581,7 @@ fn trash_on_another_filesystem_uses_its_topdir_trash() {
     let Some(shm) = other_device_tmp() else {
         return;
     };
-    let home = tempfile::tempdir().unwrap();
+    let home = crate::tmp();
     let item = shm.path().join("item");
     fs::write(&item, b"data").unwrap();
     let moved = farm_core::jobs::trash::move_to_trash_with_home(&item, &home.path().join("Trash"));

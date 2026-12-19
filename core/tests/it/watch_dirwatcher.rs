@@ -36,7 +36,7 @@ fn watched(dir: &Path) -> DirWatcher {
 
 #[test]
 fn native_backend_is_used_where_available() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let w = watched(tmp.path());
     if cfg!(any(target_os = "linux", target_os = "macos", windows)) {
         assert_eq!(w.backend(), WatchBackend::Native);
@@ -46,7 +46,7 @@ fn native_backend_is_used_where_available() {
 
 #[test]
 fn create_modify_delete_and_rename_are_reported_within_a_second() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir = tmp.path().to_path_buf();
     let w = watched(&dir);
     let file = dir.join("a.txt");
@@ -69,7 +69,7 @@ fn create_modify_delete_and_rename_are_reported_within_a_second() {
 
 #[test]
 fn reading_a_file_is_not_a_change() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir = tmp.path().to_path_buf();
     fs::write(dir.join("r.txt"), "data").unwrap();
     let w = watched(&dir);
@@ -82,7 +82,7 @@ fn reading_a_file_is_not_a_change() {
 
 #[test]
 fn unwatched_sibling_changes_are_not_reported() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     let b = tmp.path().join("b");
     fs::create_dir(&a).unwrap();
@@ -99,7 +99,7 @@ fn unwatched_sibling_changes_are_not_reported() {
 
 #[test]
 fn set_dirs_moves_watches_to_the_new_set() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     let b = tmp.path().join("b");
     fs::create_dir(&a).unwrap();
@@ -122,7 +122,7 @@ fn set_dirs_moves_watches_to_the_new_set() {
 
 #[test]
 fn a_burst_of_events_drains_as_one_directory() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     let b = tmp.path().join("b");
     fs::create_dir(&a).unwrap();
@@ -141,7 +141,7 @@ fn a_burst_of_events_drains_as_one_directory() {
 
 #[test]
 fn debounce_holds_back_and_then_delivers_the_last_change() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir = tmp.path().to_path_buf();
     let mut w = watched(&dir);
     let interval = Duration::from_secs(1);
@@ -172,7 +172,7 @@ fn debounce_holds_back_and_then_delivers_the_last_change() {
 
 #[test]
 fn deleting_or_renaming_the_watched_directory_is_reported_and_rewatchable() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir = tmp.path().join("cwd");
     fs::create_dir(&dir).unwrap();
     let mut w = watched(&dir);
@@ -201,7 +201,7 @@ fn deleting_or_renaming_the_watched_directory_is_reported_and_rewatchable() {
 
 #[test]
 fn missing_directory_is_retried_by_the_next_set_dirs() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir: PathBuf = tmp.path().join("later");
     let mut w = DirWatcher::new();
     w.set_dirs(std::slice::from_ref(&dir));
@@ -217,7 +217,7 @@ fn poll_backend_reports_changes() {
     // intervals; the test only checks what is reported, not how fast.
     let interval = Duration::from_millis(100);
     let patience = 25 * interval;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir = tmp.path().to_path_buf();
     let mut w = DirWatcher::with_backend_and_interval(WatchBackend::Poll, interval);
     assert_eq!(w.backend(), WatchBackend::Poll);
@@ -229,7 +229,7 @@ fn poll_backend_reports_changes() {
         "create seen by a poll scan"
     );
 
-    let other = tempfile::tempdir().unwrap();
+    let other = crate::tmp();
     fs::write(other.path().join("q"), "q").unwrap();
     sleep(3 * interval);
     // A late second report of `dir` (e.g. its mtime settling) is fine;

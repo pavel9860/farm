@@ -15,7 +15,7 @@ const NONE: KeyModifiers = KeyModifiers::NONE;
 const SHIFT: KeyModifiers = KeyModifiers::SHIFT;
 
 fn fixture() -> (tempfile::TempDir, farm_tui::app::App) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(
         dir.path(),
         &[
@@ -259,6 +259,7 @@ fn quick_search_narrows_and_cycles() {
     let (dir, mut app) = fixture();
     populate(dir.path(), &["delta2.rs"]);
     ctrl(&mut app, 'r');
+    settle(&mut app);
     alt(&mut app, 'd');
     assert_eq!(app.quick_search(), Some("d"));
     assert_eq!(cursor_name(&app), "delta.rs");
@@ -486,10 +487,13 @@ fn quick_view_follows_the_cursor() {
     let (_dir, mut app) = fixture();
     ctrl(&mut app, 'q');
     goto(&mut app, "gamma.txt");
+    settle(&mut app);
     let buf = render(&mut app, W, H);
     assert!(contains(&buf, "Quick view"));
     assert!(contains(&buf, "gamma.txt"), "{}", dump(&buf));
     goto(&mut app, "alpha");
+    render(&mut app, W, H);
+    settle(&mut app);
     let buf = render(&mut app, W, H);
     assert!(contains(&buf, "1 items"), "{}", dump(&buf));
     ctrl(&mut app, 'q');

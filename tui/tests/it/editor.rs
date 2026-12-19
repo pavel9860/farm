@@ -13,7 +13,7 @@ fn open_in_editor(
     name: &str,
     content: &[u8],
 ) -> (tempfile::TempDir, farm_tui::app::App, Vec<Effect>) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join(name), content).unwrap();
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, name);
@@ -192,7 +192,7 @@ fn binary_and_latin1_files_open_in_the_editor_and_save_unchanged() {
 
 #[test]
 fn oversize_files_show_an_error_not_the_external_editor() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let f = fs::File::create(dir.path().join("big.dat")).unwrap();
     f.set_len(farm_core::textedit::MAX_BYTES + 1).unwrap();
     let mut app = app(dir.path(), dir.path());
@@ -317,8 +317,8 @@ fn tab_follows_the_file_style_and_ctrl_t_trims() {
 #[test]
 fn editor_keys_from_the_config_rebind_editor_commands() {
     use farm_tui::settings::LoadedConfig;
-    let dir = tempfile::tempdir().unwrap();
-    let cfg = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
+    let cfg = crate::tmp();
     fs::write(dir.path().join("a.txt"), b"hi").unwrap();
     let path = cfg.path().join("config.toml");
     fs::write(

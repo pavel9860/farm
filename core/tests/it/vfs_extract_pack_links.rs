@@ -29,7 +29,7 @@ fn resolved(dir: &Path, link: &str) -> Option<std::path::PathBuf> {
 #[cfg(unix)]
 #[test]
 fn link_chains_never_lead_outside_the_destination() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let base = tmp.path().join("base");
     fs::create_dir_all(&base).unwrap();
     let members = vec![
@@ -71,7 +71,7 @@ fn link_chains_never_lead_outside_the_destination() {
 #[cfg(unix)]
 #[test]
 fn pack_never_follows_a_link_that_replaced_a_listed_file() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     fs::create_dir(&src).unwrap();
     // Incompressible, so writing it takes a while.

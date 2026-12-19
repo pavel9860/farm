@@ -34,7 +34,7 @@ fn text(app: &mut App) -> String {
 
 #[test]
 fn f3_on_a_document_opens_the_viewer_on_its_text() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     docx(&dir.path().join("report.docx"), "Quarterly numbers");
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "report.docx");
@@ -54,7 +54,7 @@ fn f3_on_a_document_opens_the_viewer_on_its_text() {
 
 #[test]
 fn a_document_without_text_shows_an_error_not_a_blank_viewer() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("broken.docx"), b"not a zip").unwrap();
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "broken.docx");
@@ -67,7 +67,7 @@ fn a_document_without_text_shows_an_error_not_a_blank_viewer() {
 
 #[test]
 fn quick_view_shows_document_text() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     docx(&dir.path().join("a.docx"), "Preview me");
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "a.docx");
@@ -87,7 +87,7 @@ fn quick_view_shows_document_text() {
 
 #[test]
 fn f3_on_an_image_is_full_screen_and_steps_through_the_folder() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     png(&dir.path().join("a.png"), [255, 0, 0]);
     png(&dir.path().join("b.png"), [0, 255, 0]);
     fs::write(dir.path().join("c.txt"), "x").unwrap();
@@ -109,7 +109,7 @@ fn f3_on_an_image_is_full_screen_and_steps_through_the_folder() {
 
 #[test]
 fn a_broken_image_reports_instead_of_crashing() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("bad.png"), b"\x89PNG garbage").unwrap();
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "bad.png");

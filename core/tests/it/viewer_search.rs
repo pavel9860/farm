@@ -9,7 +9,7 @@ use std::sync::atomic::AtomicBool;
 use tempfile::TempDir;
 
 fn file(content: &[u8]) -> (TempDir, PathBuf) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("f");
     fs::write(&path, content).unwrap();
     (dir, path)

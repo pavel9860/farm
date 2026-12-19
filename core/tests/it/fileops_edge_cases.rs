@@ -12,7 +12,7 @@ use std::thread;
 /// success, the other thread's file was silently destroyed.
 #[test]
 fn rename_entry_never_clobbers_a_concurrently_created_file() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let rounds = 3000;
     let mut clobbered = 0;
     for i in 0..rounds {

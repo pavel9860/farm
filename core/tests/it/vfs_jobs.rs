@@ -64,7 +64,7 @@ fn no_part_files(dir: &Path) {
 
 #[test]
 fn extracts_every_format_with_metadata() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let vfs = Vfs::default();
     let mut archives: Vec<PathBuf> = TARS
         .iter()
@@ -120,7 +120,7 @@ fn extracts_every_format_with_metadata() {
 
 #[test]
 fn a_single_file_can_be_extracted_under_a_new_name() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = write(
         tmp.path(),
         "t.tar.zst",
@@ -137,7 +137,7 @@ fn a_single_file_can_be_extracted_under_a_new_name() {
 
 #[test]
 fn conflicts_follow_the_policy_and_answers() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = write(tmp.path(), "t.zip", &zip(&sample()));
     let dest = tmp.path().join("out");
     fs::create_dir_all(dest.join("docs")).unwrap();
@@ -203,7 +203,7 @@ fn conflicts_follow_the_policy_and_answers() {
 
 #[test]
 fn cancelling_at_a_conflict_leaves_no_partial_files() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let big = vec![7u8; 3 << 20];
     let a = write(
         tmp.path(),
@@ -238,7 +238,7 @@ fn cancelling_at_a_conflict_leaves_no_partial_files() {
 
 #[test]
 fn cancelling_mid_file_leaves_no_partial_file() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let big = vec![1u8; 48 << 20];
     let a = write(tmp.path(), "t.tar", &tar(&[File("big.bin", big)]));
     let dest = tmp.path().join("out");
@@ -276,7 +276,7 @@ fn cancelling_mid_file_leaves_no_partial_file() {
 
 #[test]
 fn hostile_archives_write_nothing_outside_the_destination() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let base = tmp.path().join("base");
     fs::create_dir_all(&base).unwrap();
     let members = vec![
@@ -324,7 +324,7 @@ fn hostile_archives_write_nothing_outside_the_destination() {
 #[cfg(unix)]
 #[test]
 fn never_writes_through_a_link_in_the_destination() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = write(tmp.path(), "t.zip", &zip(&sample()));
     let dest = tmp.path().join("dest");
     let elsewhere = tmp.path().join("elsewhere");
@@ -359,7 +359,7 @@ fn never_writes_through_a_link_in_the_destination() {
 
 #[test]
 fn bombs_stop_the_job_with_a_clear_error_and_leave_nothing() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let zeros = vec![0u8; 8 << 20];
     let z = write(
         tmp.path(),
@@ -408,7 +408,7 @@ fn bombs_stop_the_job_with_a_clear_error_and_leave_nothing() {
 
 #[test]
 fn encrypted_entries_are_reported_and_skippable() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let z = write(
         tmp.path(),
         "enc.zip",
@@ -443,7 +443,7 @@ fn source_tree(dir: &Path) -> Vec<PathBuf> {
 
 #[test]
 fn created_archives_round_trip_in_every_format() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     let sources = source_tree(&src);
     let vfs = Vfs::default();
@@ -491,7 +491,7 @@ fn created_archives_round_trip_in_every_format() {
 
 #[test]
 fn creation_never_replaces_and_never_archives_into_itself() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     let sources = source_tree(&src);
     let existing = tmp.path().join("there.zip");

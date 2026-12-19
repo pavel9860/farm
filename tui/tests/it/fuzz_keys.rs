@@ -53,7 +53,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(48))]
     #[test]
     fn random_input_never_panics_and_always_renders(steps in proptest::collection::vec(step(), 1..60)) {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::tmp();
         populate(dir.path(), &["a.txt", "日本語.txt", "sub/", "sub/x.md", ".hidden"]);
         let mut app = app(dir.path(), dir.path());
         let (mut w, mut h) = (W, H);

@@ -94,7 +94,7 @@ fn permission_strings() {
 
 #[test]
 fn switching_view_mode_keeps_cursor_and_selection() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     for name in ["a", "b", "c"] {
         fs::write(t.path().join(name), "").unwrap();
     }

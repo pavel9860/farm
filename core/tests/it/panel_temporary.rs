@@ -9,7 +9,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 fn tree() -> tempfile::TempDir {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     for d in ["src", "src/deep", "docs"] {
         fs::create_dir_all(t.path().join(d)).unwrap();
     }
@@ -214,7 +214,7 @@ fn leaving_returns_to_the_directory_and_previous_cursor() {
 #[test]
 fn paths_outside_the_base_show_in_full_and_missing_or_duplicate_ones_are_skipped() {
     let t = tree();
-    let other = tempfile::tempdir().unwrap();
+    let other = crate::tmp();
     let outside = other.path().join("far.txt");
     fs::write(&outside, "far").unwrap();
     let paths = vec![

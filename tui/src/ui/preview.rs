@@ -55,6 +55,9 @@ pub fn quick_view(
         QuickViewContent::Extracting(_) => {
             put(buf, inner.x, inner.y, "extracting text…", w, styles.dim());
         }
+        QuickViewContent::Summarizing(_) => {
+            put(buf, inner.x, inner.y, "reading folder…", w, styles.dim());
+        }
         QuickViewContent::Image(img) => image(buf, styles, inner, img, color, graphics),
         QuickViewContent::Dir { items, bytes } => {
             let lines = [

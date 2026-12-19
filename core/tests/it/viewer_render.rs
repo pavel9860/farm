@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use tempfile::TempDir;
 
 fn file(content: &[u8]) -> (TempDir, PathBuf) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("f");
     fs::write(&path, content).unwrap();
     (dir, path)
@@ -377,6 +377,6 @@ fn file_that_starts_empty_picks_up_its_bom_on_reload() {
 
 #[test]
 fn opening_a_directory_is_an_error() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     assert!(FileViewer::open(dir.path()).is_err());
 }

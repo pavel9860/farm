@@ -386,7 +386,7 @@ fn template_examples_are_valid_when_uncommented() {
 
 #[test]
 fn load_handles_missing_unreadable_and_oversized_files() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let missing = load(&dir.path().join("none.toml"), THEMES);
     assert_eq!(missing, Default::default());
 

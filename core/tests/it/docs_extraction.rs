@@ -54,7 +54,7 @@ fn xml_becomes_lines_tabs_and_decoded_entities() {
 
 #[test]
 fn word_excel_powerpoint_and_opendocument_files_yield_text() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let d = |n: &str| dir.path().join(n);
 
     zip_with(
@@ -102,7 +102,7 @@ fn word_excel_powerpoint_and_opendocument_files_yield_text() {
 
 #[test]
 fn pdf_text_is_extracted() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = dir.path().join("a.pdf");
     std::fs::write(&p, minimal_pdf("Hello PDF world")).unwrap();
     let text = extract_text(&p).unwrap();
@@ -111,7 +111,7 @@ fn pdf_text_is_extracted() {
 
 #[test]
 fn damaged_and_empty_documents_fail_cleanly() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let d = |n: &str| dir.path().join(n);
     std::fs::write(d("bad.docx"), b"not a zip").unwrap();
     assert!(extract_text(&d("bad.docx")).is_err());
@@ -142,7 +142,7 @@ fn damaged_and_empty_documents_fail_cleanly() {
 
 #[test]
 fn huge_text_is_cut_with_a_note() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let body = "<w:p><w:t>0123456789</w:t></w:p>".repeat(500_000);
     zip_with(
         &dir.path().join("big.docx"),

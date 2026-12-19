@@ -175,22 +175,3 @@ fn pretty_names() {
     assert_eq!(map.label(Action::HistoryPrev), "Ctrl+E  Alt+Up");
     assert_eq!(map.label(Action::EditConfig), "");
 }
-
-#[test]
-fn fkey_bar_follows_the_bindings() {
-    let labels = Keymap::default().fkey_labels();
-    assert_eq!(
-        labels,
-        [
-            "Help", "Menu", "View", "Edit", "Copy", "RenMov", "MkFold", "Delete", "Option", "Quit",
-            "", "Jobs"
-        ]
-    );
-    let map = Keymap::new(
-        KeymapPreset::Far,
-        &[bind("F8", "none"), bind("F11", "tree")],
-    );
-    let labels = map.fkey_labels();
-    assert_eq!(labels[7], "");
-    assert_eq!(labels[10], "Tree");
-}

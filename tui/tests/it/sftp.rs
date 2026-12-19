@@ -31,7 +31,7 @@ impl Env {
     /// A server accepting `password`, or a generated key when `None`;
     /// its host key is trusted unless `unknown`.
     fn new(password: Option<&str>, unknown: bool) -> Env {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::tmp();
         let mut settings = SshSettings::isolated();
         settings.known_hosts = Some(dir.path().join("known_hosts"));
         settings.local_user = "tester".into();

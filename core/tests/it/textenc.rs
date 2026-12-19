@@ -96,7 +96,7 @@ fn forced_decoding_refuses_what_it_cannot_represent() {
 
 #[test]
 fn files_reload_as_another_encoding_and_save_in_it() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = dir.path().join("f.txt");
     std::fs::write(&p, encode("Привет", Encoding::Windows1251, false).unwrap()).unwrap();
     let b = TextBuffer::open(&p).unwrap();

@@ -62,7 +62,7 @@ fn select_all(app: &mut App) {
 }
 
 fn fixture(names: &[&str]) -> (tempfile::TempDir, App) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), names);
     let app = app(dir.path(), dir.path());
     (dir, app)

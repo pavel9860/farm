@@ -32,3 +32,8 @@ mod tools_ops;
 mod tools_rename;
 mod undo;
 mod viewer;
+
+/// A fresh temporary directory, removed when dropped.
+pub fn tmp() -> tempfile::TempDir {
+    tempfile::tempdir().expect("temporary directory")
+}

@@ -41,7 +41,7 @@ proptest! {
         needle in proptest::collection::vec(prop_oneof![Just(b'a'), Just(b'b'), Just(0xC3u8), Just(0xA9u8)], 1..4),
         cs in any::<bool>(),
     ) {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let mut expected = BTreeSet::new();
         for (i, (body, pad)) in files.iter().enumerate() {
             // Optionally push the body across the 64 KiB chunk boundary.
@@ -68,7 +68,7 @@ proptest! {
 
 #[test]
 fn straddling_matches_at_every_offset_around_the_chunk_edge() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let needle = b"Needle";
     let mut expected = BTreeSet::new();
     for shift in 0..=needle.len() + 1 {
@@ -89,7 +89,7 @@ fn straddling_matches_at_every_offset_around_the_chunk_edge() {
 #[cfg(unix)]
 #[test]
 fn symlink_cycles_terminate_and_each_directory_is_walked_once() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     fs::create_dir_all(a.join("b")).unwrap();
     fs::write(a.join("b/hit.txt"), b"x").unwrap();

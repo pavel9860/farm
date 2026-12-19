@@ -71,7 +71,7 @@ fn url(server: &TestServer, path: &str) -> SftpUrl {
 /// still refuses a changed key instead of treating the host as unknown.
 #[test]
 fn changed_key_is_refused_when_known_hosts_is_not_utf8() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let (settings, server) = setup(dir.path(), Options::default());
     let other = gen_key();
     let mut text = b"# caf\xe9 server\n".to_vec();
@@ -104,7 +104,7 @@ fn changed_key_is_refused_when_known_hosts_is_not_utf8() {
 /// A known host is still known when other lines are not UTF-8.
 #[test]
 fn known_key_is_found_when_known_hosts_is_not_utf8() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let (settings, server) = setup(dir.path(), Options::default());
     let mut text = b"# \xff\xfe\n".to_vec();
     text.extend_from_slice(format!("{}\n", server.known_hosts_line()).as_bytes());
@@ -124,7 +124,7 @@ fn known_key_is_found_when_known_hosts_is_not_utf8() {
 /// nothing is asked and nothing connects.
 #[test]
 fn unreadable_known_hosts_refuses_to_connect() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let (settings, server) = setup(dir.path(), Options::default());
     std::fs::create_dir(settings.known_hosts.as_ref().unwrap()).unwrap();
     let script = Script::new(vec![Answer::Yes]);
@@ -168,7 +168,7 @@ fn connected_with(dir: &Path, opts: Options, vfs: Vfs) -> (TestServer, Vfs, Loca
 /// the job at once, not after the operation timeout (twice).
 #[test]
 fn download_planning_is_cancellable() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let (server, vfs, root) = connected(dir.path(), Options::default());
     std::fs::create_dir_all(server.root.join("tree/sub")).unwrap();
     std::fs::write(server.root.join("tree/sub/f"), b"x").unwrap();
@@ -201,7 +201,7 @@ fn download_planning_is_cancellable() {
 /// answers a read returns at once, not after the operation timeout.
 #[test]
 fn view_copy_is_cancellable_while_a_read_stalls() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let (server, vfs, root) = connected(dir.path(), Options::default());
     std::fs::write(server.root.join("f.txt"), vec![b'a'; 4096]).unwrap();
     server.controls.stall.store(true, Ordering::SeqCst);
@@ -230,7 +230,7 @@ fn view_copy_is_cancellable_while_a_read_stalls() {
 /// describe an endless one) is refused before anything is written.
 #[test]
 fn download_of_a_tree_over_the_entry_limit_is_refused() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let limits = Limits {
         max_entries: 5,
         ..Limits::default()
@@ -310,7 +310,7 @@ fn upload(
 /// server offers hardlink@openssh.com (a link never replaces anything).
 #[test]
 fn upload_never_clobbers_a_file_that_appears_on_a_replacing_server() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let opts = Options {
         hardlink: true,
         clobbering_rename: true,
@@ -339,7 +339,7 @@ fn upload_never_clobbers_a_file_that_appears_on_a_replacing_server() {
 /// The same server without a race: uploads land, nothing is left behind.
 #[test]
 fn upload_through_a_hard_link_leaves_no_temporary_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let opts = Options {
         hardlink: true,
         clobbering_rename: true,

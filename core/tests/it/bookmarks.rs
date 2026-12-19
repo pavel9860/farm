@@ -133,7 +133,7 @@ key = 42
 
 #[test]
 fn persisted_through_the_writer_without_leftover_temp_files() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let file = dir.path().join("farm").join(FILE_NAME);
     let mut b = Bookmarks::new();
     b.add(p("/one"));
@@ -154,7 +154,7 @@ fn persisted_through_the_writer_without_leftover_temp_files() {
 
 #[test]
 fn a_failed_write_keeps_the_old_file_and_cleans_up() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let target = dir.path().join(FILE_NAME);
     write_atomic(&target, b"old").unwrap();
     // A directory where the file should be: the rename fails.

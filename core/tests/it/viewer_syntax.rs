@@ -46,7 +46,7 @@ fn role_of(row: &ViewRow, needle: &str) -> Option<SyntaxRole> {
 
 #[test]
 fn rust_rows_get_roles() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = write(
         dir.path(),
         "a.rs",
@@ -83,7 +83,7 @@ fn rust_rows_get_roles() {
 
 #[test]
 fn plain_text_minified_and_oversized_files_stay_plain() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let txt = write(dir.path(), "notes.txt", "just words\n");
     let min = write(
         dir.path(),
@@ -121,7 +121,7 @@ fn plain_text_minified_and_oversized_files_stay_plain() {
 
 #[test]
 fn shebang_selects_grammar_without_extension() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = write(dir.path(), "run", "#!/bin/bash\necho hi # note\n");
     let mut v = FileViewer::open(&p).unwrap();
     v.set_syntax(true, u64::MAX).unwrap();
@@ -137,7 +137,7 @@ fn shebang_selects_grammar_without_extension() {
 /// the worker runs.
 #[test]
 fn jump_to_end_of_huge_file_is_bounded() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = dir.path().join("huge.rs");
     let chunk: String = (0..20_000)
         .map(|i| format!("fn f{i}(x: u32) -> u32 {{ x + {i} }} // c\n"))
@@ -201,7 +201,7 @@ fn jump_to_end_of_huge_file_is_bounded() {
 
 #[test]
 fn follow_growth_highlights_new_rows() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = write(dir.path(), "log.rs", "fn a() {}\n");
     let mut v = FileViewer::open(&p).unwrap();
     v.set_syntax(true, u64::MAX).unwrap();

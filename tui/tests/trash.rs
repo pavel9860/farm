@@ -28,7 +28,8 @@ fn f8_moves_the_cursor_file_to_the_trash() {
     assert!(pump_until(&mut app, Duration::from_secs(10), |a| a
         .tracker()
         .active_count()
-        == 0));
+        == 0
+        && !a.reading()));
     assert!(!dir.path().join("doomed.txt").exists());
     assert!(dir.path().join("kept.txt").exists());
     assert!(data.path().join("Trash/files/doomed.txt").exists());

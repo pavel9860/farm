@@ -30,7 +30,7 @@ fn by_content(needle: &str) -> FindOptions {
 
 #[test]
 fn name_mask_matches_files_and_directories_at_any_depth() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir_all(t.path().join("src/nested_rs")).unwrap();
     fs::write(t.path().join("top.rs"), "").unwrap();
     fs::write(t.path().join("src/nested_rs/deep.RS"), "").unwrap();
@@ -50,7 +50,7 @@ fn name_mask_matches_files_and_directories_at_any_depth() {
 
 #[test]
 fn content_search_is_ascii_case_insensitive_by_default() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("hit.txt"), "say Hello there").unwrap();
     fs::write(t.path().join("miss.txt"), "goodbye").unwrap();
     fs::create_dir(t.path().join("hello_dir")).unwrap();
@@ -71,7 +71,7 @@ fn content_search_is_ascii_case_insensitive_by_default() {
 
 #[test]
 fn content_and_name_must_both_match() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("a.rs"), "fn main").unwrap();
     fs::write(t.path().join("a.txt"), "fn main").unwrap();
     let options = FindOptions {
@@ -83,7 +83,7 @@ fn content_and_name_must_both_match() {
 
 #[test]
 fn content_search_works_on_binary_files() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let mut data = vec![0xffu8, 0xfe, 0x00, 0x80];
     data.extend_from_slice(b"MAGIC");
     data.extend_from_slice(&[0xc3, 0x28, 0x00]);
@@ -96,7 +96,7 @@ fn content_search_works_on_binary_files() {
 
 #[test]
 fn match_spanning_a_chunk_boundary_is_found() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     for offset in [65_530usize, 65_536, 131_070] {
         let mut data = vec![b'x'; offset];
         data.extend_from_slice(b"NEEDLE-IN-HAYSTACK");
@@ -110,7 +110,7 @@ fn match_spanning_a_chunk_boundary_is_found() {
 
 #[test]
 fn oversized_files_are_not_content_searched() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("small"), "needle").unwrap();
     fs::write(t.path().join("large"), format!("needle{}", "z".repeat(100))).unwrap();
     let options = FindOptions {
@@ -126,7 +126,7 @@ fn oversized_files_are_not_content_searched() {
     ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
 )]
 fn skip_hidden_prunes_hidden_entries_and_their_subtrees() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir(t.path().join(".git")).unwrap();
     fs::write(t.path().join(".git/config.txt"), "").unwrap();
     fs::write(t.path().join(".env.txt"), "").unwrap();
@@ -141,7 +141,7 @@ fn skip_hidden_prunes_hidden_entries_and_their_subtrees() {
 
 #[test]
 fn missing_root_is_reported_not_fatal() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let root = t.path().join("absent");
     let (found, summary) = run(&root, &FindOptions::default());
     assert!(found.is_empty());
@@ -152,7 +152,7 @@ fn missing_root_is_reported_not_fatal() {
 
 #[test]
 fn directory_vanishing_mid_walk_is_recorded_and_the_walk_continues() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir(t.path().join("doomed")).unwrap();
     fs::write(t.path().join("doomed/lost.txt"), "").unwrap();
     fs::create_dir(t.path().join("fine")).unwrap();
@@ -192,7 +192,7 @@ fn unreadable_directory_is_recorded_and_the_walk_continues() {
         eprintln!("skipped: running as root, directory permissions are not enforced");
         return;
     }
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir(t.path().join("locked")).unwrap();
     fs::write(t.path().join("locked/secret.txt"), "").unwrap();
     fs::write(t.path().join("open.txt"), "").unwrap();
@@ -208,7 +208,7 @@ fn unreadable_directory_is_recorded_and_the_walk_continues() {
 #[cfg(unix)]
 #[test]
 fn special_files_are_skipped_by_content_search() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let _l = std::os::unix::net::UnixListener::bind(t.path().join("sock")).unwrap();
     fs::write(t.path().join("real"), "data").unwrap();
     let (found, summary) = run(t.path(), &by_content("data"));
@@ -219,7 +219,7 @@ fn special_files_are_skipped_by_content_search() {
 #[cfg(unix)]
 #[test]
 fn symlinks_are_leaves_unless_followed() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir(t.path().join("real")).unwrap();
     fs::write(t.path().join("real/inside.txt"), "").unwrap();
     std::os::unix::fs::symlink(t.path().join("real"), t.path().join("via")).unwrap();
@@ -242,7 +242,7 @@ fn symlinks_are_leaves_unless_followed() {
 #[cfg(unix)]
 #[test]
 fn symlink_cycles_terminate_when_following() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir_all(t.path().join("a/b")).unwrap();
     fs::write(t.path().join("a/b/leaf.txt"), "").unwrap();
     std::os::unix::fs::symlink(t.path(), t.path().join("a/b/up")).unwrap();
@@ -258,7 +258,7 @@ fn symlink_cycles_terminate_when_following() {
 
 #[test]
 fn cancellation_stops_the_walk() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     for i in 0..20 {
         fs::write(t.path().join(format!("f{i}")), "").unwrap();
     }
@@ -272,7 +272,7 @@ fn cancellation_stops_the_walk() {
 
 #[test]
 fn no_criteria_lists_everything() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::create_dir(t.path().join("d")).unwrap();
     fs::write(t.path().join("d/f"), "").unwrap();
     let (found, summary) = run(t.path(), &FindOptions::default());

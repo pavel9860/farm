@@ -198,7 +198,7 @@ proptest! {
     #[test]
     #[cfg_attr(windows, ignore = "file name is not valid on Windows")]
     fn panel_follows_the_model(ops in proptest::collection::vec(op(), 1..60)) {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let dir = tmp.path();
         let mut panel = PanelState::open(dir, SortMode::default()).unwrap();
         let mut model = Model { show_hidden: true, ..Model::default() };
@@ -329,7 +329,7 @@ proptest! {
 
 #[test]
 fn refresh_of_a_deleted_directory_relocates_to_the_nearest_ancestor() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let deep = tmp.path().join("a/b/c");
     fs::create_dir_all(&deep).unwrap();
     let mut panel = PanelState::open(&deep, SortMode::default()).unwrap();
@@ -346,7 +346,7 @@ fn refresh_of_a_deleted_directory_relocates_to_the_nearest_ancestor() {
 #[test]
 #[cfg_attr(windows, ignore = "file name is not valid on Windows")]
 fn go_parent_lands_on_the_child_even_with_odd_names() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     for name in ["line\nbreak", "日本", "e\u{301}", " sp ", "..."] {
         let d = tmp.path().join(name);
         fs::create_dir(&d).unwrap();

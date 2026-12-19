@@ -78,8 +78,8 @@ fn message(d: &Dialog) -> String {
 }
 
 fn setup() -> (tempfile::TempDir, tempfile::TempDir, App) {
-    let left = tempfile::tempdir().unwrap();
-    let right = tempfile::tempdir().unwrap();
+    let left = crate::tmp();
+    let right = crate::tmp();
     fs::write(left.path().join("pack.zip"), sample_zip()).unwrap();
     fs::write(left.path().join("other.txt"), "other").unwrap();
     let app = app(left.path(), right.path());
@@ -190,6 +190,7 @@ fn f5_extracts_to_the_other_panel() {
     let target = right.path().join("docs/readme.txt");
     assert!(pump_until(&mut app, WAIT, |a| a.tracker().active_count()
         == 0
+        && !a.reading()
         && target.exists()));
     assert_eq!(fs::read_to_string(target).unwrap(), "hello archive");
     assert_eq!(
@@ -231,8 +232,8 @@ fn f3_views_and_quick_view_previews_entries() {
 
 #[test]
 fn nested_archives_open_and_esc_cancels_a_read() {
-    let left = tempfile::tempdir().unwrap();
-    let right = tempfile::tempdir().unwrap();
+    let left = crate::tmp();
+    let right = crate::tmp();
     let inner = sample_zip();
     fs::write(
         left.path().join("outer.tar.gz"),
@@ -268,8 +269,8 @@ fn nested_archives_open_and_esc_cancels_a_read() {
 
 #[test]
 fn shift_f1_adds_the_selection_to_a_new_archive() {
-    let left = tempfile::tempdir().unwrap();
-    let right = tempfile::tempdir().unwrap();
+    let left = crate::tmp();
+    let right = crate::tmp();
     populate(
         left.path(),
         &["proj/", "proj/a.txt", "proj/sub/", "proj/sub/b.txt"],

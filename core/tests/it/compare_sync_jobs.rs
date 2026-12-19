@@ -30,7 +30,7 @@ fn options() -> CompareOptions {
 
 #[test]
 fn a_file_that_appears_on_the_other_side_after_comparing_is_not_replaced() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (l, r) = (tmp.path().join("l"), tmp.path().join("r"));
     fs::create_dir_all(&r).unwrap();
     file(&l.join("new.txt"), b"left copy", T0 + 100);
@@ -56,7 +56,7 @@ fn a_file_that_appears_on_the_other_side_after_comparing_is_not_replaced() {
 
 #[test]
 fn an_explicit_copy_of_the_older_side_is_carried_out() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (l, r) = (tmp.path().join("l"), tmp.path().join("r"));
     file(&l.join("doc.txt"), b"old left", T0);
     file(&r.join("doc.txt"), b"newer right", T0 + 100);

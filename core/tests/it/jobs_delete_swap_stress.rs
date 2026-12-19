@@ -76,7 +76,7 @@ fn outside_intact(outside: &Path) -> bool {
 }
 
 fn race(max_rounds: usize, budget: Duration) {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let outside = tmp.path().join("outside");
     for i in 0..8 {
         write(&outside.join(format!("f{i}")), b"keep");

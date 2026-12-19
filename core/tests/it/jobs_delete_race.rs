@@ -68,7 +68,7 @@ fn outside_intact(outside: &Path) -> bool {
 
 #[test]
 fn swapping_a_directory_for_a_symlink_never_escapes_the_tree() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let outside = tmp.path().join("outside");
     for i in 0..OUTSIDE_FILES {
         write(&outside.join(format!("keep{i}")), b"keep");

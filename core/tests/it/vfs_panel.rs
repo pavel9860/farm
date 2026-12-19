@@ -20,7 +20,7 @@ fn open(vfs: &Vfs, panel: &mut PanelState, archive: Location) {
 
 #[test]
 fn enter_navigate_and_leave_an_archive() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = write(tmp.path(), "t.zip", &zip(&sample()));
     write(tmp.path(), "other.txt", b"x");
     let vfs = Vfs::default();
@@ -75,7 +75,7 @@ fn enter_navigate_and_leave_an_archive() {
 
 #[test]
 fn nested_archives_and_jumping_out() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let inner = zip(&sample());
     let outer = compress(
         &tar(&[Member::Dir("sub"), Member::File("sub/in.zip", inner)]),
@@ -118,7 +118,7 @@ fn nested_archives_and_jumping_out() {
 
 #[test]
 fn missing_folders_and_vanished_archives() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = write(tmp.path(), "t.tar", &tar(&sample()));
     let vfs = Vfs::default();
     let mut p = PanelState::open(tmp.path(), SortMode::default()).unwrap();

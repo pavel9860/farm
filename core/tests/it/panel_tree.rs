@@ -292,7 +292,7 @@ fn read_failures_are_kept_on_the_node() {
 #[cfg(unix)]
 #[test]
 fn the_filesystem_lister_reports_dirs_and_symlinked_dirs_only() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let root = t.path().canonicalize().unwrap();
     std::fs::create_dir(root.join("sub")).unwrap();
     std::fs::create_dir(root.join(".hid")).unwrap();

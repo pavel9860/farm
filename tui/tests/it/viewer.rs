@@ -61,7 +61,7 @@ fn repeat_search(app: &mut App, mods: KeyModifiers) {
 
 #[test]
 fn status_line_text_and_keybar() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("notes.txt"), numbered(100)).unwrap();
     let mut app = view(dir.path(), "notes.txt");
     let buf = render(&mut app, W, H);
@@ -75,7 +75,7 @@ fn status_line_text_and_keybar() {
 
 #[test]
 fn scrolling_keys_move_through_the_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("notes.txt"), numbered(100)).unwrap();
     let mut app = view(dir.path(), "notes.txt");
     key(&mut app, KeyCode::Down);
@@ -97,7 +97,7 @@ fn scrolling_keys_move_through_the_file() {
 
 #[test]
 fn hex_and_wrap_modes_toggle() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let long = format!("{}END\n", "x".repeat(150));
     fs::write(dir.path().join("long.txt"), &long).unwrap();
     let mut app = view(dir.path(), "long.txt");
@@ -120,7 +120,7 @@ fn hex_and_wrap_modes_toggle() {
 
 #[test]
 fn search_highlights_and_repeats_with_wraparound() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let mut text = numbered(60);
     text.push_str("needle here\n");
     text.push_str(&numbered(10));
@@ -156,7 +156,7 @@ fn search_highlights_and_repeats_with_wraparound() {
 
 #[test]
 fn long_search_runs_in_the_background_and_esc_stops_it() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let file = fs::File::create(dir.path().join("big.txt")).unwrap();
     write!(&file, "{}", numbered(2000)).unwrap();
     file.set_len(1 << 30).unwrap();
@@ -183,7 +183,7 @@ fn long_search_runs_in_the_background_and_esc_stops_it() {
 
 #[test]
 fn repeat_without_a_search_asks_for_one() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("a.txt"), "abc\n").unwrap();
     let mut app = view(dir.path(), "a.txt");
     press(&mut app, KeyCode::F(7), KeyModifiers::SHIFT);
@@ -192,7 +192,7 @@ fn repeat_without_a_search_asks_for_one() {
 
 #[test]
 fn follow_mode_shows_appended_lines() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("app.log");
     fs::write(&path, numbered(5)).unwrap();
     let mut app = view(dir.path(), "app.log");
@@ -211,7 +211,7 @@ fn follow_mode_shows_appended_lines() {
 
 #[test]
 fn invalid_utf8_is_marked_lossy() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("bin.dat"), b"ok \xff\xfe bytes\n").unwrap();
     let mut app = view(dir.path(), "bin.dat");
     let buf = render(&mut app, W, H);
@@ -220,7 +220,7 @@ fn invalid_utf8_is_marked_lossy() {
 
 #[test]
 fn resizing_keeps_the_viewer_usable_and_escape_returns() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("notes.txt"), numbered(100)).unwrap();
     let mut app = view(dir.path(), "notes.txt");
     key(&mut app, KeyCode::End);
@@ -238,7 +238,7 @@ fn resizing_keeps_the_viewer_usable_and_escape_returns() {
 
 #[test]
 fn f3_on_a_missing_file_reports_an_error() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["gone.txt"]);
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "gone.txt");
@@ -252,8 +252,8 @@ fn f3_on_a_missing_file_reports_an_error() {
 #[test]
 fn viewer_keys_from_the_config_rebind_viewer_commands() {
     use farm_tui::settings::LoadedConfig;
-    let dir = tempfile::tempdir().unwrap();
-    let cfg = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
+    let cfg = crate::tmp();
     fs::write(dir.path().join("a.txt"), "x\n").unwrap();
     let path = cfg.path().join("config.toml");
     fs::write(

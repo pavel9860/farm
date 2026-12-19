@@ -32,7 +32,7 @@ fn wait(sizer: &mut DirSizer, dir: &Path) -> Vec<(PathBuf, io::Result<DirSize>)>
 
 #[test]
 fn totals_cover_the_whole_tree() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let root = tmp.path().join("root");
     write(&root.join("a"), 10);
     write(&root.join("sub/b"), 20);
@@ -61,7 +61,7 @@ fn totals_cover_the_whole_tree() {
 #[test]
 fn symlinks_are_not_followed_and_hard_links_count_once() {
     use std::os::unix::fs::symlink;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let outside = tmp.path().join("outside");
     write(&outside.join("huge"), 5000);
     let root = tmp.path().join("root");
@@ -82,7 +82,7 @@ fn symlinks_are_not_followed_and_hard_links_count_once() {
 
 #[test]
 fn cache_is_checked_against_mtime_and_invalidated_upwards() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let root = tmp.path().join("root");
     write(&root.join("sub/a"), 1);
     let sub = root.join("sub");
@@ -109,7 +109,7 @@ fn cache_is_checked_against_mtime_and_invalidated_upwards() {
 
 #[test]
 fn errors_are_reported_and_not_cached() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let file = tmp.path().join("plain");
     write(&file, 3);
     let missing = tmp.path().join("missing");
@@ -126,7 +126,7 @@ fn errors_are_reported_and_not_cached() {
 
 #[test]
 fn cancel_drops_queued_work_and_late_results() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let wide = tmp.path().join("wide");
     for d in 0..40 {
         for f in 0..50 {

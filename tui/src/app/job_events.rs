@@ -50,8 +50,8 @@ impl App {
                 self.post(job.summary(), failed);
                 self.undo_after_job(id, &job);
                 self.clear_dir_sizes();
-                self.refresh_panel(0);
-                self.refresh_panel(1);
+                self.refresh_panel_in_background(0);
+                self.refresh_panel_in_background(1);
             }
         }
     }

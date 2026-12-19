@@ -70,3 +70,8 @@ mod viewer_search_task;
 mod viewer_syntax;
 mod watch_dirwatcher;
 mod watch_symlink_spellings;
+
+/// A fresh temporary directory, removed when dropped.
+pub fn tmp() -> tempfile::TempDir {
+    tempfile::tempdir().expect("temporary directory")
+}

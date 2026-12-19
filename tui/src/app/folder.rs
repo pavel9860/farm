@@ -81,6 +81,13 @@ impl App {
         }
     }
 
+    /// Whether a folder read or a quick-view count is still running.
+    pub fn reading(&self) -> bool {
+        self.reads.iter().any(Option::is_some)
+            || self.navs.iter().any(Option::is_some)
+            || self.quick_view.as_ref().is_some_and(|q| q.is_busy())
+    }
+
     /// Test hook: folder reads wait while `hold` is set.
     #[doc(hidden)]
     pub fn hold_folder_reads(&mut self, hold: std::sync::Arc<std::sync::atomic::AtomicBool>) {

@@ -12,7 +12,7 @@ use std::sync::atomic::AtomicBool;
 use tempfile::TempDir;
 
 fn file(content: &[u8]) -> (TempDir, PathBuf) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("f");
     fs::write(&path, content).unwrap();
     (dir, path)
@@ -431,7 +431,7 @@ fn reload_after_truncate_and_growth_stays_consistent() {
 fn search_throughput_1gib() {
     use std::io::Write;
     use std::time::Instant;
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("big.txt");
     let size: usize = 1 << 30;
     {

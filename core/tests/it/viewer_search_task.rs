@@ -47,7 +47,7 @@ fn wait(task: &mut SearchTask) -> SearchOutcome {
 
 #[test]
 fn search_task_returns_at_once_and_finds_the_needle_at_the_end() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = sparse_with_needle_at_end(dir.path());
     let mut viewer = FileViewer::open(&path).unwrap();
 
@@ -78,7 +78,7 @@ fn search_task_returns_at_once_and_finds_the_needle_at_the_end() {
 
 #[test]
 fn cancel_stops_the_search_and_progress_advances() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = sparse_with_needle_at_end(dir.path());
     let viewer = FileViewer::open(&path).unwrap();
     let mut task = viewer
@@ -101,7 +101,7 @@ fn cancel_stops_the_search_and_progress_advances() {
 
 #[test]
 fn empty_query_finds_nothing_without_a_thread() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("f");
     std::fs::write(&path, "text").unwrap();
     let viewer = FileViewer::open(&path).unwrap();
@@ -131,7 +131,7 @@ proptest! {
     fn task_results_match_the_synchronous_search(
         (hay, text, case_sensitive, whole_words, repeats, backward) in arb_case()
     ) {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::tmp();
         let path = dir.path().join("hay");
         std::fs::write(&path, &hay).unwrap();
         let q = SearchQuery { text, case_sensitive, whole_words, hex_bytes: None };

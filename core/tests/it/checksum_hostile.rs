@@ -24,7 +24,7 @@ fn verify_text(dir: &std::path::Path, text: &[u8]) -> Vec<VerifyStatus> {
 
 #[test]
 fn paths_outside_the_folder_are_refused() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dir = tmp.path().join("download");
     fs::create_dir(&dir).unwrap();
     let outside = tmp.path().join("secret");
@@ -49,7 +49,7 @@ fn paths_outside_the_folder_are_refused() {
 #[cfg(unix)]
 #[test]
 fn a_fifo_is_not_opened_for_hashing() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let fifo = tmp.path().join("pipe");
     let made = std::process::Command::new("mkfifo")
         .arg(&fifo)

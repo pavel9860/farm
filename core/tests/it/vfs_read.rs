@@ -68,7 +68,7 @@ fn check_sample(vfs: &Vfs, path: &Path) {
 
 #[test]
 fn every_tar_flavour_lists_and_reads() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let vfs = Vfs::default();
     for (c, name) in TARS {
         let path = write(tmp.path(), name, &compress(&tar(&sample()), *c));
@@ -87,7 +87,7 @@ fn every_tar_flavour_lists_and_reads() {
 #[test]
 #[cfg_attr(windows, ignore = "Unix mode bits in zip metadata")]
 fn zip_lists_and_reads() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let path = write(tmp.path(), "t.zip", &zip(&sample()));
     assert_eq!(detect(&path).unwrap(), Some(ArchiveFormat::Zip));
     check_sample(&Vfs::default(), &path);
@@ -95,7 +95,7 @@ fn zip_lists_and_reads() {
 
 #[test]
 fn read_many_visits_each_file_once_in_one_pass() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let vfs = Vfs::default();
     for (c, name) in TARS {
         let path = write(tmp.path(), name, &compress(&tar(&sample()), *c));
@@ -134,7 +134,7 @@ fn read_many_visits_each_file_once_in_one_pass() {
 
 #[test]
 fn single_compressed_files_show_as_one_file() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let vfs = Vfs::default();
     for (c, name) in [
         (Compression::Gzip, "notes.txt.gz"),
@@ -152,7 +152,7 @@ fn single_compressed_files_show_as_one_file() {
 
 #[test]
 fn multi_frame_zstd_and_multi_member_gzip_read_whole() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let vfs = Vfs::default();
     for c in [Compression::Zstd, Compression::Gzip] {
         let mut data = compress(b"first ", c);
@@ -165,7 +165,7 @@ fn multi_frame_zstd_and_multi_member_gzip_read_whole() {
 
 #[test]
 fn nested_archives_open_from_inside_and_temp_copies_are_cleaned() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let inner_zip = zip(&sample());
     let outer = tar(&[Dir("pack"), File("pack/inner.zip", inner_zip)]);
     let path = write(
@@ -205,7 +205,7 @@ fn nested_archives_open_from_inside_and_temp_copies_are_cleaned() {
 
 #[test]
 fn hostile_names_are_hidden_from_tar_and_zip() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let members = vec![
         file("../escape.txt", "x"),
         file("/etc/abs.txt", "x"),
@@ -242,7 +242,7 @@ fn hostile_names_are_hidden_from_tar_and_zip() {
 
 #[test]
 fn links_are_listed_but_never_followed() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let t = write(
         tmp.path(),
         "l.tar",
@@ -261,7 +261,7 @@ fn links_are_listed_but_never_followed() {
 
 #[test]
 fn overlapping_zip_entries_are_refused_as_a_bomb() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let mut bytes = raw_zip(&[(b"a", b"0123456789", 0), (b"b", b"0123456789", 0)]);
     // Point the second central-directory entry at the first local header.
     let cd = bytes
@@ -279,7 +279,7 @@ fn overlapping_zip_entries_are_refused_as_a_bomb() {
 
 #[test]
 fn decompression_ratio_and_size_limits_stop_reading() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let zeros = vec![0u8; 4 << 20];
     let limits = Limits {
         max_ratio: 50,
@@ -326,7 +326,7 @@ fn decompression_ratio_and_size_limits_stop_reading() {
 
 #[test]
 fn too_many_entries_is_an_error() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let members: Vec<Member> = vec![file("a", "1"), file("b", "2"), file("c", "3")];
     let t = write(tmp.path(), "many.tar", &tar(&members));
     let vfs = Vfs::new(Limits {
@@ -339,7 +339,7 @@ fn too_many_entries_is_an_error() {
 
 #[test]
 fn encrypted_entries_are_listed_and_refused() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let z = write(
         tmp.path(),
         "enc.zip",
@@ -358,7 +358,7 @@ fn encrypted_entries_are_listed_and_refused() {
 
 #[test]
 fn broken_archives_are_errors_not_panics() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let vfs = Vfs::default();
     let good = compress(&tar(&sample()), Compression::Gzip);
     let cut = write(tmp.path(), "cut.tar.gz", &good[..good.len() / 2]);
@@ -391,7 +391,7 @@ fn broken_archives_are_errors_not_panics() {
 
 #[test]
 fn cancel_stops_opening_an_archive() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let t = write(
         tmp.path(),
         "c.tar.gz",
@@ -415,7 +415,7 @@ fn external_tool_reads_7z_when_installed() {
         eprintln!("skipped: only bsdtar found; it cannot create a 7z here");
         return;
     }
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     std::fs::create_dir_all(src.join("docs")).unwrap();
     std::fs::write(src.join("docs/readme.txt"), "hello archive").unwrap();

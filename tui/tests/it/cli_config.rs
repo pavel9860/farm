@@ -14,7 +14,7 @@ fn farm(config: &Path, arg: &str) -> Output {
 
 #[test]
 fn printed_default_config_checks_clean() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("config.toml");
     let printed = farm(&path, "--print-default-config");
     assert!(printed.status.success());
@@ -31,7 +31,7 @@ fn printed_default_config_checks_clean() {
 
 #[test]
 fn check_config_reports_positions_and_fails_on_errors() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = dir.path().join("config.toml");
     fs::write(&path, "[ui]\nshow_hidden = 1\nwat = true\n").unwrap();
     let out = farm(&path, "--check-config");

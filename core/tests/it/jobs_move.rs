@@ -7,7 +7,7 @@ use std::fs;
 
 #[test]
 fn single_source_to_missing_dest_is_renamed() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("old");
     write(&src, b"x");
     let dest = tmp.path().join("new");
@@ -19,7 +19,7 @@ fn single_source_to_missing_dest_is_renamed() {
 
 #[test]
 fn merge_keeps_source_directory_when_anything_was_skipped() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("moves"), b"m");
     write(&src.join("clash"), b"source");
@@ -40,7 +40,7 @@ fn merge_keeps_source_directory_when_anything_was_skipped() {
 
 #[test]
 fn merge_removes_source_directory_when_everything_moved() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("a"), b"new");
     write(&src.join("sub/b"), b"b");
@@ -57,7 +57,7 @@ fn merge_removes_source_directory_when_everything_moved() {
 
 #[test]
 fn refuses_moving_directory_into_its_subdirectory() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("sub/f"), b"x");
 
@@ -70,7 +70,7 @@ fn refuses_moving_directory_into_its_subdirectory() {
 
 #[test]
 fn failed_placement_never_deletes_the_source() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("x"), b"precious");
     write(&src.join("y"), b"y");
@@ -121,7 +121,7 @@ mod unix {
 
     #[test]
     fn same_device_move_renames_without_copying() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let file = tmp.path().join("f");
         let dir = tmp.path().join("d");
         write(&file, b"12345");
@@ -153,7 +153,7 @@ mod unix {
         let a_mtime = mtime(&src.join("a.txt"));
         let lone = shm.path().join("lone");
         write(&lone, b"lone");
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let dest = tmp.path().join("dest");
 
         let report = run_ok(mv(&[&src, &lone], &dest), ConflictPolicy::Ask);
@@ -178,7 +178,7 @@ mod unix {
         let Some(shm) = other_device_dir() else {
             return;
         };
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let src = tmp.path().join("huge");
         fs::File::create(&src).unwrap().set_len(64 << 30).unwrap();
         let dest = shm.path().join("dest");

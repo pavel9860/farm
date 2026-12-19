@@ -83,6 +83,7 @@ pub fn cursor_name(app: &App) -> String {
 
 /// Moves the cursor of the active panel onto `name`.
 pub fn goto(app: &mut App, name: &str) {
+    settle(app);
     for _ in 0..app.active_panel().len() {
         if cursor_name(app) == name {
             return;
@@ -112,6 +113,14 @@ pub fn pump_until(app: &mut App, timeout: Duration, done: impl Fn(&App) -> bool)
         app.handle_event(AppEvent::Tick(Instant::now()));
     }
     done(app)
+}
+
+/// Pumps ticks until no folder read or quick-view work is pending.
+pub fn settle(app: &mut App) {
+    assert!(
+        pump_until(app, Duration::from_secs(10), |a| !a.reading()),
+        "background reads never finished"
+    );
 }
 
 /// Renders the app into a `w`x`h` test buffer.

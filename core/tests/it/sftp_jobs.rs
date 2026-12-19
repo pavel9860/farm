@@ -31,7 +31,7 @@ struct Env {
 
 impl Env {
     fn new(posix_rename: bool, io_delay: Duration) -> Env {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::tmp();
         let key = gen_key();
         let key_path = dir.path().join("id_test");
         write_key(&key_path, &key, None);

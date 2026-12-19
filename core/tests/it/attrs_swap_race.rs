@@ -38,7 +38,7 @@ fn swapper(root: PathBuf, outside: PathBuf, stop: Arc<AtomicBool>) {
 
 #[test]
 fn swapping_a_directory_for_a_symlink_never_changes_files_outside() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let outside = tmp.path().join("outside");
     // The same names as inside, so a redirected path finds them.
     for i in 0..30 {
@@ -81,7 +81,7 @@ fn swapping_a_directory_for_a_symlink_never_changes_files_outside() {
 
 #[test]
 fn a_symlink_given_directly_is_not_followed() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let target = tmp.path().join("target");
     write(&target, 0o600);
     let link = tmp.path().join("link");
@@ -98,7 +98,7 @@ fn a_symlink_given_directly_is_not_followed() {
 #[test]
 fn modification_times_keep_nanoseconds_and_dates_before_1970() {
     use std::time::{SystemTime, UNIX_EPOCH};
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let file = tmp.path().join("f");
     write(&file, 0o644);
     for mtime in [

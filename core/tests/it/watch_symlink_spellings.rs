@@ -30,7 +30,7 @@ fn settle(w: &DirWatcher) {
 }
 
 fn setup() -> (tempfile::TempDir, PathBuf, PathBuf) {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let real = tmp.path().join("real");
     fs::create_dir(&real).unwrap();
     let link = tmp.path().join("link");

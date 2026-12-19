@@ -191,43 +191,6 @@ impl Action {
         NAMES.iter().find(|(n, _)| *n == name).map(|(_, a)| *a)
     }
 
-    /// A label of at most six characters for the function-key bar.
-    pub fn short_label(self) -> &'static str {
-        match self {
-            Action::Help => "Help",
-            Action::UserMenu => "Menu",
-            Action::View => "View",
-            Action::Edit => "Edit",
-            Action::EditExternal => "EditExt",
-            Action::Copy | Action::CopyHere => "Copy",
-            Action::Move | Action::Rename => "RenMov",
-            Action::Mkdir => "MkFold",
-            Action::Trash | Action::Delete => "Delete",
-            Action::Options => "Option",
-            Action::Quit => "Quit",
-            Action::Jobs => "Jobs",
-            Action::Find => "Find",
-            Action::Refresh => "Reread",
-            Action::Tree => "Tree",
-            Action::Undo => "Undo",
-            Action::Bookmarks => "Bookmk",
-            Action::Jump => "Jump",
-            Action::Compare => "Compar",
-            Action::ArchiveAdd => "Pack",
-            Action::Connect => "SFTP",
-            Action::DriveLeft => "Left",
-            Action::DriveRight => "Right",
-            Action::MultiRename | Action::EditorRename => "Rename",
-            Action::Attributes => "Attrs",
-            Action::Link => "Link",
-            Action::QuickView => "QView",
-            Action::EditConfig => "Config",
-            Action::Commands => "Cmds",
-            Action::CommandHistory | Action::FolderHistory => "Histry",
-            _ => "",
-        }
-    }
-
     /// The action's config name.
     pub fn name(self) -> &'static str {
         NAMES
@@ -347,21 +310,6 @@ impl Keymap {
             .map(pretty)
             .collect::<Vec<_>>()
             .join("  ")
-    }
-
-    /// Function-key bar labels: the action of F1..F12 without modifiers.
-    pub fn fkey_labels(&self) -> [&'static str; 12] {
-        let mut labels = [""; 12];
-        for (n, label) in (1u8..).zip(labels.iter_mut()) {
-            let chord = KeyChord {
-                key: Key::F(n),
-                ctrl: false,
-                alt: false,
-                shift: false,
-            };
-            *label = self.lookup(&chord).map_or("", Action::short_label);
-        }
-        labels
     }
 
     /// Takes the first key of a pending sequence, clearing it.

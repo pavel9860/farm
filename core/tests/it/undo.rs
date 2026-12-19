@@ -25,7 +25,7 @@ fn undo(ops: Vec<UndoOp>) -> JobReport {
 fn trash_then_undo_restores_contents_metadata_and_drops_the_record() {
     use farm_core::jobs::trash::trash_with_home;
     use std::os::unix::fs::PermissionsExt;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let trash = tmp.path().join("Trash");
     let item = tmp.path().join("doc.txt");
     write(&item, b"contents");
@@ -59,7 +59,7 @@ fn trash_then_undo_restores_contents_metadata_and_drops_the_record() {
 
 #[test]
 fn move_job_records_one_step_per_renamed_item_and_undo_reverses_it() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     write(&src.join("dir/inner"), b"inner");
     write(&src.join("file"), b"file");
@@ -93,7 +93,7 @@ fn move_job_records_one_step_per_renamed_item_and_undo_reverses_it() {
 
 #[test]
 fn undoing_a_merge_moves_back_only_what_was_moved() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     write(&src.join("d/moved"), b"moved");
     let dest = tmp.path().join("dest");
@@ -113,7 +113,7 @@ fn undoing_a_merge_moves_back_only_what_was_moved() {
 fn cross_device_move_then_undo_restores_the_tree() {
     use std::os::unix::fs::MetadataExt;
     let shm = Path::new("/dev/shm");
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dev = |p: &Path| fs::metadata(p).unwrap().dev();
     if !shm.is_dir() || dev(shm) == dev(tmp.path()) {
         eprintln!("skipping: /dev/shm is missing or on the same device as the temp dir");
@@ -147,7 +147,7 @@ fn cross_device_move_then_undo_restores_the_tree() {
 fn partial_cross_device_move_then_undo_moves_back_only_what_moved() {
     use std::os::unix::fs::MetadataExt;
     let shm = Path::new("/dev/shm");
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dev = |p: &Path| fs::metadata(p).unwrap().dev();
     if !shm.is_dir() || dev(shm) == dev(tmp.path()) {
         eprintln!("skipping: /dev/shm is missing or on the same device as the temp dir");
@@ -187,7 +187,7 @@ fn partial_cross_device_move_then_undo_moves_back_only_what_moved() {
 
 #[test]
 fn rename_then_undo() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let old = tmp.path().join("old.txt");
     write(&old, b"x");
     let new = rename_entry(&old, OsStr::new("new.txt")).unwrap();
@@ -204,7 +204,7 @@ fn rename_then_undo() {
 
 #[test]
 fn undo_is_refused_whole_when_an_original_path_is_occupied() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dest = tmp.path().join("dest");
     fs::create_dir(&dest).unwrap();
     let (a, b) = (tmp.path().join("a"), tmp.path().join("b"));
@@ -226,7 +226,7 @@ fn undo_is_refused_whole_when_an_original_path_is_occupied() {
 
 #[test]
 fn undo_of_new_folders_removes_them_only_while_empty() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let created = make_dir(&tmp.path().join("x/y")).unwrap();
     assert_eq!(created, [tmp.path().join("x"), tmp.path().join("x/y")]);
     let ops = |dirs: &[std::path::PathBuf]| {
@@ -260,7 +260,7 @@ fn undo_of_new_folders_removes_them_only_while_empty() {
 
 #[test]
 fn cancelled_undo_keeps_the_steps_it_did_not_reverse() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     fs::create_dir(tmp.path().join("first")).unwrap();
     // Moving back needs `blocker/` as a folder, but it is a file: the
     // step fails with a question.

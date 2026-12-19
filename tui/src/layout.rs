@@ -21,11 +21,9 @@ pub struct MainLayout {
     pub status: Rect,
     /// Command line.
     pub command: Rect,
-    /// Function-key bar.
-    pub keybar: Rect,
 }
 
-/// Splits `area` into panels, status line, command line and key bar.
+/// Splits `area` into panels, status line and command line.
 /// With `hide_inactive`, the active panel takes the whole panel area.
 pub fn main_layout(area: Rect, active: usize, hide_inactive: bool, fullscreen: bool) -> MainLayout {
     let row = |offset_from_bottom: u16| {
@@ -38,7 +36,6 @@ pub fn main_layout(area: Rect, active: usize, hide_inactive: bool, fullscreen: b
     // No function-key bar: the status and command rows sit at the bottom.
     // Fullscreen gives the active panel the whole screen.
     let empty = Rect::new(area.x, area.bottom(), area.width, 0);
-    let keybar = empty;
     let (command, status) = if fullscreen {
         (empty, empty)
     } else {
@@ -83,7 +80,6 @@ pub fn main_layout(area: Rect, active: usize, hide_inactive: bool, fullscreen: b
         panels,
         status,
         command,
-        keybar,
     }
 }
 
@@ -196,7 +192,7 @@ mod tests {
     #[test]
     fn zero_sized_area_does_not_underflow() {
         let l = main_layout(Rect::new(0, 0, 0, 0), 1, false, false);
-        assert_eq!(l.keybar.height, 0);
+        assert_eq!(l.command.height, 0);
         let p = panel_layout(Rect::new(0, 0, 0, 0));
         assert_eq!(p.list.height, 0);
         assert!(brief_columns(Rect::new(0, 0, 1, 1)).len() == 3);

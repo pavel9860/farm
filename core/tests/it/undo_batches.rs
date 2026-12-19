@@ -25,7 +25,7 @@ fn renamed(pairs: Vec<(PathBuf, PathBuf)>) -> Vec<UndoOp> {
 
 #[test]
 fn undo_of_a_batch_rename_swap_restores_both_names() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (a, b) = (tmp.path().join("a"), tmp.path().join("b"));
     write(&a, b"A");
     write(&b, b"B");
@@ -45,7 +45,7 @@ fn undo_of_a_batch_rename_swap_restores_both_names() {
 
 #[test]
 fn undo_of_a_batch_rename_chain_restores_every_name() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (a, b, c) = (
         tmp.path().join("a"),
         tmp.path().join("b"),
@@ -69,7 +69,7 @@ fn undo_of_a_batch_rename_chain_restores_every_name() {
 
 #[test]
 fn undo_of_a_batch_rename_never_replaces_a_newcomer() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (a, b, c) = (
         tmp.path().join("a"),
         tmp.path().join("b"),
@@ -94,7 +94,7 @@ fn undo_of_a_batch_rename_never_replaces_a_newcomer() {
 #[test]
 fn undo_of_trash_refuses_when_the_trash_record_belongs_to_another_item() {
     use farm_core::jobs::trash::trash_with_home;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let trash = tmp.path().join("Trash");
     let first = tmp.path().join("one/doc.txt");
     let second = tmp.path().join("two/doc.txt");
@@ -134,7 +134,7 @@ fn undo_of_trash_refuses_when_the_trash_record_belongs_to_another_item() {
 
 #[test]
 fn a_step_whose_entry_is_gone_is_reported_and_dropped_not_kept_forever() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let dest = tmp.path().join("dest");
     fs::create_dir(&dest).unwrap();
     let (a, b) = (tmp.path().join("a"), tmp.path().join("b"));

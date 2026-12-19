@@ -54,7 +54,7 @@ struct Env {
 
 impl Env {
     fn new() -> Env {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::tmp();
         let mut settings = SshSettings::isolated();
         settings.known_hosts = Some(dir.path().join("known_hosts"));
         settings.local_user = "tester".into();

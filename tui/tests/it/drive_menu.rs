@@ -16,7 +16,7 @@ fn drives_loaded(app: &App) -> bool {
 
 #[test]
 fn alt_f1_and_alt_f2_target_the_left_and_right_panel() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["a/", "b/"]);
     let mut app = app(&root.path().join("a"), &root.path().join("b"));
     fkey(&mut app, 2, KeyModifiers::ALT);
@@ -39,7 +39,7 @@ fn alt_f1_and_alt_f2_target_the_left_and_right_panel() {
 #[cfg(unix)]
 #[test]
 fn choosing_an_entry_changes_that_panel_and_activates_it() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["a/", "b/"]);
     let mut app = app(&root.path().join("a"), &root.path().join("b"));
     fkey(&mut app, 2, KeyModifiers::ALT);

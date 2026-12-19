@@ -84,8 +84,6 @@ fn render_panels(frame: &mut Frame, app: &mut App) -> Option<ratatui::layout::Po
     let buf = frame.buffer_mut();
     bars::status(buf, app, layout.status);
     let command_cursor = bars::command_line(buf, app, layout.command);
-    let labels = app.keymap().fkey_labels();
-    bars::keybar(buf, app.styles(), layout.keybar, &labels);
     let styles = *app.styles();
     if let Some((overlay, bookmarks)) = app.overlay_with_bookmarks() {
         return nav::render(buf, &styles, area, overlay, bookmarks);

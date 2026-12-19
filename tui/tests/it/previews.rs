@@ -52,7 +52,7 @@ const RUST: &str = "// note\nfn main() {\n    let answer = 42;\n}\n";
 
 #[test]
 fn viewer_colours_rust_and_f5_toggles() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("main.rs"), RUST).unwrap();
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "main.rs");
@@ -76,7 +76,7 @@ fn viewer_colours_rust_and_f5_toggles() {
 
 #[test]
 fn config_switches_highlighting_off_and_limits_size() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("main.rs"), RUST).unwrap();
     for toml in [
         "[viewer]\nsyntax = false\n",
@@ -98,7 +98,7 @@ fn config_switches_highlighting_off_and_limits_size() {
 
 #[test]
 fn quick_view_highlights_text() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("main.rs"), RUST).unwrap();
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "main.rs");
@@ -110,7 +110,7 @@ fn quick_view_highlights_text() {
 /// jumping to the end of a big file.
 #[test]
 fn viewer_frames_stay_fast_on_a_big_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let line = "fn f(x: u32) -> u32 { let y = \"s\"; x + 1 } // c\n";
     fs::write(dir.path().join("big.rs"), line.repeat(400_000)).unwrap();
     let mut app = app(dir.path(), dir.path());
@@ -178,7 +178,7 @@ fn halfblocks(buf: &Buffer) -> usize {
 
 #[test]
 fn quick_view_shows_images_with_half_blocks() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     png(&dir.path().join("pic.png"), 64, 32);
     let mut app = app(dir.path(), dir.path());
     configure(&mut app, "[preview]\nimages = \"halfblocks\"\n");
@@ -203,7 +203,7 @@ fn quick_view_shows_images_with_half_blocks() {
 
 #[test]
 fn half_blocks_degrade_with_the_colour_mode() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     png(&dir.path().join("pic.png"), 32, 32);
     for (mode, ok) in [
         (
@@ -256,7 +256,7 @@ fn half_blocks_degrade_with_the_colour_mode() {
 
 #[test]
 fn corrupt_images_and_images_off() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     fs::write(dir.path().join("bad.png"), b"\x89PNG\r\n\x1a\nnot really").unwrap();
     png(&dir.path().join("ok.png"), 8, 8);
     let mut app = app(dir.path(), dir.path());
@@ -312,7 +312,7 @@ fn crafted_png(w: u32, h: u32) -> Vec<u8> {
 
 #[test]
 fn decode_limits_refuse_bombs_and_garbage() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let p = |n: &str| dir.path().join(n);
     // Claims 100000×100000: refused from the header.
     fs::write(p("huge.png"), crafted_png(100_000, 100_000)).unwrap();
@@ -350,7 +350,7 @@ fn decode_limits_refuse_bombs_and_garbage() {
 
 #[test]
 fn decodes_every_supported_format_and_scales_big_ones() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let img: RgbaImage = ImageBuffer::from_pixel(20, 10, Rgba([10, 200, 30, 255]));
     for name in ["a.png", "a.jpg", "a.gif", "a.webp", "a.bmp"] {
         let path = dir.path().join(name);
@@ -418,7 +418,7 @@ fn git(dir: &Path, args: &[&str]) {
 }
 
 fn repo() -> tempfile::TempDir {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let root = tmp.path();
     git(root, &["init", "-q"]);
     fs::write(root.join("kept.txt"), "a\n").unwrap();
@@ -480,7 +480,7 @@ fn git_column_marks_and_branch() {
 
 #[test]
 fn no_git_column_outside_a_repository() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["a.txt"]);
     let mut app = app(dir.path(), dir.path());
     for _ in 0..40 {
@@ -497,7 +497,7 @@ fn small_sizes_with_previews_and_git() {
     let repo = if git_available() {
         repo()
     } else {
-        tempfile::tempdir().unwrap()
+        crate::tmp()
     };
     let dir = repo.path();
     fs::write(dir.join("main.rs"), RUST).unwrap();

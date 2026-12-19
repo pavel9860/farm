@@ -12,7 +12,7 @@ const SHIFT: KeyModifiers = KeyModifiers::SHIFT;
 const WAIT: Duration = Duration::from_secs(10);
 
 fn idle(app: &App) -> bool {
-    app.tracker().active_count() == 0
+    app.tracker().active_count() == 0 && !app.reading()
 }
 
 fn message(app: &App) -> String {
@@ -37,7 +37,7 @@ fn rename_cursor(app: &mut App, new_name: &str) {
 
 #[test]
 fn ctrl_z_with_nothing_recorded_says_so() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let mut app = app(dir.path(), dir.path());
     ctrl(&mut app, 'z');
     assert_eq!(message(&app), "Nothing to undo");
@@ -45,7 +45,7 @@ fn ctrl_z_with_nothing_recorded_says_so() {
 
 #[test]
 fn new_nested_folder_is_undone() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let mut app = app(dir.path(), dir.path());
     fkey(&mut app, 7, NONE);
     type_text(&mut app, "a/b");
@@ -61,8 +61,8 @@ fn new_nested_folder_is_undone() {
 
 #[test]
 fn move_to_the_other_panel_is_undone() {
-    let left = tempfile::tempdir().unwrap();
-    let right = tempfile::tempdir().unwrap();
+    let left = crate::tmp();
+    let right = crate::tmp();
     populate(left.path(), &["doc.txt", "sub/", "sub/inner"]);
     let mut app = app(left.path(), right.path());
     goto(&mut app, "sub");
@@ -83,7 +83,7 @@ fn move_to_the_other_panel_is_undone() {
 
 #[test]
 fn rename_is_undone_and_an_occupied_name_keeps_it_undoable() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["old.txt"]);
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "old.txt");
@@ -113,7 +113,7 @@ fn rename_is_undone_and_an_occupied_name_keeps_it_undoable() {
 
 #[test]
 fn jobs_screen_lists_the_undo_history_newest_first() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let mut app = app(dir.path(), dir.path());
     for name in ["first", "second"] {
         fkey(&mut app, 7, NONE);

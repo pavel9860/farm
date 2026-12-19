@@ -13,8 +13,8 @@ fn setup() -> (
     farm_tui::app::App,
     Arc<AtomicBool>,
 ) {
-    let l = tempfile::tempdir().unwrap();
-    let r = tempfile::tempdir().unwrap();
+    let l = crate::tmp();
+    let r = crate::tmp();
     populate(l.path(), &["sub/", "a.txt"]);
     populate(&l.path().join("sub"), &["inner.txt"]);
     let mut a = app(l.path(), r.path());

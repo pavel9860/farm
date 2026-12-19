@@ -26,7 +26,7 @@ fn cell_x(buf: &Buffer, y: usize, needle: &str) -> Option<u16> {
 
 #[test]
 fn full_view_has_a_header_and_dir_markers() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["docs/", "file.txt"]);
     #[cfg(unix)]
     std::os::unix::fs::symlink(dir.path().join("docs"), dir.path().join("link")).unwrap();
@@ -52,7 +52,7 @@ fn full_view_has_a_header_and_dir_markers() {
 
 #[test]
 fn brief_view_fills_three_columns_top_to_bottom() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let names: Vec<String> = (0..50).map(|i| format!("f{i:02}")).collect();
     populate(
         dir.path(),
@@ -88,7 +88,7 @@ fn brief_view_fills_three_columns_top_to_bottom() {
 
 #[test]
 fn cursor_selection_and_info_line_are_styled() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["one.txt", "two.txt", "three.txt"]);
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "one.txt");
@@ -120,7 +120,7 @@ fn cursor_selection_and_info_line_are_styled() {
 
 #[test]
 fn monochrome_uses_reverse_video_for_the_cursor() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["x"]);
     let mut app = App::new(AppConfig {
         left: dir.path().to_path_buf(),
@@ -139,7 +139,7 @@ fn monochrome_uses_reverse_video_for_the_cursor() {
 
 #[test]
 fn wide_names_never_break_the_layout() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(
         dir.path(),
         &[
@@ -171,7 +171,7 @@ fn wide_names_never_break_the_layout() {
 
 #[test]
 fn titles_are_truncated_from_the_left() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let deep = dir
         .path()
         .join("a-rather-long-directory-name/and-another-long-one/最後のフォルダ");
@@ -241,7 +241,7 @@ fn dialog_openers(file: &Path) -> Vec<Opener> {
 
 #[test]
 fn every_dialog_renders_at_tiny_sizes_and_survives_resizes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["file.txt", "sub/"]);
     let openers = dialog_openers(&dir.path().join("file.txt"));
     for (n, open) in openers.iter().enumerate() {
@@ -273,7 +273,7 @@ fn every_dialog_renders_at_tiny_sizes_and_survives_resizes() {
 
 #[test]
 fn screens_render_at_tiny_sizes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["file.txt", "sub/"]);
     let mut app = app(dir.path(), dir.path());
     for opener in [1u8, 12] {
@@ -295,7 +295,7 @@ fn screens_render_at_tiny_sizes() {
 
 #[test]
 fn status_line_shows_messages() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     populate(dir.path(), &["sub/", "sub/x"]);
     let mut app = app(dir.path(), dir.path());
     goto(&mut app, "sub");
@@ -317,7 +317,7 @@ fn status_line_shows_messages() {
 
 #[test]
 fn command_line_shows_the_prompt_and_cursor() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let mut app = app(dir.path(), dir.path());
     type_text(&mut app, "make test");
     let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(W, H)).unwrap();

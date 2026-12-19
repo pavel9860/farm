@@ -73,7 +73,7 @@ struct Pair {
 }
 
 fn pair() -> Pair {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (l, r) = (tmp.path().join("l"), tmp.path().join("r"));
     fs::create_dir(&l).unwrap();
     fs::create_dir(&r).unwrap();
@@ -232,7 +232,7 @@ fn checksum_done(app: &App) -> bool {
 
 #[test]
 fn checksum_copy_save_and_verify() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let d = tmp.path();
     fs::write(d.join("abc.txt"), "abc").unwrap();
     fs::write(d.join("empty"), "").unwrap();
@@ -308,7 +308,7 @@ fn checksum_copy_save_and_verify() {
 
 #[test]
 fn checksum_hash_goes_to_the_command_line() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     fs::write(tmp.path().join("abc.txt"), "abc").unwrap();
     let mut app = app(tmp.path(), tmp.path());
     goto(&mut app, "abc.txt");
@@ -327,7 +327,7 @@ fn checksum_hash_goes_to_the_command_line() {
 
 #[test]
 fn verify_needs_a_checksum_file_under_the_cursor() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     fs::write(tmp.path().join("plain.txt"), "x").unwrap();
     let mut app = app(tmp.path(), tmp.path());
     goto(&mut app, "plain.txt");
@@ -351,7 +351,7 @@ mod unix {
 
     #[test]
     fn attributes_apply_only_changed_bits() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let d = tmp.path();
         fs::write(d.join("a"), "a").unwrap();
         fs::write(d.join("b"), "b").unwrap();
@@ -389,7 +389,7 @@ mod unix {
 
     #[test]
     fn attributes_mtime_and_mixed_cycle() {
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let d = tmp.path();
         fs::write(d.join("f"), "f").unwrap();
         fs::set_permissions(d.join("f"), fs::Permissions::from_mode(0o640)).unwrap();
@@ -439,7 +439,7 @@ mod unix {
             }
             v
         }
-        let tmp = tempfile::tempdir().unwrap();
+        let tmp = crate::tmp();
         let (l, r) = (tmp.path().join("l"), tmp.path().join("r"));
         fs::create_dir(&l).unwrap();
         fs::create_dir(&r).unwrap();

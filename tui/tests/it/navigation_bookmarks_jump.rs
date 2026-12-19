@@ -34,9 +34,9 @@ fn jump_results(app: &App) -> Vec<String> {
 
 #[test]
 fn bookmarks_menu_adds_goes_labels_and_removes() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["alpha/", "beta/"]);
-    let data = tempfile::tempdir().unwrap();
+    let data = crate::tmp();
     let alpha = root.path().join("alpha");
     let mut app = app(&alpha, root.path()).with_data_dir(data.path().to_path_buf());
 
@@ -105,7 +105,7 @@ fn bookmarks_menu_adds_goes_labels_and_removes() {
 
 #[test]
 fn missing_bookmarks_are_marked_and_going_there_explains() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["gone/"]);
     let gone = root.path().join("gone");
     let mut app = app(root.path(), root.path());
@@ -133,8 +133,8 @@ fn missing_bookmarks_are_marked_and_going_there_explains() {
 
 #[test]
 fn corrupt_state_files_are_set_aside_with_a_warning() {
-    let root = tempfile::tempdir().unwrap();
-    let data = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
+    let data = crate::tmp();
     fs::write(data.path().join("bookmarks.toml"), "[[[ nope").unwrap();
     fs::write(data.path().join("frecency.txt"), [0xff, 0xfe, 0x00]).unwrap();
     let app = app(root.path(), root.path()).with_data_dir(data.path().to_path_buf());
@@ -154,7 +154,7 @@ fn corrupt_state_files_are_set_aside_with_a_warning() {
 
 #[test]
 fn jump_box_ranks_by_words_and_frecency_and_enter_jumps() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(
         root.path(),
         &[
@@ -205,7 +205,7 @@ fn jump_box_ranks_by_words_and_frecency_and_enter_jumps() {
 
 #[test]
 fn z_on_the_command_line_jumps_to_the_best_match() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["proj/", "proj/api/", "old/", "old/api-v1/"]);
     let mut app = app(root.path(), root.path());
     let api = root.path().join("proj/api");
@@ -246,9 +246,9 @@ fn z_on_the_command_line_jumps_to_the_best_match() {
 
 #[test]
 fn folder_history_spans_both_panels_and_sessions() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["l/", "r/", "x/"]);
-    let data = tempfile::tempdir().unwrap();
+    let data = crate::tmp();
     let mut app = app(root.path(), root.path()).with_data_dir(data.path().to_path_buf());
     cd(&mut app, &root.path().join("l"));
     key(&mut app, KeyCode::Tab);
@@ -280,7 +280,7 @@ fn folder_history_spans_both_panels_and_sessions() {
     ignore = "hidden means a dot-name on Unix but a file attribute on Windows"
 )]
 fn tree_panel_navigates_and_sets_the_panel_directory() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     let root_path = root.path().canonicalize().unwrap();
     populate(&root_path, &["a/", "a/inner/", "b/", "c/", ".hid/"]);
     let mut app = app(&root_path, &root_path);
@@ -348,7 +348,7 @@ fn tree_panel_navigates_and_sets_the_panel_directory() {
 
 #[test]
 fn overlays_and_tree_render_at_any_size_and_take_pastes() {
-    let root = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
     populate(root.path(), &["some/", "some/deeper/", "other/"]);
     let mut app = app(root.path(), root.path());
     cd(&mut app, &root.path().join("some/deeper"));
@@ -394,8 +394,8 @@ fn overlays_and_tree_render_at_any_size_and_take_pastes() {
 
 #[test]
 fn setting_aside_a_corrupt_state_file_keeps_an_older_backup() {
-    let root = tempfile::tempdir().unwrap();
-    let data = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
+    let data = crate::tmp();
     fs::write(data.path().join("bookmarks.toml.corrupt"), "older backup").unwrap();
     fs::write(data.path().join("bookmarks.toml"), "[[[ newer").unwrap();
     let app = app(root.path(), root.path()).with_data_dir(data.path().to_path_buf());
@@ -412,8 +412,8 @@ fn setting_aside_a_corrupt_state_file_keeps_an_older_backup() {
 
 #[test]
 fn invalid_bookmark_entries_are_kept_in_a_backup_before_the_next_save() {
-    let root = tempfile::tempdir().unwrap();
-    let data = tempfile::tempdir().unwrap();
+    let root = crate::tmp();
+    let data = crate::tmp();
     let text = format!(
         "[[bookmark]]\npath = \"relative/typo\"\n\n[[bookmark]]\npath = '{}'\n",
         root.path().display()

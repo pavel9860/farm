@@ -4,6 +4,7 @@
 use super::App;
 use super::docview::{DocJob, DocResult};
 use super::preview::{ImagePreview, is_image};
+use super::tools::task::{Polled, Task};
 use crate::graphics;
 use crate::theme::ColorMode;
 use farm_core::config::ImagePreview as ImageMode;
@@ -24,6 +25,8 @@ pub enum QuickViewContent {
     Image(Box<ImagePreview>),
     /// A document whose text is being extracted.
     Extracting(DocJob),
+    /// A directory being counted on a worker.
+    Summarizing(Task<(), io::Result<(u64, u64)>>),
     /// A directory: number of direct children and their total file size.
     Dir {
         /// Number of entries directly inside.
@@ -121,6 +124,15 @@ impl QuickView {
             }
             return true;
         }
+        if let QuickViewContent::Summarizing(task) = &self.content {
+            self.content = match task.poll() {
+                Polled::Running(_) => return false,
+                Polled::Done(Ok((items, bytes))) => QuickViewContent::Dir { items, bytes },
+                Polled::Done(Err(err)) => QuickViewContent::Error(err.to_string()),
+                Polled::Lost => QuickViewContent::Error("could not read the folder".into()),
+            };
+            return true;
+        }
         match &mut self.content {
             QuickViewContent::File(v) => v.poll_syntax(),
             QuickViewContent::Image(i) => i.poll(),
@@ -172,6 +184,14 @@ impl QuickView {
         }
     }
 
+    /// Whether the preview is still being counted or extracted.
+    pub fn is_busy(&self) -> bool {
+        matches!(
+            self.content,
+            QuickViewContent::Summarizing(_) | QuickViewContent::Extracting(_)
+        )
+    }
+
     /// The preview, rebuilt if `target` differs from the cached entry.
     pub fn content_for(&mut self, target: Option<(&Path, bool)>) -> &mut QuickViewContent {
         let wanted = target.map(|(p, _)| p);
@@ -179,10 +199,13 @@ impl QuickView {
             self.path = wanted.map(Path::to_path_buf);
             self.content = match target {
                 None => QuickViewContent::Empty,
-                Some((path, true)) => match dir_summary(path) {
-                    Ok((items, bytes)) => QuickViewContent::Dir { items, bytes },
-                    Err(err) => QuickViewContent::Error(err.to_string()),
-                },
+                Some((path, true)) => {
+                    let dir = path.to_path_buf();
+                    match Task::once("dir-summary", move || dir_summary(&dir)) {
+                        Ok(task) => QuickViewContent::Summarizing(task),
+                        Err(err) => QuickViewContent::Error(err.to_string()),
+                    }
+                }
                 Some((path, false)) => self.open_file(path),
             };
         }

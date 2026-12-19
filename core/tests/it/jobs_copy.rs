@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 #[test]
 fn copies_file_into_existing_directory_with_mtime() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a.txt");
     let dest = tmp.path().join("out");
     write(&src, b"hello");
@@ -32,7 +32,7 @@ fn copies_file_into_existing_directory_with_mtime() {
 #[test]
 fn preserves_permission_bits() {
     use std::os::unix::fs::PermissionsExt;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("script");
     write(&src, b"#!/bin/sh\n");
     fs::set_permissions(&src, fs::Permissions::from_mode(0o751)).unwrap();
@@ -50,7 +50,7 @@ fn preserves_permission_bits() {
 
 #[test]
 fn single_source_to_missing_dest_is_copied_as_dest() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a.txt");
     write(&src, b"x");
     let dest = tmp.path().join("new/b.txt");
@@ -63,7 +63,7 @@ fn single_source_to_missing_dest_is_copied_as_dest() {
 
 #[test]
 fn single_directory_to_missing_dest_is_copied_as_dest() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("f"), b"x");
     let dest = tmp.path().join("e");
@@ -75,7 +75,7 @@ fn single_directory_to_missing_dest_is_copied_as_dest() {
 
 #[test]
 fn several_sources_create_missing_dest_directory() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     let b = tmp.path().join("b");
     write(&a, b"1");
@@ -89,7 +89,7 @@ fn several_sources_create_missing_dest_directory() {
 
 #[test]
 fn trailing_separator_means_directory() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let a = tmp.path().join("a");
     write(&a, b"1");
     let mut dest = tmp.path().join("out").into_os_string();
@@ -102,7 +102,7 @@ fn trailing_separator_means_directory() {
 
 #[test]
 fn copies_tree_with_empty_files_and_directories() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("tree");
     write(&src.join("top.txt"), b"top");
     write(&src.join("sub/empty"), b"");
@@ -147,7 +147,7 @@ fn copies_tree_with_empty_files_and_directories() {
 
 #[test]
 fn merges_into_existing_directory_with_per_file_conflicts() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("new.txt"), b"new");
     write(&src.join("same.txt"), b"from source");
@@ -171,7 +171,7 @@ fn merges_into_existing_directory_with_per_file_conflicts() {
 
 #[test]
 fn refuses_copying_directory_into_itself() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("d");
     write(&src.join("sub/f"), b"x");
 
@@ -192,7 +192,7 @@ fn refuses_copying_directory_into_itself() {
 
 #[test]
 fn refuses_copying_file_onto_itself() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a.txt");
     write(&src, b"data");
 
@@ -207,7 +207,7 @@ fn refuses_copying_file_onto_itself() {
 
 #[test]
 fn ask_conflict_round_trip_with_apply_to_all() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     let dest = tmp.path().join("dest");
     for name in ["a", "b", "c"] {
@@ -254,7 +254,7 @@ fn ask_conflict_round_trip_with_apply_to_all() {
 
 #[test]
 fn ask_conflict_without_apply_to_all_asks_each_time() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     let dest = tmp.path().join("dest");
     for name in ["a", "b"] {
@@ -284,7 +284,7 @@ fn ask_conflict_without_apply_to_all_asks_each_time() {
 
 #[test]
 fn conflict_cancel_answer_cancels_job() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let (a, b) = (tmp.path().join("src/a"), tmp.path().join("src/b"));
     write(&a, b"new");
     write(&b, b"new");
@@ -310,7 +310,7 @@ fn conflict_cancel_answer_cancels_job() {
 
 #[test]
 fn rename_new_picks_next_free_number() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src/a.txt");
     write(&src, b"newest");
     let dest = tmp.path().join("dest");
@@ -326,7 +326,7 @@ fn rename_new_picks_next_free_number() {
 
 #[test]
 fn overwrite_if_newer_compares_modification_times() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     let dest = tmp.path().join("dest");
     write(&src.join("newer"), b"src");
@@ -349,7 +349,7 @@ fn overwrite_if_newer_compares_modification_times() {
 
 #[test]
 fn file_over_directory_is_an_error_not_an_overwrite() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src/x");
     write(&src, b"file");
     let dest = tmp.path().join("dest");
@@ -371,7 +371,7 @@ fn file_over_directory_is_an_error_not_an_overwrite() {
 #[test]
 fn symlinks_are_recreated_not_followed() {
     use std::os::unix::fs::symlink;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     write(&src.join("target.txt"), b"target");
     symlink("target.txt", src.join("link")).unwrap();
@@ -406,7 +406,7 @@ fn symlinks_are_recreated_not_followed() {
 #[cfg(unix)]
 #[test]
 fn special_files_are_skipped_with_an_error_entry() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("src");
     write(&src.join("regular"), b"r");
     let _listener = std::os::unix::net::UnixListener::bind(src.join("socket")).unwrap();
@@ -426,7 +426,7 @@ fn special_files_are_skipped_with_an_error_entry() {
 #[cfg_attr(target_os = "macos", ignore = "APFS rejects non-UTF-8 file names")]
 fn copies_non_utf8_names() {
     use std::os::unix::ffi::OsStrExt;
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let name = std::ffi::OsStr::from_bytes(b"caf\xe9 \xff.txt");
     let dir = tmp.path().join(std::ffi::OsStr::from_bytes(b"d\xfe"));
     write(&dir.join(name), b"bytes");
@@ -439,7 +439,7 @@ fn copies_non_utf8_names() {
 
 #[test]
 fn missing_source_error_round_trip_with_retry() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let present = tmp.path().join("present");
     let late = tmp.path().join("late");
     write(&present, b"p");
@@ -462,7 +462,7 @@ fn missing_source_error_round_trip_with_retry() {
 
 #[test]
 fn skip_all_records_later_errors_without_asking() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let missing: Vec<_> = (0..3)
         .map(|i| tmp.path().join(format!("missing{i}")))
         .collect();
@@ -486,7 +486,7 @@ fn skip_all_records_later_errors_without_asking() {
 
 #[test]
 fn abort_answer_stops_the_job() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let missing = tmp.path().join("missing");
     let ok = tmp.path().join("ok");
     write(&ok, b"ok");
@@ -504,7 +504,7 @@ fn abort_answer_stops_the_job() {
 
 #[test]
 fn destination_under_a_regular_file_is_an_error() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a");
     write(&src, b"a");
     let blocker = tmp.path().join("blocker");
@@ -524,7 +524,7 @@ fn destination_under_a_regular_file_is_an_error() {
 
 #[test]
 fn progress_events_are_throttled() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("many");
     fs::create_dir(&src).unwrap();
     for i in 0..2000 {
@@ -548,7 +548,7 @@ fn progress_events_are_throttled() {
 
 #[test]
 fn copies_ten_thousand_files_and_a_deep_tree() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let wide = tmp.path().join("wide");
     fs::create_dir(&wide).unwrap();
     for i in 0..10_000 {
@@ -579,7 +579,7 @@ fn copies_ten_thousand_files_and_a_deep_tree() {
 )]
 fn copies_sparse_file_larger_than_4_gib() {
     use std::io::{Seek, SeekFrom, Write};
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("big");
     let size = (4u64 << 30) + 4096 + 3;
     let mut file = fs::File::create(&src).unwrap();
@@ -616,7 +616,7 @@ fn copies_sparse_file_larger_than_4_gib() {
 #[test]
 #[cfg_attr(windows, ignore = "needs more free disk than the runner has")]
 fn cancel_stops_large_copy_quickly_and_leaves_nothing() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("huge");
     fs::File::create(&src).unwrap().set_len(64 << 30).unwrap();
     let dest = tmp.path().join("dest");
@@ -647,7 +647,7 @@ fn cancel_stops_large_copy_quickly_and_leaves_nothing() {
 
 #[test]
 fn active_lists_unfinished_jobs_with_labels() {
-    let tmp = tempfile::tempdir().unwrap();
+    let tmp = crate::tmp();
     let src = tmp.path().join("a");
     write(&src, b"new");
     let dest = tmp.path().join("dest");

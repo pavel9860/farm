@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 /// a.rs(1) b.rs(2) c.txt(4) sub/ in a fresh directory.
 fn panel() -> (tempfile::TempDir, PanelState) {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("a.rs"), "1").unwrap();
     fs::write(t.path().join("b.rs"), "22").unwrap();
     fs::write(t.path().join("c.txt"), "4444").unwrap();
@@ -163,7 +163,7 @@ fn selection_struct_tracks_names_and_bytes() {
 fn non_utf8_names_are_selected_and_targeted_exactly() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let raw = OsString::from_vec(b"r\xe9sum\xe9.txt".to_vec());
     fs::write(t.path().join(&raw), "abc").unwrap();
     fs::write(t.path().join("other.txt"), "").unwrap();

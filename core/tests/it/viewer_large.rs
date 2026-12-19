@@ -32,7 +32,7 @@ fn sparse_file(dir: &tempfile::TempDir) -> std::path::PathBuf {
     ignore = "NTFS files are not sparse by default; reads are zero-filled and slow"
 )]
 fn sparse_five_gib_file_opens_ends_and_jumps_fast() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = sparse_file(&dir);
 
     let started = Instant::now();
@@ -65,7 +65,7 @@ fn sparse_five_gib_file_opens_ends_and_jumps_fast() {
 
 #[test]
 fn wrap_and_hex_also_reach_the_end_of_a_sparse_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::tmp();
     let path = sparse_file(&dir);
     let mut v = FileViewer::open(&path).unwrap();
     v.toggle_wrap().unwrap();

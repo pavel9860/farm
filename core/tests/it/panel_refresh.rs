@@ -20,7 +20,7 @@ fn cursor_name(panel: &PanelState) -> String {
 
 #[test]
 fn reports_added_removed_and_modified_names() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("keep"), "1").unwrap();
     fs::write(t.path().join("grow"), "1").unwrap();
     fs::write(t.path().join("gone"), "1").unwrap();
@@ -45,7 +45,7 @@ fn reports_added_removed_and_modified_names() {
 
 #[test]
 fn cursor_follows_its_name_when_rows_shift() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("m"), "").unwrap();
     fs::write(t.path().join("z"), "").unwrap();
     let mut panel = PanelState::open(t.path(), SortMode::default()).unwrap();
@@ -59,7 +59,7 @@ fn cursor_follows_its_name_when_rows_shift() {
 
 #[test]
 fn cursor_clamps_when_its_entry_disappears() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("a"), "").unwrap();
     fs::write(t.path().join("b"), "").unwrap();
     let mut panel = PanelState::open(t.path(), SortMode::default()).unwrap();
@@ -72,7 +72,7 @@ fn cursor_clamps_when_its_entry_disappears() {
 
 #[test]
 fn selection_keeps_surviving_names_and_updates_sizes() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("stay"), "12").unwrap();
     fs::write(t.path().join("leave"), "123").unwrap();
     let mut panel = PanelState::open(t.path(), SortMode::default()).unwrap();
@@ -91,7 +91,7 @@ fn selection_keeps_surviving_names_and_updates_sizes() {
 
 #[test]
 fn added_and_modified_names_are_marked_recently_changed() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     fs::write(t.path().join("old"), "").unwrap();
     fs::write(t.path().join("edited"), "").unwrap();
     let mut panel = PanelState::open(t.path(), SortMode::default()).unwrap();
@@ -123,7 +123,7 @@ fn added_and_modified_names_are_marked_recently_changed() {
 
 #[test]
 fn vanished_directory_moves_panel_to_nearest_existing_ancestor() {
-    let t = tempfile::tempdir().unwrap();
+    let t = crate::tmp();
     let deep = t.path().join("one/two/three");
     fs::create_dir_all(&deep).unwrap();
     let mut panel = PanelState::open(&deep, SortMode::default()).unwrap();
