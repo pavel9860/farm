@@ -1,6 +1,6 @@
 //! Folder reads: background panel refresh and the non-blocking folder change.
 
-use super::{App, NAV_WAIT, PendingNav, tools};
+use super::{App, NAV_WAIT, PendingNav, Screen, tools};
 use farm_core::entry::{self, PanelEntry};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -85,6 +85,8 @@ impl App {
     pub fn reading(&self) -> bool {
         self.reads.iter().any(Option::is_some)
             || self.navs.iter().any(Option::is_some)
+            || self.editing.is_some()
+            || matches!(&self.screen, Screen::Editor(e) if e.reload.is_some())
             || self.quick_view.as_ref().is_some_and(|q| q.is_busy())
     }
 

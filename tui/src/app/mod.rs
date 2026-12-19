@@ -8,6 +8,7 @@
 
 mod accessors;
 pub mod dialog;
+mod editor_open;
 pub mod jobs;
 pub mod undo;
 
@@ -169,6 +170,7 @@ pub struct App {
     git: git::GitPanels,
     reads: [Option<PendingRead>; 2],
     navs: [Option<PendingNav>; 2],
+    editing: Option<editor_open::PendingEdit>,
     nav_hold: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     styles: Styles,
     color: ColorMode,
@@ -224,6 +226,7 @@ impl App {
             git: git::GitPanels::default(),
             reads: [None, None],
             navs: [None, None],
+            editing: None,
             nav_hold: None,
             styles: Styles::new(config.theme, config.color),
             color: config.color,
@@ -288,6 +291,7 @@ impl App {
                 self.poll_archives(&mut fx);
                 self.poll_reads();
                 self.poll_navs();
+                self.poll_editor_loads();
             }
             AppEvent::Job(ev) => self.on_job_event(ev),
             AppEvent::DirsChanged(dirs) => {

@@ -1,13 +1,14 @@
 //! The built-in editor (F4): a [`TextBuffer`] on its own screen.
 
 use super::dialog::{Confirm, ConfirmKind, Control, Dialog, Form, FormKind};
+use super::editor_open::Reload;
 use super::{App, Screen};
 use crate::editor_keymap::EditorAction;
 use crate::keys::is_printable;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use farm_core::textedit::{Encoding, TextBuffer};
+use farm_core::textedit::TextBuffer;
 use farm_core::textedit_syntax::EditorHighlighter;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use unicode_width::UnicodeWidthChar;
 
 /// Tab stops are every this many columns.
@@ -32,19 +33,41 @@ pub fn display_col(line: &str, col: usize) -> usize {
 /// State of the editor screen.
 pub struct EditorScreen {
     pub(crate) buf: TextBuffer,
-    path: PathBuf,
+    pub(super) path: PathBuf,
     /// First visible line.
     pub(crate) top: usize,
     /// First visible display column.
     pub(crate) left: usize,
-    notice: Option<String>,
+    pub(super) notice: Option<String>,
     search: String,
     replace: String,
     case_sensitive: bool,
     pub(crate) highlighter: Option<EditorHighlighter>,
+    /// A re-read in another encoding running on a worker.
+    pub(super) reload: Option<Reload>,
 }
 
 impl EditorScreen {
+    /// An editor screen showing `buf`, read from `path`.
+    pub(super) fn new(buf: TextBuffer, path: PathBuf) -> EditorScreen {
+        EditorScreen {
+            buf,
+            path,
+            top: 0,
+            left: 0,
+            notice: None,
+            search: String::new(),
+            replace: String::new(),
+            case_sensitive: false,
+            highlighter: None,
+            reload: None,
+        }
+    }
+
+    pub(super) fn set_notice(&mut self, text: &str) {
+        self.notice = Some(text.to_owned());
+    }
+
     /// The file name shown in the title.
     pub fn title(&self) -> String {
         let name = self.path.file_name().map_or_else(
@@ -73,7 +96,7 @@ impl EditorScreen {
         }
     }
 
-    fn make_highlighter(&self) -> Option<EditorHighlighter> {
+    pub(super) fn make_highlighter(&self) -> Option<EditorHighlighter> {
         let name = self.path.file_name()?.to_string_lossy();
         EditorHighlighter::for_file(&name, self.buf.lines().first().map_or("", String::as_str))
     }
@@ -103,33 +126,6 @@ impl EditorScreen {
         x
     }
 
-    /// Re-reads the file as the next (or previous) encoding. Refused while
-    /// there are unsaved changes, which the reload would discard.
-    fn reload_as(&mut self, back: bool) {
-        if self.buf.is_modified() {
-            self.notice = Some("Save or undo your changes before changing the encoding".into());
-            return;
-        }
-        let mut enc = self.buf.encoding();
-        for _ in 0..Encoding::ALL.len() {
-            enc = enc.cycle(back);
-            match TextBuffer::open_as(&self.path, enc) {
-                Ok(buf) => {
-                    self.buf = buf;
-                    self.notice = Some(format!("Reloaded as {}", enc.label()));
-                    self.top = 0;
-                    self.left = 0;
-                    self.highlighter = self
-                        .make_highlighter()
-                        .filter(|_| self.highlighter.is_some());
-                    return;
-                }
-                Err(_) => continue,
-            }
-        }
-        self.notice = Some("No other encoding fits this file".into());
-    }
-
     fn save(&mut self) {
         self.notice = Some(match self.buf.save(&self.path) {
             Ok(()) => "Saved".into(),
@@ -157,38 +153,6 @@ impl EditorScreen {
 impl App {
     fn editor_rows(&self) -> usize {
         usize::from(self.size.1.saturating_sub(1)).max(1)
-    }
-
-    /// Opens `path` in the built-in editor. Files that are not UTF-8 or
-    /// look binary open as Latin-1, byte for byte.
-    pub(super) fn open_editor(&mut self, path: &Path) {
-        match TextBuffer::open(path) {
-            Ok(buf) => {
-                let mut screen = EditorScreen {
-                    buf,
-                    path: path.to_path_buf(),
-                    top: 0,
-                    left: 0,
-                    notice: None,
-                    search: String::new(),
-                    replace: String::new(),
-                    case_sensitive: false,
-                    highlighter: None,
-                };
-                if self.settings.config.viewer.syntax {
-                    screen.highlighter = screen.make_highlighter();
-                }
-                if screen.buf.encoding() == Encoding::Latin1 {
-                    screen.notice =
-                        Some("Not UTF-8: opened as Latin-1 (F8 picks another encoding)".into());
-                }
-                self.screen = Screen::Editor(Box::new(screen));
-            }
-            Err(err) => self.error_box(
-                "Edit",
-                format!("{}: {err} (Shift+F4 uses $EDITOR)", path.display()),
-            ),
-        }
     }
 
     pub(super) fn editor_paste(&mut self, text: &str) {

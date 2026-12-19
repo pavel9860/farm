@@ -259,6 +259,7 @@ fn f8_reinterprets_the_encoding_and_refuses_while_modified() {
     assert!(shown(&mut app).contains("Latin-1"));
     for _ in 0..10 {
         fkey(&mut app, 8, NONE);
+        settle(&mut app);
         if shown(&mut app).contains("Windows-1251") {
             break;
         }
@@ -267,6 +268,7 @@ fn f8_reinterprets_the_encoding_and_refuses_while_modified() {
     assert!(t.contains("Windows-1251") && t.contains("Привет"), "{t}");
     type_text(&mut app, "!");
     fkey(&mut app, 8, NONE);
+    settle(&mut app);
     assert!(
         shown(&mut app).contains("Save or undo"),
         "reload would lose edits"
