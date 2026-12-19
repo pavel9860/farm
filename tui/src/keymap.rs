@@ -85,6 +85,12 @@ pub enum Action {
     Attributes,
     Link,
     Compare,
+    /// Snapshot the folder.
+    Checkpoint,
+    /// List what changed since the last snapshot.
+    Changes,
+    /// Diff the file under the cursor.
+    Diff,
     ArchiveAdd,
     /// Connect to an SFTP host.
     Connect,
@@ -169,6 +175,9 @@ const NAMES: &[(&str, Action)] = &[
     ("attributes", Action::Attributes),
     ("link", Action::Link),
     ("compare", Action::Compare),
+    ("checkpoint", Action::Checkpoint),
+    ("changes", Action::Changes),
+    ("diff", Action::Diff),
     ("archive_add", Action::ArchiveAdd),
     ("connect", Action::Connect),
     ("set_bookmark_0", Action::SetBookmark(0)),

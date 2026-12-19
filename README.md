@@ -34,6 +34,15 @@ is in [`plan/PLAN.md`](plan/PLAN.md); changes are in
   preview and undo, rename in `$EDITOR`, folder compare and sync, checksums,
   attributes, links, folder sizes, bookmarks, a frecency jump box with
   zoxide import, a folder tree, a user menu.
+- **Checkpoints and changes** (for when another program, such as a coding
+  agent or a script, works in a folder): Ctrl+F10 snapshots the folder
+  outside it (small files copied, big ones hard-linked), Ctrl+F11 lists what
+  was added, modified or deleted since, Enter shows the diff, F5 puts the
+  checkpoint's version back (newer files go to the trash first). Alt+F3 diffs
+  the file under the cursor against git HEAD or a checkpoint. `[safety]
+  protect` makes farm refuse to delete, trash or move away chosen folders;
+  your home folder and its parents are always protected. These guard farm's
+  own operations and record what others did; they do not stop other programs.
 - **One small binary** (about 8.5 MB), one optional TOML config file.
 
 ## Install
@@ -131,6 +140,8 @@ keymap. The essentials:
 | Ctrl+1..4 | Brief / Full / Wide / Detailed view |
 | Ctrl+F3..F7 | sort by name / extension / time / size / unsorted |
 | Ctrl+F9 | compare folders |
+| Ctrl+F10 / Ctrl+F11 | checkpoint this folder / changes since it |
+| Alt+F3 | diff the file under the cursor |
 | Shift+F1 | pack the selection into an archive |
 | Alt+letter | quick search |
 
@@ -258,6 +269,26 @@ syntax_max_size = "256M"
 ## as files. Formats: PNG, JPEG, GIF (first frame), WebP, BMP.
 images = "auto"
 
+[safety]
+## Folders farm will not delete, trash or move away, and nothing below
+## them either ("~" is your home folder). Your home folder, its parents
+## and the filesystem root are always protected. This guards farm's own
+## operations only; it does not stop other programs.
+protect = []
+## Checkpoints (Ctrl+F10) snapshot a folder so you can see and undo what
+## other programs changed. Stored here; empty uses farm's data folder.
+## Keep it outside the folders you snapshot, ideally on the same disk
+## (files that are not copied are hard-linked).
+checkpoint_dir = ""
+## Checkpoints kept per folder; the oldest are removed.
+checkpoints_keep = 5
+## Files smaller than this are copied; larger ones are hard-linked, which
+## keeps them if deleted but not if rewritten in place. A number of
+## bytes, or a string with K, M or G.
+checkpoint_copy_below = "1M"
+## Names a checkpoint skips wherever they occur.
+checkpoint_ignore = ["target", "node_modules"]
+
 [panel]
 ## Inside a git work tree, show each entry's git status (Full, Wide and
 ## Detailed views get a column, Brief view a mark after the name; folders
@@ -351,10 +382,10 @@ git_status = true
 ##  invert_selection, cancel, insert_name, insert_left_path,
 ##  insert_right_path, history_prev, history_next, delete_word, bookmarks,
 ##  jump, tree, undo, multi_rename, editor_rename, attributes, link,
-##  compare, archive_add, connect, set_bookmark_0, set_bookmark_1,
-##  set_bookmark_2, set_bookmark_3, set_bookmark_4, set_bookmark_5,
-##  set_bookmark_6, set_bookmark_7, set_bookmark_8, set_bookmark_9,
-##  drive_left, drive_right.
+##  compare, checkpoint, changes, diff, archive_add, connect,
+##  set_bookmark_0, set_bookmark_1, set_bookmark_2, set_bookmark_3,
+##  set_bookmark_4, set_bookmark_5, set_bookmark_6, set_bookmark_7,
+##  set_bookmark_8, set_bookmark_9, drive_left, drive_right.
 #
 # [keys]
 # "ctrl+r" = "refresh"

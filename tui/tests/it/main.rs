@@ -25,6 +25,7 @@ mod panels;
 mod placeholders;
 mod previews;
 mod render;
+mod safety;
 mod sftp;
 mod slow_nav;
 mod themes;

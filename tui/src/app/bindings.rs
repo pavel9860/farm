@@ -142,6 +142,7 @@ impl App {
             | Action::Attributes
             | Action::Link
             | Action::Compare => self.tool_action(action, fx),
+            Action::Checkpoint | Action::Changes | Action::Diff => self.safety_action(action),
             Action::SetBookmark(digit) => self.set_bookmark_key(digit),
             Action::ArchiveAdd => self.pack_dialog(),
             Action::Connect => self.connect_dialog(),

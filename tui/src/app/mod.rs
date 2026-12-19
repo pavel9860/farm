@@ -171,6 +171,7 @@ pub struct App {
     reads: [Option<PendingRead>; 2],
     navs: [Option<PendingNav>; 2],
     editing: Option<editor_open::PendingEdit>,
+    pub(crate) safety: tools::checkpoints::SafetyState,
     nav_hold: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     styles: Styles,
     color: ColorMode,
@@ -227,6 +228,7 @@ impl App {
             reads: [None, None],
             navs: [None, None],
             editing: None,
+            safety: Default::default(),
             nav_hold: None,
             styles: Styles::new(config.theme, config.color),
             color: config.color,
@@ -377,6 +379,7 @@ impl App {
         self.nav_tick(now);
         self.poll_quick_view();
         self.poll_document();
+        self.poll_diff();
         self.poll_git();
     }
 

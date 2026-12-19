@@ -65,6 +65,26 @@ syntax_max_size = "256M"
 ## as files. Formats: PNG, JPEG, GIF (first frame), WebP, BMP.
 images = "auto"
 
+[safety]
+## Folders farm will not delete, trash or move away, and nothing below
+## them either ("~" is your home folder). Your home folder, its parents
+## and the filesystem root are always protected. This guards farm's own
+## operations only; it does not stop other programs.
+protect = []
+## Checkpoints (Ctrl+F10) snapshot a folder so you can see and undo what
+## other programs changed. Stored here; empty uses farm's data folder.
+## Keep it outside the folders you snapshot, ideally on the same disk
+## (files that are not copied are hard-linked).
+checkpoint_dir = ""
+## Checkpoints kept per folder; the oldest are removed.
+checkpoints_keep = 5
+## Files smaller than this are copied; larger ones are hard-linked, which
+## keeps them if deleted but not if rewritten in place. A number of
+## bytes, or a string with K, M or G.
+checkpoint_copy_below = "1M"
+## Names a checkpoint skips wherever they occur.
+checkpoint_ignore = ["target", "node_modules"]
+
 [panel]
 ## Inside a git work tree, show each entry's git status (Full, Wide and
 ## Detailed views get a column, Brief view a mark after the name; folders

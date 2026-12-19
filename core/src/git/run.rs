@@ -60,6 +60,37 @@ pub fn run(dir: &Path, timeout: Duration, cancel: &AtomicBool) -> io::Result<Opt
     Ok(Some(DirStatus::from_report(&report, &prefix)))
 }
 
+/// The unified diff of `file` against `HEAD` (staged and unstaged changes
+/// together), or `Ok(None)` when `file` is not in a git work tree, git is
+/// missing or the file has no commit to compare with. External diff
+/// programs and text conversion filters named in the repository are not
+/// run. Gives up like [`run`].
+pub fn diff(file: &Path, timeout: Duration, cancel: &AtomicBool) -> io::Result<Option<String>> {
+    let deadline = Instant::now() + timeout;
+    let (Some(dir), Some(name)) = (file.parent(), file.file_name()) else {
+        return Ok(None);
+    };
+    let mut cmd = git(dir);
+    for key in repo_filter_commands(dir, deadline, cancel)? {
+        cmd.arg("-c").arg(format!("{key}="));
+    }
+    cmd.args([
+        "diff",
+        "HEAD",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--no-color",
+        "--",
+    ]);
+    cmd.arg(name);
+    match capture(cmd, deadline, cancel) {
+        Ok(Some(out)) => Ok(Some(String::from_utf8_lossy(&out).into_owned())),
+        Ok(None) => Ok(None),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(err),
+    }
+}
+
 /// The `filter.<driver>.clean` and `filter.<driver>.process` keys set by
 /// the repository's own config: `.git/config`, the per-worktree
 /// `config.worktree`, and files they include. `git status` may run these

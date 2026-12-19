@@ -49,6 +49,7 @@ impl App {
                 let failed = !job.report.errors.is_empty();
                 self.post(job.summary(), failed);
                 self.undo_after_job(id, &job);
+                self.after_restore_trash(id, job.report.cancelled);
                 self.clear_dir_sizes();
                 self.refresh_panel_in_background(0);
                 self.refresh_panel_in_background(1);
@@ -65,10 +66,15 @@ impl App {
     }
 
     /// Submits a job and starts tracking it.
-    pub(super) fn submit_job(&mut self, spec: JobSpec, policy: ConflictPolicy) -> JobId {
+    /// Returns `None` when a protected folder is in the way.
+    pub(super) fn submit_job(&mut self, spec: JobSpec, policy: ConflictPolicy) -> Option<JobId> {
+        if let Err(why) = self.safety.guard.check(&spec) {
+            self.error_box("Protected", why);
+            return None;
+        }
         let label = describe(&spec);
         let id = self.jobs.submit(spec, policy);
         self.tracker.submitted(id, label);
-        id
+        Some(id)
     }
 }

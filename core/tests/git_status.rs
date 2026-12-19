@@ -2,7 +2,7 @@
 //! real repository when git is installed.
 #![allow(deprecated)] // filetime: std replacements need a newer toolchain
 
-use farm_core::git::{DirStatus, GitKind, GitMark, parse, run};
+use farm_core::git::{DirStatus, GitKind, GitMark, diff, parse, run};
 use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Command;
@@ -397,4 +397,39 @@ fn submodule_filter_commands_never_run() {
     assert!(!marker.exists(), "the submodule's clean filter ran");
     plain_status(&top);
     assert!(marker.exists(), "the scenario does not run the filter");
+}
+
+#[test]
+fn diff_shows_staged_and_unstaged_changes_against_head() {
+    if !git_available() {
+        eprintln!("git not installed; skipped");
+        return;
+    }
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git(root, &["init", "-q"]);
+    std::fs::write(root.join("a.txt"), "one\ntwo\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "init"]);
+    std::fs::write(root.join("a.txt"), "one\nTWO\n").unwrap();
+    std::fs::write(root.join("untracked.txt"), "u\n").unwrap();
+    let cancel = AtomicBool::new(false);
+    let wait = Duration::from_secs(20);
+
+    let text = diff(&root.join("a.txt"), wait, &cancel).unwrap().unwrap();
+    assert!(text.contains("-two") && text.contains("+TWO"), "{text}");
+    let none = diff(&root.join("untracked.txt"), wait, &cancel).unwrap();
+    assert_eq!(
+        none.as_deref(),
+        Some(""),
+        "no commit to compare: empty diff"
+    );
+
+    let outside = tempfile::tempdir().unwrap();
+    std::fs::write(outside.path().join("x"), "x").unwrap();
+    assert!(
+        diff(&outside.path().join("x"), wait, &cancel)
+            .unwrap()
+            .is_none()
+    );
 }

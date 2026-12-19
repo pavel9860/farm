@@ -90,6 +90,8 @@ impl App {
             associations.add_rule(rule.mask.clone(), rule.association.clone());
         }
         self.associations = associations;
+        self.safety.guard =
+            farm_core::protect::Guard::new(&new.safety.protect, self.home.as_deref());
         self.settings.date = DateFormat::new(&new.ui.date_format);
         self.settings.highlight = Highlighter::new(&new.highlight, self.color);
         self.settings.keymap = Keymap::new(new.ui.keymap, &new.keys);

@@ -49,6 +49,32 @@ pub fn render(buf: &mut Buffer, tool: &Tool, styles: &Styles, area: Rect) -> Opt
             None
         }
         Tool::Attrs(t) => attrs::render(buf, t, styles, area),
+        Tool::Checkpoint(t) => {
+            let root = t.root().display().to_string();
+            let taken = format!("{} entries", t.entries());
+            busy(
+                buf,
+                styles,
+                area,
+                "Checkpoint",
+                &[&root, &taken, "Esc cancels"],
+            );
+            None
+        }
+        Tool::Scan(_) => {
+            busy(
+                buf,
+                styles,
+                area,
+                "Changes",
+                &["Comparing with the checkpoint…", "Esc cancels"],
+            );
+            None
+        }
+        Tool::Changes(d) => {
+            lists::changes(buf, d, styles, area);
+            None
+        }
     }
 }
 

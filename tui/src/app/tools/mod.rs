@@ -4,6 +4,7 @@
 //! ([`task::Task`]) polled on every tick.
 
 pub mod attrs;
+pub mod checkpoints;
 pub mod checksum;
 pub mod compare;
 mod editor;
@@ -16,6 +17,7 @@ use super::dialog::{Dialog, Form, Menu, MenuKind};
 use crate::event::Effect;
 use crate::keymap::Action;
 use attrs::AttrsTool;
+use checkpoints::{ChangesDialog, CheckpointTool, ScanTool};
 use checksum::{ChecksumTool, VerifyTool};
 use chrono::{DateTime, Datelike, Local};
 use compare::{CompareTool, SyncDialog};
@@ -66,6 +68,12 @@ pub enum Tool {
     Verify(VerifyTool),
     /// Attributes dialog.
     Attrs(AttrsTool),
+    /// Taking a checkpoint.
+    Checkpoint(CheckpointTool),
+    /// Comparing a checkpoint with its folder.
+    Scan(ScanTool),
+    /// The changes since a checkpoint.
+    Changes(Box<ChangesDialog>),
 }
 
 /// Entries of the commands menu.
@@ -80,11 +88,14 @@ enum Command {
     Verify,
     Attributes,
     Link,
+    Checkpoint,
+    Changes,
+    Diff,
 }
 
 /// Commands menu entries: command, label, and the action whose keys the
 /// menu shows as the hint.
-const COMMANDS: [(Command, &str, Option<Action>); 9] = [
+const COMMANDS: [(Command, &str, Option<Action>); 12] = [
     (
         Command::MultiRename,
         "Multi-rename",
@@ -102,6 +113,17 @@ const COMMANDS: [(Command, &str, Option<Action>); 9] = [
     (Command::Verify, "Verify checksum file", None),
     (Command::Attributes, "Attributes…", Some(Action::Attributes)),
     (Command::Link, "Create link…", Some(Action::Link)),
+    (
+        Command::Checkpoint,
+        "Checkpoint this folder",
+        Some(Action::Checkpoint),
+    ),
+    (
+        Command::Changes,
+        "Changes since the checkpoint",
+        Some(Action::Changes),
+    ),
+    (Command::Diff, "Diff the file", Some(Action::Diff)),
 ];
 
 /// The entries an operation on `panel` acts on: like
@@ -212,6 +234,9 @@ impl App {
             Command::Verify => self.start_verify(),
             Command::Attributes => self.open_attrs(),
             Command::Link => self.link_dialog(),
+            Command::Checkpoint => self.start_checkpoint(),
+            Command::Changes => self.start_changes(),
+            Command::Diff => self.start_diff_cursor(),
         }
     }
 
@@ -251,6 +276,8 @@ impl App {
             Tool::Checksum(t) => self.checksum_key(t, key),
             Tool::Verify(t) => self.verify_key(t, key),
             Tool::Attrs(t) => self.attrs_key(t, key),
+            Tool::Checkpoint(_) | Tool::Scan(_) => key.code != KeyCode::Esc,
+            Tool::Changes(d) => self.changes_key(d, key),
         };
         // A dropped tool cancels its worker.
         if keep && self.tool.is_none() {
@@ -280,6 +307,9 @@ impl App {
             Tool::Checksum(t) => self.poll_checksum(t),
             Tool::Verify(t) => self.poll_verify(t),
             Tool::Attrs(t) => self.poll_attrs(t),
+            Tool::Checkpoint(t) => self.poll_checkpoint(t),
+            Tool::Scan(t) => self.poll_scan(t),
+            Tool::Changes(_) => true,
         };
         if keep && self.tool.is_none() {
             self.tool = Some(tool);

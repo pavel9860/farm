@@ -293,9 +293,27 @@ fn fill(file: &mut File, buf: &mut [u8]) -> io::Result<usize> {
     Ok(n)
 }
 
+/// Whether both handles are the same file (hard links to one inode).
+#[cfg(unix)]
+fn same_file(a: &File, b: &File) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (a.metadata(), b.metadata()) {
+        (Ok(a), Ok(b)) => a.dev() == b.dev() && a.ino() == b.ino(),
+        _ => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn same_file(_: &File, _: &File) -> bool {
+    false
+}
+
 /// Whether two files have the same bytes, streamed in 1 MiB chunks.
 pub fn same_content(a: &Path, b: &Path, cancel: &AtomicBool) -> io::Result<bool> {
     let (mut fa, mut fb) = (File::open(a)?, File::open(b)?);
+    if same_file(&fa, &fb) {
+        return Ok(true);
+    }
     let (mut ba, mut bb) = (vec![0u8; CHUNK], vec![0u8; CHUNK]);
     loop {
         if cancel.load(Ordering::Relaxed) {

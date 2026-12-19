@@ -7,6 +7,10 @@ All notable changes to farm. The format follows
 
 ## Unreleased
 
+- Checkpoints (Ctrl+F10): a snapshot of the active folder kept outside it, with small files copied and larger ones hard-linked. Ctrl+F11 lists what was added, modified or deleted since (Enter: diff, Space: mark, F5: restore; newer files go to the trash first). Alt+F3 diffs the file under the cursor against git HEAD, or the newest checkpoint. Settings in `[safety]`.
+- `[safety] protect`: farm refuses to delete, trash or move away the listed folders and everything below; the home folder, its parents and the filesystem root are always protected.
+- The editor opens files and re-encodes them (F8) on a worker; a slow read shows the panels with "Esc cancels".
+
 - F3 and quick view on documents (PDF, docx, xlsx, pptx, odt, ods, odp): their text is extracted in the background and shown like a text file. F3 on an image shows it full screen; Space/Backspace step through the folder's images.
 - Editor encodings: UTF-16 (with or without BOM), Windows-1250/1251/1252, KOI8-R, Shift_JIS, GBK, EUC-KR and Latin-1; F8 / Shift+F8 reload the file as the next / previous one. Tab inserts a tab in tab-indented files; Ctrl+T trims trailing whitespace.
 

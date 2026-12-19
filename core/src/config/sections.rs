@@ -150,6 +150,11 @@ pub(super) fn parse(text: &str, themes: &[&str]) -> Parsed {
                     super::media::preview(&mut ctx, t, &mut config.preview);
                 }
             }
+            "safety" => {
+                if let Some(t) = ctx.table(name, value) {
+                    super::safety::safety(&mut ctx, t, &mut config.safety);
+                }
+            }
             "panel" => {
                 if let Some(t) = ctx.table(name, value) {
                     super::media::panel(&mut ctx, t, &mut config.panel);

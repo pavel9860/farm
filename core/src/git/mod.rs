@@ -8,7 +8,7 @@
 
 mod run;
 
-pub use run::{MAX_OUTPUT, run};
+pub use run::{MAX_OUTPUT, diff, run};
 
 use crate::os_bytes;
 use std::collections::HashMap;

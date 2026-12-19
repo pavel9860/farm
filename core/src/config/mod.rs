@@ -12,6 +12,7 @@ mod keys;
 mod media;
 mod paths;
 mod rules;
+mod safety;
 mod screen_keys;
 mod sections;
 mod template;
@@ -23,6 +24,7 @@ pub use media::{
     DEFAULT_SYNTAX_MAX_SIZE, ImagePreview, PanelConfig, PreviewConfig, ViewerConfig, parse_size,
 };
 pub use paths::{ConfigLocation, Platform, candidates, locate};
+pub use safety::{DEFAULT_COPY_BELOW, DEFAULT_KEEP, SafetyConfig};
 pub use screen_keys::{
     EDITOR_ACTIONS, EDITOR_DEFAULT_KEYS, VIEWER_ACTIONS, VIEWER_DEFAULT_KEYS, editor_action,
     editor_default_bindings, viewer_action, viewer_default_bindings,
@@ -54,6 +56,8 @@ pub struct Config {
     pub preview: PreviewConfig,
     /// `[panel]`.
     pub panel: PanelConfig,
+    /// `[safety]`.
+    pub safety: SafetyConfig,
     /// `[[associations]]`, in file order; later rules win.
     pub associations: Vec<AssociationRule>,
     /// `[[highlight]]`, in file order; later rules win.

@@ -176,6 +176,12 @@ const LAYOUT: &[Row] = &[
     bound(&[A::Attributes], "Attributes"),
     bound(&[A::Link], "Create link"),
     bound(&[A::Compare], "Compare folders (selects differences)"),
+    bound(&[A::Checkpoint], "Checkpoint: snapshot this folder"),
+    bound(
+        &[A::Changes],
+        "Changes since the checkpoint (Enter diff, F5 restore)",
+    ),
+    bound(&[A::Diff], "Diff the file against git HEAD or a checkpoint"),
     bound(
         &[A::ArchiveAdd],
         "Add to a new archive (zip, tar.gz, tar.zst)",

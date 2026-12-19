@@ -207,6 +207,7 @@ impl App {
     /// that are missing start empty; unreadable ones are set aside with a
     /// warning in the status line.
     pub fn with_data_dir(mut self, dir: PathBuf) -> App {
+        self.safety.data_dir = Some(dir.clone());
         let mut warnings = Vec::new();
         let nav = &mut self.nav;
         if let Some(b) = load(

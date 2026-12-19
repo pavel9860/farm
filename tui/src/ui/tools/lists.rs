@@ -2,11 +2,13 @@
 //! checksum verification.
 
 use super::{busy, full, line_at};
+use crate::app::tools::checkpoints::ChangesDialog;
 use crate::app::tools::checksum::{ChecksumPhase, ChecksumTool, VerifyPhase, VerifyTool};
 use crate::app::tools::compare::SyncDialog;
 use crate::style::Styles;
 use crate::text;
 use crate::ui::progress_bar;
+use farm_core::checkpoint::ChangeKind;
 use farm_core::checksum::VerifyStatus;
 use farm_core::compare::Status;
 use farm_core::compare::sync::SyncAction;
@@ -93,6 +95,49 @@ pub fn sync(buf: &mut Buffer, d: &SyncDialog, styles: &Styles, area: Rect) {
     );
     line_at(buf, foot, 0, &summary, styles.dialog());
     let keys = "Space Change action · Enter Start · Esc Cancel";
+    line_at(buf, foot, 1, keys, styles.dim());
+}
+
+pub fn changes(buf: &mut Buffer, d: &ChangesDialog, styles: &Styles, area: Rect) {
+    let title = format!(
+        "Changes since {} in {}",
+        d.taken(),
+        d.checkpoint.root.display()
+    );
+    let inner = full(buf, styles, area, &title);
+    let (list, foot) = split(inner);
+    let items: Vec<(String, Style)> = d
+        .items
+        .iter()
+        .enumerate()
+        .map(|(i, change)| {
+            let (mark, what) = match change.kind {
+                ChangeKind::Added => ('+', "added   "),
+                ChangeKind::Modified => ('~', "modified"),
+                ChangeKind::Deleted => ('-', "deleted "),
+            };
+            let picked = if d.marked.contains(&i) { '*' } else { ' ' };
+            let slash = if change.is_dir { "/" } else { "" };
+            let row = format!("{picked}{mark} {what} {}{slash}", change.rel.display());
+            let style = if d.marked.contains(&i) {
+                styles.dialog_border()
+            } else {
+                styles.dialog()
+            };
+            (row, style)
+        })
+        .collect();
+    rows(buf, styles, list, &items, d.cursor);
+    let count = |k: ChangeKind| d.items.iter().filter(|c| c.kind == k).count();
+    let summary = format!(
+        "{} added · {} modified · {} deleted · {} marked",
+        count(ChangeKind::Added),
+        count(ChangeKind::Modified),
+        count(ChangeKind::Deleted),
+        d.marked.len()
+    );
+    line_at(buf, foot, 0, &summary, styles.dialog());
+    let keys = "Enter Diff · Space Mark · F5 Restore (marked or cursor; newer files go to the trash) · Esc Close";
     line_at(buf, foot, 1, keys, styles.dim());
 }
 

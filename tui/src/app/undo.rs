@@ -25,8 +25,9 @@ impl App {
         let pending = (batch.label.clone(), batch.ops.len());
         self.info(format!("Undoing {}…", pending.0));
         let spec = JobSpec::Undo { batch };
-        let id = self.submit_job(spec, ConflictPolicy::Skip);
-        self.undoing.insert(id, pending);
+        if let Some(id) = self.submit_job(spec, ConflictPolicy::Skip) {
+            self.undoing.insert(id, pending);
+        }
     }
 
     /// Bookkeeping for a finished job: records the steps of a trash or

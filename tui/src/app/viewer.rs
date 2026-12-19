@@ -227,7 +227,15 @@ impl App {
             return;
         };
         match action {
-            ViewerAction::Quit => self.screen = Screen::Panels,
+            ViewerAction::Quit => {
+                let was_diff = v.path.to_string_lossy().starts_with("diff: ");
+                self.screen = Screen::Panels;
+                if was_diff {
+                    self.reopen_changes();
+                } else {
+                    self.safety.back = None;
+                }
+            }
             ViewerAction::ToggleWrap => {
                 let result = v.viewer.toggle_wrap();
                 v.report(result);
