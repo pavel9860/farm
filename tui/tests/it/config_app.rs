@@ -1,4 +1,4 @@
-//! CFG-002: the config file in the app — startup application, the F2 user
+//! The config file in the app — startup application, the F2 user
 //! menu, highlight groups, the date column, error reporting and the F9 >
 //! Edit config round trip.
 

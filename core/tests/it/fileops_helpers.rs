@@ -1,4 +1,4 @@
-//! OPS-001 synchronous helpers: mkdir, in-place rename, numbered names.
+//! Synchronous helpers: mkdir, in-place rename, numbered names.
 
 use farm_core::fileops::{free_numbered_path, make_dir, numbered_name, rename_entry};
 use std::ffi::OsStr;

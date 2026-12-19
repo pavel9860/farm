@@ -1,4 +1,4 @@
-//! OPS-002 move jobs: rename fast path, merging, cross-device fallback,
+//! Move jobs: rename fast path, merging, cross-device fallback,
 //! and source safety on failure.
 
 use crate::jobs_common::*;

@@ -1,4 +1,4 @@
-//! VWR-001: multi-gigabyte files are navigated without reading them whole.
+//! Multi-gigabyte files are navigated without reading them whole.
 
 use farm_core::viewer::{FileViewer, LINE_CAP, ViewMode};
 use std::fs::OpenOptions;

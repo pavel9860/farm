@@ -1,4 +1,4 @@
-//! VWR-002: streaming viewer search with wraparound.
+//! Streaming viewer search with wraparound.
 
 use farm_core::viewer::{Direction, FileViewer, SEARCH_CHUNK, SearchHit, SearchQuery};
 use proptest::prelude::*;

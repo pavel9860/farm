@@ -1,4 +1,4 @@
-//! OPS-002 job scheduling: serial copy/move lane, immediate deletes,
+//! Job scheduling: serial copy/move lane, immediate deletes,
 //! cancellation while queued or waiting for an answer.
 
 use crate::jobs_common::*;

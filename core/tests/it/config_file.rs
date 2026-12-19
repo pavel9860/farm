@@ -1,4 +1,4 @@
-//! CFG-001: the TOML config file — schema, defaults, diagnostics.
+//! The TOML config file — schema, defaults, diagnostics.
 
 use farm_core::associate::Association;
 use farm_core::config::{

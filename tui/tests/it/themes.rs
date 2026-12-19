@@ -1,4 +1,4 @@
-//! THM-001 tests (P0): seven themes (six requested + Claude split into
+//! The seven theme presets (six requested + Claude split into
 //! light/dark) with truecolor->256/16-color degradation. Hex values
 //! match the mockup widget built in this project's first session --
 //! same visual language, now backed by real code, not redesigned.
@@ -25,14 +25,21 @@ fn claude_light_and_dark_share_the_same_accent() {
 }
 
 #[test]
-fn all_seven_presets_construct_without_panicking() {
-    let _ = Theme::grayscale();
-    let _ = Theme::dark_umber();
-    let _ = Theme::darcula();
-    let _ = Theme::mac_console();
-    let _ = Theme::dos();
-    let _ = Theme::claude_light();
-    let _ = Theme::claude_dark();
+fn all_seven_presets_are_distinct_themes() {
+    let all = [
+        Theme::grayscale(),
+        Theme::dark_umber(),
+        Theme::darcula(),
+        Theme::mac_console(),
+        Theme::dos(),
+        Theme::claude_light(),
+        Theme::claude_dark(),
+    ];
+    for (i, a) in all.iter().enumerate() {
+        for b in &all[i + 1..] {
+            assert_ne!(a, b);
+        }
+    }
 }
 
 #[test]

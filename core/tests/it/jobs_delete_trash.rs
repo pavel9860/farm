@@ -1,4 +1,4 @@
-//! OPS-002 delete and trash jobs.
+//! Delete and trash jobs.
 
 use crate::jobs_common::*;
 use farm_core::jobs::{ConflictPolicy, ErrorAnswer, JobEvent, JobManager, JobSpec};

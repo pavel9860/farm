@@ -1,4 +1,4 @@
-//! CFG-003: `farm --print-default-config` and `farm --check-config`.
+//! `farm --print-default-config` and `farm --check-config`.
 
 use std::fs;
 use std::path::Path;

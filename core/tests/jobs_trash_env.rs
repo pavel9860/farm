@@ -1,4 +1,4 @@
-//! OPS-002 trash job through the environment-selected home trash. This is
+//! Trash job through the environment-selected home trash. This is
 //! the only test in its binary because it sets process-global variables.
 
 #![cfg(all(unix, not(target_os = "macos")))]

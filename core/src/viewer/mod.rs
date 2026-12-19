@@ -1,4 +1,4 @@
-//! F3 file viewer (VWR-001/VWR-002): pages through files of any size while
+//! F3 file viewer: pages through files of any size while
 //! holding only the file handle, a 2 MiB block cache and per-row buffers.
 //!
 //! Positions are byte offsets. `top` is always the start of a logical row

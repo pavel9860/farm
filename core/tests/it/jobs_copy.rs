@@ -1,4 +1,4 @@
-//! OPS-002 copy jobs: destination rules, tree copy, metadata, conflicts,
+//! Copy jobs: destination rules, tree copy, metadata, conflicts,
 //! refusals, errors, cancellation and large inputs.
 
 use crate::jobs_common::*;

@@ -1,4 +1,4 @@
-//! Background file-operation engine (OPS-002): copy, move, delete and
+//! Background file-operation engine: copy, move, delete and
 //! trash run on worker threads and report to the UI through [`JobEvent`]s,
 //! so the UI thread never blocks on file I/O.
 //!

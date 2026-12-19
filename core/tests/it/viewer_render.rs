@@ -1,4 +1,4 @@
-//! VWR-001: F3 viewer rendering, decoding, navigation and reload.
+//! F3 viewer rendering, decoding, navigation and reload.
 
 use farm_core::viewer::{Encoding, FileViewer, LINE_CAP, ViewMode, ViewRow};
 use std::fs::{self, OpenOptions};
