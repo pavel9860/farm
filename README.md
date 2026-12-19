@@ -438,7 +438,8 @@ Highlighting covers the languages bundled with syntect; very long lines and
 files over `[viewer] syntax_max_size` are shown plain. Images (PNG, JPEG,
 GIF, WebP, BMP) are drawn with the terminal's graphics protocol when farm
 recognises the terminal: kitty and Ghostty (kitty protocol), WezTerm, iTerm2
-and mintty (iTerm2 protocol), foot, mlterm and contour (sixel). Everywhere
+and mintty (iTerm2 protocol), foot, mlterm, contour and VTE 0.76+ terminals
+such as GNOME Terminal and Ptyxis (sixel). Everywhere
 else they are drawn with half-block characters. `[preview] images` forces a
 protocol, half blocks, or off.
 

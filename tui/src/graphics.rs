@@ -41,6 +41,13 @@ pub fn protocol_from_env(var: impl Fn(&str) -> Option<String>) -> Option<Protoco
     if set("KONSOLE_VERSION") {
         return None;
     }
+    // VTE (GNOME Terminal, Ptyxis, Tilix, ...) draws sixel from 0.76 on.
+    if var("VTE_VERSION")
+        .and_then(|v| v.parse::<u32>().ok())
+        .is_some_and(|v| v >= 7600)
+    {
+        return Some(ProtocolType::Sixel);
+    }
     if term.starts_with("foot") || term.contains("mlterm") || term.starts_with("contour") {
         return Some(ProtocolType::Sixel);
     }
@@ -111,6 +118,9 @@ mod tests {
             (&[("TERM_PROGRAM", "iTerm.app")], Some(ProtocolType::Iterm2)),
             (&[("TERM_PROGRAM", "WezTerm")], Some(ProtocolType::Iterm2)),
             (&[("TERM", "foot")], Some(ProtocolType::Sixel)),
+            (&[("VTE_VERSION", "8401")], Some(ProtocolType::Sixel)),
+            (&[("VTE_VERSION", "7400")], None),
+            (&[("VTE_VERSION", "8401"), ("TMUX", "/tmp/x")], None),
             (&[("TERM", "xterm-256color")], None),
             (&[("TERM", "xterm-kitty"), ("TMUX", "/tmp/x")], None),
             (
