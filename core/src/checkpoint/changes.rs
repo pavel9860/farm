@@ -29,7 +29,7 @@ pub struct Change {
 }
 
 /// The entries of the checkpoint's folder that were added, modified or
-/// deleted since, folders included, sorted by path. Names the checkpoint
+/// deleted since, folders included, sorted by path (byte order, the same on every platform). Names the checkpoint
 /// skipped are left out. Fails with [`io::ErrorKind::Interrupted`] once
 /// `cancel` is set.
 pub fn changes(checkpoint: &Checkpoint, cancel: &AtomicBool) -> io::Result<Vec<Change>> {
@@ -38,7 +38,7 @@ pub fn changes(checkpoint: &Checkpoint, cancel: &AtomicBool) -> io::Result<Vec<C
         recursive: true,
     };
     let entries = compare(&checkpoint.tree(), &checkpoint.root, options, cancel)?;
-    Ok(entries
+    let mut found: Vec<Change> = entries
         .into_iter()
         .filter(|e| !checkpoint.ignores(&e.rel))
         .filter_map(|e| {
@@ -54,5 +54,7 @@ pub fn changes(checkpoint: &Checkpoint, cancel: &AtomicBool) -> io::Result<Vec<C
                 is_dir: e.is_dir,
             })
         })
-        .collect())
+        .collect();
+    found.sort_by(|a, b| a.rel.cmp(&b.rel));
+    Ok(found)
 }
