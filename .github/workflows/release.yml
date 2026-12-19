@@ -94,9 +94,12 @@ jobs:
           "$bin" --version | grep -F "${{ steps.version.outputs.version }}"
           "$bin" --print-default-config > /dev/null
           size=$(wc -c < "$bin" | tr -d ' ')
+          limit=$SIZE_LIMIT_BYTES
+          # A universal binary holds two architectures.
+          if [ "${{ matrix.target }}" = "universal-apple-darwin" ]; then limit=$((limit * 2)); fi
           echo "### ${{ matrix.target }}: $size bytes" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$size" -gt "$SIZE_LIMIT_BYTES" ]; then
-            echo "::error::release binary is $size bytes, over the $SIZE_LIMIT_BYTES byte budget"
+          if [ "$size" -gt "$limit" ]; then
+            echo "::error::release binary is $size bytes, over the $limit byte budget"
             exit 1
           fi
           if [ "$RUNNER_OS" = "Linux" ]; then
