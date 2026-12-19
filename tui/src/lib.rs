@@ -4,6 +4,7 @@
 pub mod app;
 pub mod cli;
 pub mod completions;
+pub mod editor_keymap;
 pub mod event;
 pub mod graphics;
 pub mod keymap;

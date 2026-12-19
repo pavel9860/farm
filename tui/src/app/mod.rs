@@ -21,6 +21,7 @@ mod docview;
 mod drive_menu;
 mod editor;
 mod find;
+mod folder;
 mod git;
 mod help;
 mod imageview;
@@ -32,6 +33,7 @@ mod options;
 mod panel_keys;
 pub mod preview;
 mod quickview;
+mod scroll;
 pub mod secret;
 mod sftp;
 mod sftp_ops;
@@ -60,6 +62,7 @@ use crate::theme::ColorMode;
 use dialog::{Dialog, Outcome};
 use farm_core::associate::AssociationTable;
 use farm_core::command_line::{CommandLine, History};
+use farm_core::entry::PanelEntry;
 use farm_core::jobs::{ConflictPolicy, JobId, JobManager};
 use farm_core::panel::PanelState;
 use farm_core::sort::SortMode;
@@ -68,7 +71,7 @@ use jobs::JobTracker;
 use ratatui::layout::Rect;
 use std::collections::{HashMap, VecDeque};
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 /// How long entries changed by someone else stay highlighted.
@@ -131,6 +134,20 @@ pub struct AppConfig {
     pub size: (u16, u16),
 }
 
+/// A directory read running on a worker thread for a panel refresh.
+type PendingRead = (PathBuf, tools::task::Task<(), io::Result<Vec<PanelEntry>>>);
+
+/// A folder change whose directory read is still running.
+struct PendingNav {
+    dest: PathBuf,
+    task: tools::task::Task<(), io::Result<Vec<PanelEntry>>>,
+    /// Entry to put the cursor on once the folder is shown.
+    select: Option<std::ffi::OsString>,
+}
+
+/// How long a folder change waits for its read before the UI carries on.
+const NAV_WAIT: Duration = Duration::from_millis(60);
+
 /// The whole application state.
 pub struct App {
     panels: [PanelState; 2],
@@ -149,6 +166,9 @@ pub struct App {
     undoing: HashMap<JobId, (String, usize)>,
     sizes: dirsizes::DirSizes,
     git: git::GitPanels,
+    reads: [Option<PendingRead>; 2],
+    navs: [Option<PendingNav>; 2],
+    nav_hold: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     styles: Styles,
     color: ColorMode,
     associations: AssociationTable,
@@ -201,6 +221,9 @@ impl App {
             undoing: HashMap::new(),
             sizes: dirsizes::DirSizes::default(),
             git: git::GitPanels::default(),
+            reads: [None, None],
+            navs: [None, None],
+            nav_hold: None,
             styles: Styles::new(config.theme, config.color),
             color: config.color,
             associations: AssociationTable::new(),
@@ -398,6 +421,8 @@ impl App {
                 self.on_tick(now);
                 self.poll_tool(&mut fx);
                 self.poll_archives(&mut fx);
+                self.poll_reads();
+                self.poll_navs();
             }
             AppEvent::Job(ev) => self.on_job_event(ev),
             AppEvent::DirsChanged(dirs) => {
@@ -409,7 +434,7 @@ impl App {
                 }
                 for i in 0..2 {
                     if dirs.iter().any(|d| d == self.panels[i].host_dir()) {
-                        self.refresh_panel(i);
+                        self.refresh_panel_in_background(i);
                     }
                 }
             }
@@ -501,42 +526,6 @@ impl App {
 
     fn error(&mut self, text: impl Into<String>) {
         self.post(text.into(), true);
-    }
-
-    fn refresh_panel(&mut self, i: usize) {
-        self.dirty = true;
-        if self.sftp_refresh(i) {
-            return;
-        }
-        self.git.refresh(i);
-        match self.panels[i].refresh() {
-            Ok(report) => {
-                if let Some(dir) = report.relocated {
-                    self.info(format!("Directory was removed; now in {}", dir.display()));
-                }
-            }
-            Err(err) => {
-                let cwd = self.panels[i].cwd().display().to_string();
-                self.error(format!("Cannot read {cwd}: {err}"));
-            }
-        }
-    }
-
-    /// Changes panel `i` to `target`, reporting failure in a message box.
-    fn change_dir(&mut self, i: usize, target: &Path) -> bool {
-        if let Some(changed) = self.sftp_change_dir(i, target) {
-            return changed;
-        }
-        match self.panels[i].change_dir(target) {
-            Ok(()) => {
-                self.after_dir_change(i);
-                true
-            }
-            Err(err) => {
-                self.error_box("Change directory", format!("{}: {err}", target.display()));
-                false
-            }
-        }
     }
 
     fn after_dir_change(&mut self, i: usize) {

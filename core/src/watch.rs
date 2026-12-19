@@ -124,6 +124,7 @@ pub struct DirWatcher {
     parents: HashMap<PathBuf, usize>,
     shared: Arc<Mutex<Shared>>,
     last_reported: HashMap<PathBuf, Instant>,
+    poll_interval: Duration,
     held: HashSet<PathBuf>,
 }
 
@@ -144,6 +145,12 @@ impl DirWatcher {
     /// polling when the platform API is unavailable; if even the polling
     /// thread cannot start, directories are simply never reported.
     pub fn with_backend(backend: WatchBackend) -> Self {
+        Self::with_backend_and_interval(backend, POLL_INTERVAL)
+    }
+
+    /// [`with_backend`](Self::with_backend) with the polling backend
+    /// scanning every `interval` instead of [`POLL_INTERVAL`].
+    pub fn with_backend_and_interval(backend: WatchBackend, interval: Duration) -> Self {
         let mut w = Self {
             native: None,
             poll: None,
@@ -151,6 +158,7 @@ impl DirWatcher {
             watched: HashMap::new(),
             parents: HashMap::new(),
             shared: Arc::new(Mutex::new(Shared::default())),
+            poll_interval: interval,
             last_reported: HashMap::new(),
             held: HashSet::new(),
         };
@@ -176,7 +184,7 @@ impl DirWatcher {
     fn ensure_poll(&mut self) -> Option<&mut PollWatcher> {
         if self.poll.is_none() {
             let config = notify::Config::default()
-                .with_poll_interval(POLL_INTERVAL)
+                .with_poll_interval(self.poll_interval)
                 .with_event_kinds(EventKindMask::CORE);
             self.poll = PollWatcher::new(self.handler(), config).ok();
         }

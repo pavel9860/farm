@@ -4,11 +4,10 @@
 
 use super::App;
 use super::nav::Overlay;
+use super::tools::task::{Polled, Task};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use farm_core::drives::{self, Drive};
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::thread;
 
 /// State of the drive menu.
 pub struct DriveMenu {
@@ -20,25 +19,20 @@ pub struct DriveMenu {
     cursor: usize,
     /// First visible row; maintained by rendering.
     pub scroll: usize,
-    rx: Option<Receiver<Vec<Drive>>>,
+    task: Option<Task<(), Vec<Drive>>>,
 }
 
 impl DriveMenu {
     /// A menu for panel `target`, listing drives in the background.
     fn open(target: usize, from: PathBuf, home: Option<PathBuf>) -> DriveMenu {
-        let (tx, rx) = mpsc::channel();
-        let spawned = thread::Builder::new()
-            .name("farm-drives".into())
-            .spawn(move || {
-                let _ = tx.send(drives::list(home.as_deref()));
-            });
+        let task = Task::once("drives", move || drives::list(home.as_deref())).ok();
         DriveMenu {
             target,
             from,
             drives: Vec::new(),
             cursor: 0,
             scroll: 0,
-            rx: spawned.ok().map(|_| rx),
+            task,
         }
     }
 
@@ -54,7 +48,7 @@ impl DriveMenu {
 
     /// Whether the list is still being read.
     pub fn loading(&self) -> bool {
-        self.rx.is_some()
+        self.task.is_some()
     }
 
     /// Highlighted entry.
@@ -64,10 +58,10 @@ impl DriveMenu {
 
     /// Takes in the list once it is read. Returns whether it came.
     pub(super) fn poll(&mut self) -> bool {
-        match self.rx.as_ref().map(Receiver::try_recv) {
-            Some(Ok(list)) => self.set_drives(list),
-            Some(Err(TryRecvError::Disconnected)) => {
-                self.rx = None;
+        match self.task.as_ref().map(Task::poll) {
+            Some(Polled::Done(list)) => self.set_drives(list),
+            Some(Polled::Lost) => {
+                self.task = None;
                 true
             }
             _ => false,
@@ -75,7 +69,7 @@ impl DriveMenu {
     }
 
     fn set_drives(&mut self, list: Vec<Drive>) -> bool {
-        self.rx = None;
+        self.task = None;
         self.cursor = drives::containing(&list, &self.from).unwrap_or(0);
         self.drives = list;
         true
@@ -164,14 +158,14 @@ mod tests {
 
     #[test]
     fn cursor_starts_on_the_panels_drive_and_hotkeys_ignore_case() {
-        let (_tx, rx) = mpsc::channel();
+        let task = Task::once("test", Vec::new).unwrap();
         let mut menu = DriveMenu {
             target: 1,
             from: PathBuf::from("/mnt/usb/photos"),
             drives: Vec::new(),
             cursor: 0,
             scroll: 0,
-            rx: Some(rx),
+            task: Some(task),
         };
         assert!(menu.loading());
         menu.set_drives(vec![

@@ -236,12 +236,7 @@ impl App {
         let page = usize::from(self.size.1.saturating_sub(8)).max(1);
         match key.code {
             KeyCode::Esc => return false,
-            KeyCode::Up => dialog.cursor = dialog.cursor.saturating_sub(1),
-            KeyCode::Down => dialog.cursor = (dialog.cursor + 1).min(last),
-            KeyCode::PageUp => dialog.cursor = dialog.cursor.saturating_sub(page),
-            KeyCode::PageDown => dialog.cursor = (dialog.cursor + page).min(last),
-            KeyCode::Home => dialog.cursor = 0,
-            KeyCode::End => dialog.cursor = last,
+            code if crate::app::scroll::move_cursor(&mut dialog.cursor, last, code, page) => {}
             KeyCode::Char(' ') | KeyCode::Insert => {
                 if let Some(item) = dialog.items.get_mut(dialog.cursor) {
                     item.cycle();

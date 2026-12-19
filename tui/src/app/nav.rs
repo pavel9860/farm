@@ -7,6 +7,7 @@ use super::App;
 use super::bookmark_menu::BookmarkMenu;
 use super::drive_menu::DriveMenu;
 use super::jump::JumpBox;
+use super::tools::task::{Polled, Task};
 use super::tree::TreeScreen;
 use crossterm::event::KeyEvent;
 use farm_core::bookmarks::{self, Bookmarks};
@@ -16,8 +17,6 @@ use farm_core::frecency::{self, Frecency};
 use farm_core::state::{self, StateWriter};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Minimum time between two saves of the state files.
@@ -62,7 +61,7 @@ pub(super) struct NavState {
     pub(super) tree: Option<TreeScreen>,
     /// Directories and scores imported from zoxide.
     pub(super) zoxide: ZoxideScores,
-    zoxide_rx: Option<Receiver<io::Result<ZoxideScores>>>,
+    zoxide_task: Option<Task<(), io::Result<ZoxideScores>>>,
     store: Option<Store>,
     dirty: Dirty,
     last_save: Option<Instant>,
@@ -77,7 +76,7 @@ impl NavState {
             overlay: None,
             tree: None,
             zoxide: Vec::new(),
-            zoxide_rx: None,
+            zoxide_task: None,
             store: None,
             dirty: Dirty::default(),
             last_save: None,
@@ -248,15 +247,10 @@ impl App {
     /// merged into the jump candidates once `zoxide` answers. Failures
     /// (no zoxide installed, timeout) are silently ignored.
     pub fn enable_zoxide(&mut self) {
-        let (tx, rx) = mpsc::channel();
-        let spawned = thread::Builder::new()
-            .name("farm-zoxide-query".into())
-            .spawn(move || {
-                let _ = tx.send(farm_core::zoxide::query_scores(ZOXIDE_TIMEOUT));
-            });
-        if spawned.is_ok() {
-            self.nav.zoxide_rx = Some(rx);
-        }
+        self.nav.zoxide_task = Task::once("zoxide-query", || {
+            farm_core::zoxide::query_scores(ZOXIDE_TIMEOUT)
+        })
+        .ok();
     }
 
     /// The bookmark list.
@@ -354,16 +348,14 @@ impl App {
 
     /// Background work of the navigation views and periodic saving.
     pub(super) fn nav_tick(&mut self, now: Instant) {
-        if let Some(rx) = &self.nav.zoxide_rx {
-            match rx.try_recv() {
-                Ok(result) => {
-                    self.nav.zoxide = result.unwrap_or_default();
-                    self.nav.zoxide_rx = None;
-                    self.refresh_jump_results();
-                }
-                Err(TryRecvError::Disconnected) => self.nav.zoxide_rx = None,
-                Err(TryRecvError::Empty) => {}
+        match self.nav.zoxide_task.as_ref().map(Task::poll) {
+            Some(Polled::Done(result)) => {
+                self.nav.zoxide = result.unwrap_or_default();
+                self.nav.zoxide_task = None;
+                self.refresh_jump_results();
             }
+            Some(Polled::Lost) => self.nav.zoxide_task = None,
+            _ => {}
         }
         if let Some(tree) = self.nav.tree.as_mut() {
             self.dirty |= tree.poll();

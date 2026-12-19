@@ -122,7 +122,7 @@ impl App {
             Action::DeselectMask => self.mask_dialog(FormKind::DeselectMask),
             Action::InvertSelection => self.panels[a].invert_selection(),
             Action::Cancel => {
-                if !self.cancel_dir_sizes() {
+                if !self.cancel_nav() && !self.cancel_dir_sizes() {
                     self.command.clear();
                     self.history.reset_navigation();
                 }

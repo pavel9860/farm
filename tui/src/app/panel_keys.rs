@@ -11,7 +11,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use farm_core::associate::Association;
 use farm_core::dispatch::{Command, parse_command};
 use farm_core::panel::{EnterResult, PanelState};
-use std::path::MAIN_SEPARATOR;
+use std::path::{MAIN_SEPARATOR, Path};
 
 impl App {
     /// A key on the panels screen. Order: the open quick-search box; the
@@ -102,6 +102,13 @@ impl App {
     }
 
     pub(super) fn go_parent(&mut self, i: usize) {
+        let up = self.panels[i].cwd().parent().map(Path::to_path_buf);
+        if let Some(up) = up
+            && self.panels[i].plan_local_change(&up).is_some()
+        {
+            self.change_dir(i, &up);
+            return;
+        }
         match self.panels[i].go_parent() {
             Ok(()) => self.after_dir_change(i),
             Err(err) if self.sftp_retry(i, std::path::Path::new(".."), &err) => {}
@@ -116,6 +123,18 @@ impl App {
             return;
         }
         let a = self.active;
+        let dir = self.panels[a]
+            .cursor_entry()
+            .filter(|e| e.is_dir() || e.is_parent)
+            .map(|e| (e.is_parent, e.file_name.clone()));
+        match dir {
+            Some((true, _)) => return self.go_parent(a),
+            Some((false, name)) if self.panels[a].plan_local_change(Path::new(&name)).is_some() => {
+                self.change_dir(a, Path::new(&name));
+                return;
+            }
+            _ => {}
+        }
         match self.panels[a].enter_cursor() {
             Ok(EnterResult::ChangedDir) => self.after_dir_change(a),
             Ok(EnterResult::OpenFile(path)) => {

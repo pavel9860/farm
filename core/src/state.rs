@@ -60,6 +60,17 @@ pub fn read_text(path: &Path) -> io::Result<Option<String>> {
 /// Replaces `path` with `bytes` atomically, creating its directory if
 /// needed. The temporary file is removed again if anything fails.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    write_atomic_with(path, bytes, None)
+}
+
+/// Like [`write_atomic`], but the temporary file gets `perms` before it is
+/// renamed into place, so the contents are never readable more widely than
+/// the original file.
+pub fn write_atomic_with(
+    path: &Path,
+    bytes: &[u8],
+    perms: Option<fs::Permissions>,
+) -> io::Result<()> {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let dir = path
         .parent()
@@ -79,6 +90,9 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let tmp = dir.join(tmp_name);
     let result = File::create_new(&tmp)
         .and_then(|mut file| {
+            if let Some(p) = perms {
+                file.set_permissions(p)?;
+            }
             file.write_all(bytes)?;
             file.sync_all()
         })

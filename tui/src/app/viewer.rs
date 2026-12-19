@@ -2,8 +2,8 @@
 
 use super::dialog::{Control, Dialog, Form, FormKind};
 use super::{App, Screen};
-use crate::keys::ctrl_char;
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::editor_keymap::ViewerAction;
+use crossterm::event::{KeyCode, KeyEvent};
 use farm_core::viewer::{Direction, FileViewer, SearchOutcome, SearchQuery, SearchTask};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -221,6 +221,32 @@ impl App {
         }
     }
 
+    /// Runs a keymap command of the viewer.
+    fn run_viewer_action(&mut self, action: ViewerAction) {
+        let Screen::Viewer(v) = &mut self.screen else {
+            return;
+        };
+        match action {
+            ViewerAction::Quit => self.screen = Screen::Panels,
+            ViewerAction::ToggleWrap => {
+                let result = v.viewer.toggle_wrap();
+                v.report(result);
+            }
+            ViewerAction::ToggleHex => {
+                let result = v.viewer.toggle_hex();
+                v.report(result);
+            }
+            ViewerAction::ToggleSyntax => {
+                let result = v.viewer.toggle_syntax();
+                v.report(result);
+            }
+            ViewerAction::Follow => toggle_follow(v),
+            ViewerAction::Find => self.dialog = Some(Dialog::Form(v.search_form())),
+            ViewerAction::FindNext => v.search(Direction::Forward),
+            ViewerAction::FindPrevious => v.search(Direction::Backward),
+        }
+    }
+
     pub(super) fn viewer_key(&mut self, key: KeyEvent) {
         let rows = self.viewer_rows();
         let Screen::Viewer(v) = &mut self.screen else {
@@ -237,8 +263,14 @@ impl App {
             let result = f(&mut v.viewer);
             v.report(result);
         };
+        if let Some(action) = self.settings.viewer_keymap.resolve(&key) {
+            self.run_viewer_action(action);
+            return;
+        }
+        let Screen::Viewer(v) = &mut self.screen else {
+            return;
+        };
         match key.code {
-            KeyCode::Esc | KeyCode::F(3) | KeyCode::F(10) if none => self.screen = Screen::Panels,
             KeyCode::Up => navigate(v, &|w| w.scroll_lines(-1)),
             KeyCode::Down => navigate(v, &|w| w.scroll_lines(1)),
             KeyCode::PageUp => navigate(v, &|w| w.page(-1, rows)),
@@ -250,23 +282,7 @@ impl App {
             KeyCode::End => navigate(v, &|w| w.end(rows)),
             KeyCode::Left => v.viewer.scroll_cols(if none { -1 } else { -20 }),
             KeyCode::Right => v.viewer.scroll_cols(if none { 1 } else { 20 }),
-            KeyCode::F(2) if none => {
-                let result = v.viewer.toggle_wrap();
-                v.report(result);
-            }
-            KeyCode::F(4) if none => {
-                let result = v.viewer.toggle_hex();
-                v.report(result);
-            }
-            KeyCode::F(5) if none => {
-                let result = v.viewer.toggle_syntax();
-                v.report(result);
-            }
-            KeyCode::F(7) if none => self.dialog = Some(Dialog::Form(v.search_form())),
-            KeyCode::F(7) if mods == KeyModifiers::SHIFT => v.search(Direction::Forward),
-            KeyCode::F(7) if mods == KeyModifiers::ALT => v.search(Direction::Backward),
             KeyCode::Char('f' | 'F') if crate::keys::plain(&key) => toggle_follow(v),
-            _ if ctrl_char(&key, 'f') => toggle_follow(v),
             _ => {}
         }
     }

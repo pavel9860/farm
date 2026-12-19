@@ -3,6 +3,7 @@
 
 #![cfg(all(unix, not(target_os = "macos")))]
 
+#[path = "it/jobs_common/mod.rs"]
 mod jobs_common;
 
 use farm_core::jobs::{ConflictPolicy, JobSpec};

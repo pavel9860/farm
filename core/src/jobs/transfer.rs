@@ -326,7 +326,15 @@ impl Transfer {
                 Err(_) => {}
             }
         }
-        let flow = copy_leaf(ctx, &mut self.buf, src, meta, &target, overwrite)?;
+        let flow = copy_leaf(
+            ctx,
+            &mut self.buf,
+            src,
+            meta,
+            &target,
+            overwrite,
+            self.is_move,
+        )?;
         Ok(if self.is_move && flow == Flow::Done {
             Placed::CopiedForMove(target)
         } else {
@@ -345,6 +353,7 @@ fn copy_leaf(
     meta: &Metadata,
     target: &Path,
     overwrite: bool,
+    durable: bool,
 ) -> io::Result<Flow> {
     let dir = match target.parent() {
         Some(p) if !p.as_os_str().is_empty() => p,
@@ -359,7 +368,7 @@ fn copy_leaf(
         let (atime, mtime) = times(meta);
         let _ = filetime::set_symlink_file_times(&tmp.path, atime, mtime);
     } else {
-        let streamed = stream(ctx, buf, src, meta, &mut tmp, &mut copied);
+        let streamed = stream(ctx, buf, src, meta, &mut tmp, &mut copied, durable);
         if !matches!(streamed, Ok(Flow::Done)) {
             ctx.progress.bytes_done -= copied;
             return streamed;
@@ -384,6 +393,7 @@ fn stream(
     meta: &Metadata,
     tmp: &mut TempFile,
     copied: &mut u64,
+    durable: bool,
 ) -> io::Result<Flow> {
     let mut input = File::open(src)?;
     let mut out = tmp.create()?;
@@ -412,6 +422,10 @@ fn stream(
     let _ = out.set_permissions(meta.permissions());
     let (atime, mtime) = times(meta);
     let _ = filetime::set_file_handle_times(&out, Some(atime), Some(mtime));
+    // A move deletes the source next: the copy must be on disk first.
+    if durable {
+        out.sync_all()?;
+    }
     Ok(Flow::Done)
 }
 

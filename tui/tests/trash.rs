@@ -4,6 +4,7 @@
 
 #![cfg(all(unix, not(target_os = "macos")))]
 
+#[path = "it/common/mod.rs"]
 mod common;
 
 use common::*;

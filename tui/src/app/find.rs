@@ -162,12 +162,7 @@ impl App {
                 f.cancel();
                 self.screen = Screen::Panels;
             }
-            KeyCode::Up => f.cursor = f.cursor.saturating_sub(1),
-            KeyCode::Down => f.cursor = (f.cursor + 1).min(last),
-            KeyCode::PageUp => f.cursor = f.cursor.saturating_sub(page),
-            KeyCode::PageDown => f.cursor = (f.cursor + page).min(last),
-            KeyCode::Home => f.cursor = 0,
-            KeyCode::End => f.cursor = last,
+            code if super::scroll::move_cursor(&mut f.cursor, last, code, page) => {}
             KeyCode::Enter => {
                 let Some(path) = f.results.get(f.cursor).cloned() else {
                     return;
@@ -199,6 +194,10 @@ impl App {
         let a = self.active;
         let stay = self.panels[a].cwd() == dir && !self.panels[a].is_temporary();
         if !stay && !self.change_dir(a, dir) {
+            return;
+        }
+        if let Some(nav) = self.navs[a].as_mut() {
+            nav.select = Some(name.to_os_string());
             return;
         }
         if !self.panels[a].select_name(name) {

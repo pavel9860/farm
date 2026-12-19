@@ -5,8 +5,8 @@
 //! are viewed, opened and previewed the same way, through a temporary
 //! copy; archives on a host are not opened.
 
-use super::App;
 use super::quickview::QuickViewContent;
+use super::{App, tools};
 use crate::event::Effect;
 use crate::keymap::Action;
 use farm_core::associate::Association;
@@ -16,9 +16,7 @@ use farm_core::view::format_size;
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::thread;
+use std::sync::atomic::AtomicBool;
 
 /// Largest entry quick view copies out of an archive.
 const QUICK_VIEW_MAX: u64 = 64 << 20;
@@ -43,19 +41,15 @@ impl Archives {
 
 impl Drop for Archives {
     fn drop(&mut self) {
-        for task in [self.task.take(), self.preview.take()]
-            .into_iter()
-            .flatten()
-        {
-            task.cancel.store(true, Ordering::Relaxed);
-        }
+        self.task = None;
+        self.preview = None;
         self.vfs.clear();
     }
 }
 
+/// A running read; dropping it cancels the read.
 struct Task {
-    cancel: Arc<AtomicBool>,
-    rx: Receiver<io::Result<Output>>,
+    work: tools::task::Task<(), io::Result<Output>>,
     goal: Goal,
 }
 
@@ -85,25 +79,18 @@ fn spawn(
     goal: Goal,
     work: impl FnOnce(&Vfs, &AtomicBool) -> io::Result<Output> + Send + 'static,
 ) -> io::Result<Task> {
-    let cancel = Arc::new(AtomicBool::new(false));
-    let (tx, rx) = mpsc::channel();
     let vfs = vfs.clone();
-    let flag = Arc::clone(&cancel);
-    thread::Builder::new()
-        .name("farm-archive".into())
-        .spawn(move || {
-            let _ = tx.send(work(&vfs, &flag));
-        })?;
-    Ok(Task { cancel, rx, goal })
+    let work = tools::task::Task::spawn("archive", move |cancel, _| work(&vfs, cancel))?;
+    Ok(Task { work, goal })
 }
 
 /// Takes the result of `slot`'s task once it is ready.
 fn take_ready(slot: &mut Option<Task>) -> Option<(Goal, io::Result<Output>)> {
     let task = slot.as_ref()?;
-    let result = match task.rx.try_recv() {
-        Ok(result) => result,
-        Err(TryRecvError::Empty) => return None,
-        Err(TryRecvError::Disconnected) => Err(io::Error::other("the archive reader stopped")),
+    let result = match task.work.poll() {
+        tools::task::Polled::Done(result) => result,
+        tools::task::Polled::Running(_) => return None,
+        tools::task::Polled::Lost => Err(io::Error::other("the archive reader stopped")),
     };
     slot.take().map(|task| (task.goal, result))
 }
@@ -242,9 +229,7 @@ impl App {
         name: &str,
         work: impl FnOnce(&Vfs, &AtomicBool) -> io::Result<Output> + Send + 'static,
     ) {
-        if let Some(old) = self.archives.task.take() {
-            old.cancel.store(true, Ordering::Relaxed);
-        }
+        self.archives.task = None;
         match spawn(&self.archives.vfs, goal, work) {
             Ok(task) => {
                 self.archives.task = Some(task);
@@ -256,10 +241,9 @@ impl App {
 
     /// Esc while an archive is being read: stops it.
     fn cancel_archive_read(&mut self) -> bool {
-        let Some(task) = self.archives.task.take() else {
+        if self.archives.task.take().is_none() {
             return false;
-        };
-        task.cancel.store(true, Ordering::Relaxed);
+        }
         self.info("Cancelled");
         true
     }
@@ -361,9 +345,7 @@ impl App {
         if qv.path() == Some(entry.path.as_path()) {
             return;
         }
-        if let Some(old) = self.archives.preview.take() {
-            old.cancel.store(true, Ordering::Relaxed);
-        }
+        self.archives.preview = None;
         let shown = entry.path.clone();
         let loc = panel.location_of(&shown);
         let content = if entry.is_dir() && panel.is_remote() {

@@ -232,6 +232,33 @@ impl PanelState {
             archive::Target::Inside { depth, rows } => (rows, depth),
             archive::Target::Outside => (entry::read_directory(&dest)?, 0),
         };
+        self.switch_to(dest, raw, depth);
+        Ok(())
+    }
+
+    /// The directory [`PanelState::change_dir`] would read for `target`
+    /// when that is a plain local read that can run off-thread; `None`
+    /// for archives, hosts, temporary panels and the current directory.
+    pub fn plan_local_change(&self, target: &Path) -> Option<PathBuf> {
+        if !self.is_plain_local() {
+            return None;
+        }
+        let dest = normalize_lexically(&self.cwd.join(target));
+        (dest != self.cwd).then_some(dest)
+    }
+
+    /// Finishes a change planned by [`PanelState::plan_local_change`] with
+    /// the listing read meanwhile. False (nothing changes) when the panel
+    /// is no longer a plain local one.
+    pub fn commit_local_change(&mut self, dest: PathBuf, raw: Vec<PanelEntry>) -> bool {
+        if !self.is_plain_local() {
+            return false;
+        }
+        self.switch_to(dest, raw, 0);
+        true
+    }
+
+    fn switch_to(&mut self, dest: PathBuf, raw: Vec<PanelEntry>, depth: usize) {
         let left_archive = self.is_virtual() && depth == 0;
         self.keep_frames(depth);
         let old = std::mem::replace(&mut self.cwd, dest);
@@ -243,7 +270,6 @@ impl PanelState {
         if !self.finish_leaving(list, &old) && !left_archive {
             self.prev_dir = Some(old);
         }
-        Ok(())
     }
 
     /// Goes to the parent directory; does nothing at a filesystem root or

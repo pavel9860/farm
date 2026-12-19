@@ -12,6 +12,7 @@ mod keys;
 mod media;
 mod paths;
 mod rules;
+mod screen_keys;
 mod sections;
 mod template;
 mod values;
@@ -22,6 +23,10 @@ pub use media::{
     DEFAULT_SYNTAX_MAX_SIZE, ImagePreview, PanelConfig, PreviewConfig, ViewerConfig, parse_size,
 };
 pub use paths::{ConfigLocation, Platform, candidates, locate};
+pub use screen_keys::{
+    EDITOR_ACTIONS, EDITOR_DEFAULT_KEYS, VIEWER_ACTIONS, VIEWER_DEFAULT_KEYS, editor_action,
+    editor_default_bindings, viewer_action, viewer_default_bindings,
+};
 pub use template::default_config_text;
 pub use values::{DEFAULT_DATE_FORMAT, validate_date_format};
 
@@ -57,6 +62,10 @@ pub struct Config {
     pub menu: Vec<MenuEntry>,
     /// `[keys]` overrides, in file order; a chord appears at most once.
     pub keys: Vec<KeyBinding>,
+    /// `[editor_keys]` overrides of the built-in editor's commands.
+    pub editor_keys: Vec<KeyBinding>,
+    /// `[viewer_keys]` overrides of the built-in viewer's commands.
+    pub viewer_keys: Vec<KeyBinding>,
 }
 
 /// `[ui]`: appearance and panel defaults.

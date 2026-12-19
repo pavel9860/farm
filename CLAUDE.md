@@ -6,7 +6,7 @@ Plan and feature decisions: `plan/PLAN.md`. User research: `research/user-needs-
 ## Layout
 - `core/` (`farm_core`): no terminal I/O. jobs/ (background copy/move/delete/trash), fileops,
   panel/ + entry/sort/selection/glob (navigation model), viewer/ (streaming viewer), watch (DirWatcher),
-  find, dispatch, command_line, associate, archive (zip listing, pre-VFS), vfs/ (Location, Backend
+  find, dispatch, command_line, associate, vfs/ (Location, Backend
   trait, read-only archive backends, limits; panels browse archives via panel/archive.rs),
   vfs/sftp/ (russh connection on a runtime thread, auth, known_hosts, ssh config; host panels via
   panel/remote.rs, remote jobs in jobs/upload.rs + jobs/remote.rs).
@@ -16,7 +16,7 @@ Plan and feature decisions: `plan/PLAN.md`. User research: `research/user-needs-
 - `tui/` (`farm_tui`, binary `farm`): `App::handle_event(AppEvent) -> Vec<Effect>` state machine
   (app/), rendering (ui/), terminal guard + panic hook (term.rs), event loop (runtime.rs),
   cli.rs (option table), completions.rs and manpage.rs (generate `doc/`; `FARM_UPDATE_DOCS=1 cargo
-  test -p farm-tui --test docs` rewrites doc/farm.1 and doc/completions after option/key changes).
+  test -p farm-tui --test it docs::` rewrites doc/farm.1 and doc/completions after option/key changes).
 - `packaging/` templates, `.github/workflows/{ci,release}.yml`. Version lives in `[workspace.package]`.
 
 ## Toolchain

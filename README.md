@@ -359,6 +359,23 @@ git_status = true
 # [keys]
 # "ctrl+r" = "refresh"
 # "alt+u" = "user_menu"
+
+## The built-in editor (F4) has its own table, same chord syntax. Only
+## commands are bindable; cursor keys, enter, backspace, delete, tab and
+## typing always act as written. "none" unbinds a chord.
+## Actions: none, save, quit, undo, redo, delete_line, select_all, copy,
+##  cut, paste, toggle_syntax, next_encoding, previous_encoding,
+##  trim_whitespace, find, find_next.
+#
+# [editor_keys]
+# "ctrl+d" = "delete_line"
+
+## The built-in viewer (F3), same rules. A bare f also toggles follow.
+## Actions: none, quit, toggle_wrap, toggle_hex, toggle_syntax, follow,
+##  find, find_next, find_previous.
+#
+# [viewer_keys]
+# "ctrl+w" = "toggle_wrap"
 ```
 
 </details>

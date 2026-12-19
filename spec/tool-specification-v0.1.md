@@ -403,7 +403,6 @@ not listed):
 
 | Test file | `#[test]` count |
 |---|---|
-| `core/tests/adv_archive.rs` | 5 |
 | `core/tests/adv_archive_jobs.rs` | 2 |
 | `core/tests/adv_attrs_race.rs` | 3 |
 | `core/tests/adv_checksum.rs` | 2 |
@@ -423,7 +422,6 @@ not listed):
 | `core/tests/adv_undo.rs` | 5 |
 | `core/tests/adv_viewer.rs` | 9 |
 | `core/tests/adv_watch.rs` | 3 |
-| `core/tests/arc001_zip.rs` | 4 |
 | `core/tests/auto001_associations.rs` | 4 |
 | `core/tests/cfg001_config.rs` | 15 |
 | `core/tests/dirsize.rs` | 5 |

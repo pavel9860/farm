@@ -4,13 +4,12 @@
 use super::App;
 use super::dialog::edit_line;
 use super::nav::Overlay;
+use super::tools::task::{Polled, Task};
 use crate::keys::plain;
 use crossterm::event::{KeyCode, KeyEvent};
 use farm_core::command_line::CommandLine;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver};
-use std::thread;
 
 /// State of the bookmarks menu. The items themselves are the app's
 /// [`Bookmarks`](farm_core::bookmarks::Bookmarks).
@@ -20,29 +19,26 @@ pub struct BookmarkMenu {
     pub scroll: usize,
     edit: Option<CommandLine>,
     missing: HashSet<PathBuf>,
-    rx: Option<Receiver<HashSet<PathBuf>>>,
+    task: Option<Task<(), HashSet<PathBuf>>>,
 }
 
 impl BookmarkMenu {
     /// A menu over `paths`, checking in the background which of them no
     /// longer exist.
     fn open(paths: Vec<PathBuf>) -> BookmarkMenu {
-        let (tx, rx) = mpsc::channel();
-        let spawned = thread::Builder::new()
-            .name("farm-bookmark-check".into())
-            .spawn(move || {
-                let missing = paths
-                    .into_iter()
-                    .filter(|p| !p.is_dir() && !super::sftp::is_remote_entry(p))
-                    .collect();
-                let _ = tx.send(missing);
-            });
+        let task = Task::once("bookmark-check", move || {
+            paths
+                .into_iter()
+                .filter(|p| !p.is_dir() && !super::sftp::is_remote_entry(p))
+                .collect()
+        })
+        .ok();
         BookmarkMenu {
             cursor: 0,
             scroll: 0,
             edit: None,
             missing: HashSet::new(),
-            rx: spawned.ok().map(|_| rx),
+            task,
         }
     }
 
@@ -70,14 +66,14 @@ impl BookmarkMenu {
 
     /// Takes in the result of the existence check. Returns whether it came.
     pub(super) fn poll(&mut self) -> bool {
-        match self.rx.as_ref().map(Receiver::try_recv) {
-            Some(Ok(missing)) => {
+        match self.task.as_ref().map(Task::poll) {
+            Some(Polled::Done(missing)) => {
                 self.missing = missing;
-                self.rx = None;
+                self.task = None;
                 true
             }
-            Some(Err(mpsc::TryRecvError::Disconnected)) => {
-                self.rx = None;
+            Some(Polled::Lost) => {
+                self.task = None;
                 false
             }
             _ => false,

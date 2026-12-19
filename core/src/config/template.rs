@@ -4,7 +4,7 @@
 //! that can be uncommented as they are. The active settings equal
 //! [`Config::default`](super::Config::default).
 
-use super::ACTIONS;
+use super::{ACTIONS, EDITOR_ACTIONS, VIEWER_ACTIONS};
 
 const HEAD: &str = r##"## farm configuration (TOML).
 ##
@@ -151,6 +151,20 @@ git_status = true
 # [keys]
 # "ctrl+r" = "refresh"
 # "alt+u" = "user_menu"
+
+## The built-in editor (F4) has its own table, same chord syntax. Only
+## commands are bindable; cursor keys, enter, backspace, delete, tab and
+## typing always act as written. "none" unbinds a chord.
+## Actions: {editor_actions}.
+#
+# [editor_keys]
+# "ctrl+d" = "delete_line"
+
+## The built-in viewer (F3), same rules. A bare f also toggles follow.
+## Actions: {viewer_actions}.
+#
+# [viewer_keys]
+# "ctrl+w" = "toggle_wrap"
 "##;
 
 /// The default config file with comments, listing `themes` and every
@@ -158,6 +172,14 @@ git_status = true
 pub fn default_config_text(themes: &[&str]) -> String {
     HEAD.replace("{themes}", &wrap_list(themes, "## Colour theme: ".len()))
         .replace("{actions}", &wrap_list(ACTIONS, "## Actions: ".len()))
+        .replace(
+            "{viewer_actions}",
+            &wrap_list(VIEWER_ACTIONS, "## Actions: ".len()),
+        )
+        .replace(
+            "{editor_actions}",
+            &wrap_list(EDITOR_ACTIONS, "## Actions: ".len()),
+        )
 }
 
 /// `items` joined by ", ", broken into `##` comment lines of at most 76

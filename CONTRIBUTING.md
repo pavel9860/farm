@@ -63,13 +63,13 @@ such checks.)
 
 - `README.md` contains the default config file verbatim; when you change
   the config template, paste the output of `farm --print-default-config`
-  into it (`tui/tests/cfg003_cli.rs` checks).
+  into it (`tui/tests/it/cli_config.rs` checks).
 - `doc/farm.1` and `doc/completions/*` are generated from the option table
   (`tui/src/cli.rs`) and the keymap. After changing options, keys or help
   rows, regenerate them:
 
   ```sh
-  FARM_UPDATE_DOCS=1 cargo test -p farm-tui --test docs
+  FARM_UPDATE_DOCS=1 cargo test -p farm-tui --test it docs::
   ```
 
   Without the variable the test fails when the files are out of date.

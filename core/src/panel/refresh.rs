@@ -5,7 +5,7 @@ use crate::entry::{self, PanelEntry};
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 /// What a [`PanelState::refresh`] found. Name lists are sorted.
@@ -59,6 +59,19 @@ impl PanelState {
             Err(err) if self.cwd.is_dir() => Err(err),
             Err(err) => self.relocate().ok_or(err),
         }
+    }
+
+    /// True when [`PanelState::refresh`] would just re-read `cwd` as a plain
+    /// directory, so the read can be done elsewhere and handed to
+    /// [`PanelState::apply_read`].
+    pub fn is_plain_local(&self) -> bool {
+        self.list.is_none() && !self.is_virtual() && !self.is_remote()
+    }
+
+    /// Applies a directory read made off-thread for `dir`; false (and
+    /// nothing changes) when the panel has moved on since.
+    pub fn apply_read(&mut self, dir: &Path, raw: Vec<PanelEntry>) -> Option<RefreshReport> {
+        (self.is_plain_local() && self.cwd == dir).then(|| self.apply_refresh(raw))
     }
 
     fn relocate(&mut self) -> Option<RefreshReport> {

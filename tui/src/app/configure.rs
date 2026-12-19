@@ -3,6 +3,7 @@
 
 use super::App;
 use super::dialog::{Confirm, ConfirmKind, Dialog, Menu, MenuKind, Message};
+use crate::editor_keymap::{EditorKeymap, ViewerKeymap};
 use crate::event::Effect;
 use crate::keymap::Keymap;
 use crate::placeholders::{CommandContext, ExpandError, expand, expand_association};
@@ -29,6 +30,10 @@ pub(super) struct ConfigState {
     pub(super) highlight: Highlighter,
     /// The panels-screen keymap: built-in preset plus `[keys]`.
     pub(super) keymap: Keymap,
+    /// The built-in editor keymap: built-in chords plus `[editor_keys]`.
+    pub(super) editor_keymap: EditorKeymap,
+    /// The built-in viewer keymap: built-in chords plus `[viewer_keys]`.
+    pub(super) viewer_keymap: ViewerKeymap,
     /// The config file (existing or to be created).
     path: Option<PathBuf>,
     /// Whether a config has been applied yet (startup is the first time).
@@ -88,6 +93,8 @@ impl App {
         self.settings.date = DateFormat::new(&new.ui.date_format);
         self.settings.highlight = Highlighter::new(&new.highlight, self.color);
         self.settings.keymap = Keymap::new(new.ui.keymap, &new.keys);
+        self.settings.editor_keymap = EditorKeymap::new(&new.editor_keys);
+        self.settings.viewer_keymap = ViewerKeymap::new(&new.viewer_keys);
         self.settings.config = new;
         self.settings.path = path;
         self.settings.applied = true;

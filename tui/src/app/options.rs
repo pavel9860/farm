@@ -223,13 +223,9 @@ impl App {
             KeyCode::Esc | KeyCode::F(1) | KeyCode::F(10) | KeyCode::Enter => {
                 self.screen = Screen::Panels;
             }
-            KeyCode::Up => *scroll = scroll.saturating_sub(1),
-            KeyCode::Down => *scroll = (*scroll + 1).min(max),
-            KeyCode::PageUp => *scroll = scroll.saturating_sub(page),
-            KeyCode::PageDown => *scroll = (*scroll + page).min(max),
-            KeyCode::Home => *scroll = 0,
-            KeyCode::End => *scroll = max,
-            _ => {}
+            code => {
+                super::scroll::move_cursor(scroll, max, code, page);
+            }
         }
     }
 

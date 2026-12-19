@@ -5,7 +5,8 @@ use super::rules;
 use super::values;
 use super::{
     Config, Diagnostic, JobsConfig, KeyBinding, KeyChord, KeymapPreset, Parsed, Severity, UiConfig,
-    action, default_bindings, terminal_limit,
+    action, default_bindings, editor_action, editor_default_bindings, terminal_limit,
+    viewer_action, viewer_default_bindings,
 };
 use std::ops::Range;
 use toml::Spanned;
@@ -156,7 +157,35 @@ pub(super) fn parse(text: &str, themes: &[&str]) -> Parsed {
             }
             "keys" => {
                 if let Some(t) = ctx.table(name, value) {
-                    config.keys = keys(&mut ctx, t);
+                    config.keys = bindings(
+                        &mut ctx,
+                        t,
+                        action,
+                        &default_bindings(),
+                        "farm --print-default-config",
+                    );
+                }
+            }
+            "editor_keys" => {
+                if let Some(t) = ctx.table(name, value) {
+                    config.editor_keys = bindings(
+                        &mut ctx,
+                        t,
+                        editor_action,
+                        &editor_default_bindings(),
+                        "farm --print-default-config",
+                    );
+                }
+            }
+            "viewer_keys" => {
+                if let Some(t) = ctx.table(name, value) {
+                    config.viewer_keys = bindings(
+                        &mut ctx,
+                        t,
+                        viewer_action,
+                        &viewer_default_bindings(),
+                        "farm --print-default-config",
+                    );
                 }
             }
             "associations" => {
@@ -260,7 +289,15 @@ fn jobs(ctx: &mut Ctx<'_>, table: &DeTable<'_>, jobs: &mut JobsConfig) {
     }
 }
 
-fn keys(ctx: &mut Ctx<'_>, table: &DeTable<'_>) -> Vec<KeyBinding> {
+/// The bindings of a `[keys]`-style table; `find` names the valid actions
+/// and `defaults` are the built-in chords `none` can remove.
+fn bindings(
+    ctx: &mut Ctx<'_>,
+    table: &DeTable<'_>,
+    find: fn(&str) -> Option<&'static str>,
+    defaults: &[(KeyChord, &'static str)],
+    list_hint: &str,
+) -> Vec<KeyBinding> {
     let mut out: Vec<KeyBinding> = Vec::new();
     let mut entries: Vec<_> = table.iter().collect();
     entries.sort_by_key(|(key, _)| key.span().start);
@@ -275,12 +312,10 @@ fn keys(ctx: &mut Ctx<'_>, table: &DeTable<'_>) -> Vec<KeyBinding> {
         let Some(name) = ctx.string(key.get_ref(), value) else {
             continue;
         };
-        let Some(action) = action(name) else {
+        let Some(action) = find(name) else {
             ctx.error(
                 value.span(),
-                format!(
-                    "unknown action `{name}`; the action list is in `farm --print-default-config`"
-                ),
+                format!("unknown action `{name}`; the action list is in `{list_hint}`"),
             );
             continue;
         };
@@ -294,7 +329,7 @@ fn keys(ctx: &mut Ctx<'_>, table: &DeTable<'_>) -> Vec<KeyBinding> {
             );
             out.remove(i);
         }
-        if action == "none" && !default_bindings().iter().any(|(c, _)| *c == chord) {
+        if action == "none" && !defaults.iter().any(|(c, _)| *c == chord) {
             ctx.warn(
                 value.span(),
                 format!("{chord} has no default binding; \"none\" removes nothing"),

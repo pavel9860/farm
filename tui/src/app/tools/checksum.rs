@@ -96,17 +96,7 @@ pub struct VerifyTool {
 
 /// Moves a list cursor by a navigation key; returns whether it was one.
 fn navigate(cursor: &mut usize, len: usize, key: &KeyEvent, page: usize) -> bool {
-    let last = len.saturating_sub(1);
-    match key.code {
-        KeyCode::Up => *cursor = cursor.saturating_sub(1),
-        KeyCode::Down => *cursor = (*cursor + 1).min(last),
-        KeyCode::PageUp => *cursor = cursor.saturating_sub(page),
-        KeyCode::PageDown => *cursor = (*cursor + page).min(last),
-        KeyCode::Home => *cursor = 0,
-        KeyCode::End => *cursor = last,
-        _ => return false,
-    }
-    true
+    crate::app::scroll::move_cursor(cursor, len.saturating_sub(1), key.code, page)
 }
 
 impl App {

@@ -2,7 +2,6 @@
 //! terminal I/O. See spec/tool-specification-v0.1.md for requirement IDs
 //! referenced in doc comments throughout this crate.
 
-pub mod archive;
 pub mod associate;
 pub mod attrs;
 pub mod bookmarks;

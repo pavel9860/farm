@@ -54,6 +54,13 @@ impl<P: Send + 'static, T: Send + 'static> Task<P, T> {
     }
 }
 
+impl<T: Send + 'static> Task<(), T> {
+    /// Runs `work` on a new thread; no progress, cancel is not observed.
+    pub fn once(name: &str, work: impl FnOnce() -> T + Send + 'static) -> io::Result<Task<(), T>> {
+        Task::spawn(name, move |_, _| work())
+    }
+}
+
 impl<P, T> Task<P, T> {
     /// Drains what the worker sent.
     pub fn poll(&self) -> Polled<P, T> {

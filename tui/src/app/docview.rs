@@ -3,15 +3,15 @@
 //! text file.
 
 use super::App;
+use super::tools::task::{Polled, Task};
 use farm_core::docs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 /// Text being extracted in the background.
 pub struct DocJob {
     path: PathBuf,
-    rx: Receiver<io::Result<String>>,
+    task: Option<Task<(), io::Result<String>>>,
 }
 
 /// What a finished job produced.
@@ -27,12 +27,9 @@ pub enum DocResult {
 impl DocJob {
     /// Starts extracting the text of `path`.
     pub fn start(path: PathBuf) -> DocJob {
-        let (tx, rx) = mpsc::channel();
         let p = path.clone();
-        std::thread::spawn(move || {
-            let _ = tx.send(docs::extract_text(&p));
-        });
-        DocJob { path, rx }
+        let task = Task::once("doc-extract", move || docs::extract_text(&p)).ok();
+        DocJob { path, task }
     }
 
     /// The document.
@@ -42,11 +39,11 @@ impl DocJob {
 
     /// Takes the result if it arrived.
     pub fn poll(&mut self) -> DocResult {
-        match self.rx.try_recv() {
-            Ok(Ok(text)) => DocResult::Text(text),
-            Ok(Err(err)) => DocResult::Failed(err.to_string()),
-            Err(TryRecvError::Empty) => DocResult::Pending,
-            Err(TryRecvError::Disconnected) => DocResult::Failed("extraction stopped".into()),
+        match self.task.as_ref().map(Task::poll) {
+            Some(Polled::Done(Ok(text))) => DocResult::Text(text),
+            Some(Polled::Done(Err(err))) => DocResult::Failed(err.to_string()),
+            Some(Polled::Running(_)) => DocResult::Pending,
+            Some(Polled::Lost) | None => DocResult::Failed("extraction stopped".into()),
         }
     }
 }

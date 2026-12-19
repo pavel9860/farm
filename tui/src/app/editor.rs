@@ -2,7 +2,8 @@
 
 use super::dialog::{Confirm, ConfirmKind, Control, Dialog, Form, FormKind};
 use super::{App, Screen};
-use crate::keys::{ctrl_char, is_printable};
+use crate::editor_keymap::EditorAction;
+use crate::keys::is_printable;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use farm_core::textedit::{Encoding, TextBuffer};
 use farm_core::textedit_syntax::EditorHighlighter;
@@ -217,17 +218,13 @@ impl App {
         self.screen = Screen::Panels;
     }
 
-    pub(super) fn editor_key(&mut self, key: KeyEvent) {
-        let rows = self.editor_rows();
+    /// Runs a keymap command of the editor.
+    fn run_editor_action(&mut self, action: EditorAction) {
         let Screen::Editor(e) = &mut self.screen else {
             return;
         };
-        e.notice = None;
-        let mods = key.modifiers;
-        let none = mods.is_empty();
-        let ctrl = mods.contains(KeyModifiers::CONTROL);
-        match key.code {
-            KeyCode::Esc | KeyCode::F(10) if none => {
+        match action {
+            EditorAction::Quit => {
                 if e.buf.is_modified() {
                     self.dialog = Some(Dialog::Confirm(Confirm {
                         kind: ConfirmKind::EditorDiscard,
@@ -244,34 +241,30 @@ impl App {
                     self.screen = Screen::Panels;
                 }
             }
-            KeyCode::F(2) if none => e.save(),
-            KeyCode::Char(_) if ctrl_char(&key, 's') => e.save(),
-            KeyCode::Char(_) if ctrl_char(&key, 'z') => {
+            EditorAction::Save => e.save(),
+            EditorAction::Undo => {
                 if !e.buf.undo() {
                     e.notice = Some("Nothing to undo".into());
                 }
             }
-            KeyCode::Char(_) if ctrl_char(&key, 'r') => {
+            EditorAction::Redo => {
                 if !e.buf.redo() {
                     e.notice = Some("Nothing to redo".into());
                 }
             }
-            KeyCode::Char(_) if ctrl_char(&key, 'y') => e.buf.delete_line(),
-            KeyCode::Char(_) if ctrl_char(&key, 'a') => e.buf.select_all(),
-            KeyCode::Char(_) if ctrl_char(&key, 'c') => copy(e, &mut self.clipboard),
-            KeyCode::Insert if ctrl => copy(e, &mut self.clipboard),
-            KeyCode::Char(_) if ctrl_char(&key, 'x') => cut(e, &mut self.clipboard),
-            KeyCode::Delete if mods == KeyModifiers::SHIFT => cut(e, &mut self.clipboard),
-            KeyCode::Char(_) if ctrl_char(&key, 'v') => e.buf.insert_str(&self.clipboard),
-            KeyCode::Insert if mods == KeyModifiers::SHIFT => e.buf.insert_str(&self.clipboard),
-            KeyCode::F(5) if none => e.toggle_syntax(),
-            KeyCode::F(8) if none => e.reload_as(false),
-            KeyCode::F(8) if mods == KeyModifiers::SHIFT => e.reload_as(true),
-            KeyCode::Char(_) if ctrl_char(&key, 't') => {
+            EditorAction::DeleteLine => e.buf.delete_line(),
+            EditorAction::SelectAll => e.buf.select_all(),
+            EditorAction::Copy => copy(e, &mut self.clipboard),
+            EditorAction::Cut => cut(e, &mut self.clipboard),
+            EditorAction::Paste => e.buf.insert_str(&self.clipboard),
+            EditorAction::ToggleSyntax => e.toggle_syntax(),
+            EditorAction::NextEncoding => e.reload_as(false),
+            EditorAction::PreviousEncoding => e.reload_as(true),
+            EditorAction::TrimWhitespace => {
                 let n = e.buf.trim_trailing_whitespace();
                 e.notice = Some(format!("Trimmed {n} line(s)"));
             }
-            KeyCode::F(7) if none => {
+            EditorAction::Find => {
                 let form = Form::new(
                     FormKind::EditorSearch,
                     "Find / replace",
@@ -290,7 +283,27 @@ impl App {
                 );
                 self.dialog = Some(Dialog::Form(form));
             }
-            KeyCode::F(7) if mods == KeyModifiers::SHIFT => e.find(),
+            EditorAction::FindNext => e.find(),
+        }
+    }
+
+    pub(super) fn editor_key(&mut self, key: KeyEvent) {
+        let rows = self.editor_rows();
+        let Screen::Editor(e) = &mut self.screen else {
+            return;
+        };
+        e.notice = None;
+        let mods = key.modifiers;
+        let none = mods.is_empty();
+        let ctrl = mods.contains(KeyModifiers::CONTROL);
+        if let Some(action) = self.settings.editor_keymap.resolve(&key) {
+            self.run_editor_action(action);
+            return;
+        }
+        let Screen::Editor(e) = &mut self.screen else {
+            return;
+        };
+        match key.code {
             KeyCode::Up
             | KeyCode::Down
             | KeyCode::PageUp

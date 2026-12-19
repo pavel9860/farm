@@ -7,13 +7,12 @@
 //! shows nothing, and the folder is left alone for a while.
 
 use super::App;
+use super::tools::task::{Polled, Task};
 use farm_core::git::{self, DirStatus};
 use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
 /// Longest a `git status` run may take.
@@ -25,16 +24,7 @@ const CACHED_DIRS: usize = 32;
 
 type Outcome = io::Result<Option<DirStatus>>;
 
-struct Job {
-    outcome: Receiver<Outcome>,
-    cancel: Arc<AtomicBool>,
-}
-
-impl Drop for Job {
-    fn drop(&mut self) {
-        self.cancel.store(true, Ordering::Relaxed);
-    }
-}
+type Job = Task<(), Outcome>;
 
 #[derive(Default)]
 struct Slot {
@@ -65,15 +55,7 @@ impl GitPanels {
             slot.job = None;
             return;
         }
-        let (tx, outcome) = mpsc::channel();
-        let cancel = Arc::new(AtomicBool::new(false));
-        let flag = Arc::clone(&cancel);
-        let spawned = std::thread::Builder::new()
-            .name("farm-git".into())
-            .spawn(move || {
-                let _ = tx.send(git::run(&dir, GIT_TIMEOUT, &flag));
-            });
-        slot.job = spawned.ok().map(|_| Job { outcome, cancel });
+        slot.job = Task::spawn("git", move |cancel, _| git::run(&dir, GIT_TIMEOUT, cancel)).ok();
     }
 
     /// Points panel `i` at `dir` (`None`: no git status for it). A new
@@ -118,10 +100,10 @@ impl GitPanels {
             let Some(job) = &self.slots[i].job else {
                 continue;
             };
-            let outcome = match job.outcome.try_recv() {
-                Ok(outcome) => outcome,
-                Err(TryRecvError::Empty) => continue,
-                Err(TryRecvError::Disconnected) => Err(io::Error::other("git worker stopped")),
+            let outcome = match job.poll() {
+                Polled::Done(outcome) => outcome,
+                Polled::Running(_) => continue,
+                Polled::Lost => Err(io::Error::other("git worker stopped")),
             };
             self.slots[i].job = None;
             let Some(dir) = self.slots[i].dir.clone() else {
