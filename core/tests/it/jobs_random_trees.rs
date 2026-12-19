@@ -317,6 +317,10 @@ fn deep_tree_copy_move_and_delete_do_not_overflow() {
 }
 
 /// Writes `len` bytes of non-zero data so the copy cannot skip holes.
+/// Size of the file the cancel test copies: big enough that the copy is
+/// still running when the cancel lands.
+const BIG: usize = 256 << 20;
+
 fn big_file(path: &Path, len: usize) {
     let block: Vec<u8> = (0..1 << 20).map(|i| (i % 251 + 1) as u8).collect();
     let mut f = fs::File::create(path).unwrap();
@@ -332,7 +336,7 @@ fn big_file(path: &Path, len: usize) {
 fn cancelled_copy_and_cross_device_move_stop_fast_and_leave_no_partial_file() {
     let tmp = crate::tmp();
     let src = tmp.path().join("big.bin");
-    big_file(&src, 128 << 20);
+    big_file(&src, BIG);
     let shm = other_device_tmp();
     let mut targets = vec![(false, tmp.path().join("dest"))];
     if let Some(d) = &shm {
@@ -372,7 +376,7 @@ fn cancelled_copy_and_cross_device_move_stop_fast_and_leave_no_partial_file() {
         );
         assert_eq!(
             fs::metadata(&src).unwrap().len(),
-            128 << 20,
+            BIG as u64,
             "source damaged"
         );
     }
