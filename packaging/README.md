@@ -40,3 +40,21 @@ zsh, `farm.fish`); `farm --completions SHELL` prints the same scripts.
 
 Building from a source archive without `.git`: set `FARM_BUILD_COMMIT` to
 the commit hash so `farm --version` shows it.
+
+## Publishing for apt and Ubuntu App Center
+
+`release.yml` builds `.deb` (amd64, arm64) and a snap on every `v*` tag.
+Publishing needs accounts and keys that only the owner has:
+
+1. **Make the repository public** (it is private now); install links need it.
+2. **GitHub Releases (works with `apt install ./farm_*.deb` today):** attach the
+   `deb-*` artifacts to the release.
+3. **Ubuntu App Center = Snap Store:** create an account at snapcraft.io, run
+   `snapcraft register farm`, then `snapcraft upload --release=stable farm_*.snap`.
+   The snap uses classic confinement, which the store reviews manually: request
+   it in the forum.snapcraft.io "store-requests" category.
+4. **`apt-get install farm` from your own repo:** host a signed apt repo
+   (for example `reprepro` or `aptly` on GitHub Pages) with a GPG key you
+   create and keep. Users then add the key and a `sources.list.d` entry.
+5. **Official Debian/Ubuntu archives:** a separate, slow process (an ITP bug and
+   a sponsor); needs a Debian-style source package, not these files.

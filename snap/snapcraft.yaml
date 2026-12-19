@@ -1,0 +1,42 @@
+name: farm
+base: core24
+adopt-info: farm
+summary: Keyboard-first dual-pane terminal file manager
+description: |
+  farm is an orthodox (two-panel) file manager for the terminal in the Far
+  Manager tradition: Far keys by default, background copy/move/delete with
+  progress and cancel, trash and undo, live folder watching, archives as
+  folders, a streaming viewer with syntax highlighting, image previews and a
+  git status column.
+license: Apache-2.0
+website: https://github.com/pavel9860/farm
+source-code: https://github.com/pavel9860/farm
+issues: https://github.com/pavel9860/farm/issues
+grade: stable
+# A file manager must reach the whole filesystem; strict confinement cannot
+# do that. Classic confinement needs a manual Snap Store review.
+confinement: classic
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  farm:
+    command: bin/farm
+    completer: share/bash-completion/completions/farm
+
+parts:
+  farm:
+    plugin: rust
+    source: .
+    rust-path: [tui]
+    build-packages: [git]
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+    override-build: |
+      craftctl default
+      install -Dm644 doc/farm.1 "$CRAFT_PART_INSTALL/share/man/man1/farm.1"
+      install -Dm644 doc/completions/farm.bash \
+        "$CRAFT_PART_INSTALL/share/bash-completion/completions/farm"

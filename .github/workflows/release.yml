@@ -1,8 +1,9 @@
 name: Release build
 
-# Builds release binaries for a version tag and uploads them as workflow
-# artifacts. Nothing is published: no GitHub release is created and no
-# secrets are used. Attach the artifacts to a release by hand.
+# Builds release binaries, .deb packages and a snap for a version tag and
+# uploads them as workflow artifacts. Nothing is published: no GitHub
+# release is created and no secrets are used. See packaging/README.md for
+# publishing to apt and the Snap Store (Ubuntu App Center).
 
 on:
   push:
@@ -135,4 +136,52 @@ jobs:
         with:
           name: ${{ steps.version.outputs.name }}
           path: dist/*
+          if-no-files-found: error
+
+  deb:
+    name: deb ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - arch: arm64
+            target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97"
+          targets: ${{ matrix.target }}
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo install cargo-deb --locked
+      - run: cargo deb -p farm-tui --target ${{ matrix.target }} --locked
+      - name: Check the package
+        run: |
+          deb=$(ls target/${{ matrix.target }}/debian/*.deb)
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb" | grep -E 'usr/bin/farm|farm.1|LICENSE'
+          sudo dpkg -i "$deb"
+          farm --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.arch }}
+          path: target/${{ matrix.target }}/debian/*.deb
+          if-no-files-found: error
+
+  snap:
+    name: snap
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap
+          path: ${{ steps.build.outputs.snap }}
           if-no-files-found: error
