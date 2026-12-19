@@ -1,0 +1,6 @@
+farm
+Copyright 2026 farm contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It builds on third-party Rust crates, each under its own license; the list
+is in Cargo.lock and `cargo metadata`.

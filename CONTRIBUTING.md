@@ -110,5 +110,7 @@ The CI size gate keeps the release binary under 15 MiB.
 
 ## License
 
-Not yet decided: no license has been chosen, and the owner decides before
-1.0. Do not add a license file or a `license` field.
+farm is licensed under the Apache License 2.0 (`LICENSE`). By sending a
+contribution you agree it is licensed under the same terms (section 5 of
+the license). New dependencies must be permissively licensed (MIT, Apache-2.0,
+BSD, ISC, Unlicense, CC0 or similar); no GPL-only or LGPL-only crates.

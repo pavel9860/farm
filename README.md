@@ -592,8 +592,8 @@ spec/       the original v0.1 specification.
 
 ## License
 
-Not yet decided. No license has been chosen, so no rights beyond those
-granted by law are given yet; the owner will pick one before 1.0.
+Apache License 2.0; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+Contributions are accepted under the same license (section 5 of the license).
 
 ## Acknowledgments
 

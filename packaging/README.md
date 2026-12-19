@@ -12,7 +12,7 @@ by `.github/workflows/release.yml`.
 | `{{WINDOWS_ZIP_URL}}` | URL of `farm-{{VERSION}}-x86_64-pc-windows-msvc.zip` |
 | `{{WINDOWS_ZIP_SHA256}}` | its SHA-256 (the release workflow writes `.sha256` files) |
 | `{{HOMEPAGE}}` | project home page |
-| `{{LICENSE}}` | SPDX id of the license, once one is chosen |
+| `{{LICENSE}}` | SPDX id of the license: `Apache-2.0` |
 | `{{PUBLISHER}}` | name shown as the publisher (winget) |
 
 Files:
@@ -27,8 +27,8 @@ Files:
   `FarmProject.Farm` is a placeholder too.
 - Debian: `[package.metadata.deb]` in `tui/Cargo.toml`; build with
   `cargo build --release -p farm-tui && cargo deb -p farm-tui --no-build`.
-  Its `maintainer` is a placeholder and there is no license field yet, so
-  the generated `copyright` file says `License: UNLICENSED`. (Checked with
+  Its `maintainer` is a placeholder; the license comes from the crate
+  (`Apache-2.0`). (Checked with
   cargo-deb 3.8.0: it builds `farm_1.0.0~rc.1-1_amd64.deb` with the binary,
   the man page, the three completions, README and CHANGELOG.)
 

@@ -24,7 +24,7 @@ rustc 1.97, edition 2024, no MSRV pins. `cargo fmt`, `cargo clippy --workspace -
 `cargo test --workspace` must be green. A PTY exists; `tui/tests/pty_smoke.rs` drives the real binary.
 Targets x86_64-pc-windows-{gnu,msvc}, {x86_64,aarch64}-apple-darwin and *-linux-musl are installed:
 `cargo clippy --workspace --all-targets --target <t> -- -D warnings` must stay clean (macOS targets need
-`CARGO_FEATURE_PURE=1` so blake3's build script skips C). No license: never add one.
+`CARGO_FEATURE_PURE=1` so blake3's build script skips C). Licensed Apache-2.0: new dependencies must be permissively licensed.
 Tests run as root in CI-like sandboxes: chmod-based permission errors don't trigger.
 
 ## Rules

@@ -4,6 +4,7 @@ version.workspace = true
 description = "Core of the farm file manager: panels, jobs, viewer, VFS (no terminal I/O)"
 publish = false
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 
 [dependencies]

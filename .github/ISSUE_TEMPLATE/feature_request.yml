@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an addition or change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The task or problem, not the solution
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like farm to do?
+      description: Include the keys you would expect. See plan/PLAN.md for what was cut and why.
