@@ -22,10 +22,16 @@ fn reported_within(w: &DirWatcher, dir: &Path, timeout: Duration) -> bool {
     }
 }
 
-/// Lets trailing events of the previous step arrive, then discards them.
+/// Discards events until a quiet 150 ms passes (a slow runner, or FSEvents
+/// replaying the setup writes, delivers them late).
 fn settle(w: &DirWatcher) {
-    sleep(Duration::from_millis(150));
-    w.drain();
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        sleep(Duration::from_millis(150));
+        if w.drain().is_empty() || Instant::now() >= deadline {
+            return;
+        }
+    }
 }
 
 fn watched(dir: &Path) -> DirWatcher {
