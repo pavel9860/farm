@@ -145,11 +145,7 @@ impl QuickView {
         let options = self.options;
         self.picker
             .get_or_insert_with(|| {
-                let picker = graphics::picker(
-                    options.images,
-                    |k| std::env::var(k).ok(),
-                    graphics::cell_size(),
-                )?;
+                let picker = graphics::terminal_picker(options.images)?;
                 let mono = options.color == ColorMode::Monochrome;
                 (!(mono && picker.protocol_type() == ProtocolType::Halfblocks)).then_some(picker)
             })

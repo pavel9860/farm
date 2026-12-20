@@ -34,6 +34,7 @@ pub fn convert(event: Event, at: Instant) -> Option<AppEvent> {
 /// Runs the UI until the user quits; returns the active panel's directory.
 pub fn run(mut app: App) -> io::Result<PathBuf> {
     let mut tui = Tui::enter()?;
+    crate::graphics::probe();
     let size = tui.terminal().size()?;
     app.handle_event(AppEvent::Resize(size.width, size.height));
     let mut watcher = DirWatcher::new();

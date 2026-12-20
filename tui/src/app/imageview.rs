@@ -35,8 +35,7 @@ impl App {
         let mono = self.color == ColorMode::Monochrome;
         self.picker
             .get_or_insert_with(|| {
-                let picker =
-                    graphics::picker(mode, |k| std::env::var(k).ok(), graphics::cell_size())?;
+                let picker = graphics::terminal_picker(mode)?;
                 (!(mono && picker.protocol_type() == ProtocolType::Halfblocks)).then_some(picker)
             })
             .clone()

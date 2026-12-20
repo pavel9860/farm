@@ -436,11 +436,10 @@ toggles highlighting, F7 searches, F follows a growing file.
 
 Highlighting covers the languages bundled with syntect; very long lines and
 files over `[viewer] syntax_max_size` are shown plain. Images (PNG, JPEG,
-GIF, WebP, BMP) are drawn with the terminal's graphics protocol when farm
-recognises the terminal: kitty and Ghostty (kitty protocol), WezTerm, iTerm2
-and mintty (iTerm2 protocol), foot, mlterm, contour and VTE 0.76+ terminals
-such as GNOME Terminal and Ptyxis (sixel). Everywhere
-else they are drawn with half-block characters. `[preview] images` forces a
+GIF, WebP, BMP) are drawn with the graphics protocol the terminal says it
+supports: at startup farm asks it (kitty, iTerm2 or sixel). A terminal that
+does not answer, or has no graphics (a VTE terminal with sixel switched off,
+tmux without passthrough), gets half-block characters. `[preview] images` forces a
 protocol, half blocks, or off.
 
 ## Git status column
@@ -534,8 +533,8 @@ more key combinations through. Images fall back to half blocks inside tmux
 and screen (graphics protocols need passthrough). Alt+F-keys may need
 `set -g xterm-keys on` in older tmux versions.
 
-**Images look blocky.** farm only uses a graphics protocol for terminals it
-recognises from the environment (see Previews). Set `[preview] images =
+**Images look blocky.** farm only uses a graphics protocol the terminal
+reports at startup (see Previews). Set `[preview] images =
 "kitty"`, `"iterm2"` or `"sixel"` to force one if your terminal supports it.
 
 **Alt+F1 / Alt+F2 open the desktop menu.** Some desktops (GNOME, some window
