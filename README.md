@@ -439,7 +439,7 @@ files over `[viewer] syntax_max_size` are shown plain. Images (PNG, JPEG,
 GIF, WebP, BMP) are drawn with the graphics protocol the terminal says it
 supports: at startup farm asks it (kitty, iTerm2 or sixel). A terminal that
 does not answer, or has no graphics (a VTE terminal with sixel switched off,
-tmux without passthrough), gets half-block characters. `[preview] images` forces a
+tmux without passthrough), gets quadrant-block characters (2×2 pixels per cell). `[preview] images` forces a
 protocol, half blocks, or off.
 
 ## Git status column

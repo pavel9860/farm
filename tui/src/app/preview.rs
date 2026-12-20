@@ -1,6 +1,7 @@
 //! Image previews for quick view: decoding with hard limits and encoding
 //! for the terminal on a worker thread.
 
+use crate::quadrants::{self, Quadrants};
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
 use ratatui::layout::Size;
 use ratatui_image::picker::{Picker, ProtocolType};
@@ -123,9 +124,18 @@ pub enum ImageState {
     Failed(String),
 }
 
+/// An image ready to draw: through a graphics protocol, or as quadrant
+/// blocks when the terminal has none.
+pub enum Drawing {
+    /// Drawn by the terminal itself (kitty, iTerm2, sixel).
+    Protocol(Protocol),
+    /// Drawn as characters.
+    Blocks(Quadrants),
+}
+
 enum Reply {
     Decoded(ImageInfo),
-    Encoded(Size, Box<Protocol>),
+    Encoded(Size, Box<Drawing>),
     Failed(String),
 }
 
@@ -136,7 +146,7 @@ pub struct ImagePreview {
     requests: Sender<Size>,
     replies: Receiver<Reply>,
     state: ImageState,
-    encoded: Option<(Size, Box<Protocol>)>,
+    encoded: Option<(Size, Box<Drawing>)>,
     asked: Option<Size>,
     protocol: ProtocolType,
 }
@@ -176,7 +186,7 @@ impl ImagePreview {
 
     /// The image encoded for an area of `size`, if it is ready; otherwise
     /// asks the worker for it.
-    pub fn for_size(&mut self, size: Size) -> Option<&Protocol> {
+    pub fn for_size(&mut self, size: Size) -> Option<&Drawing> {
         if !matches!(self.state, ImageState::Ready(_)) {
             return None;
         }
@@ -231,12 +241,26 @@ fn work(path: &Path, picker: &Picker, requests: &Receiver<Size>, replies: &Sende
         while let Ok(newer) = requests.try_recv() {
             size = newer;
         }
-        let reply = match picker.new_protocol(
-            image.clone(),
-            size,
-            Resize::Scale(Some(FilterType::Triangle)),
-        ) {
-            Ok(p) => Reply::Encoded(size, Box::new(p)),
+        let drawing = if picker.protocol_type() == ProtocolType::Halfblocks {
+            let font = picker.font_size();
+            let fitted = quadrants::fit(
+                image.width(),
+                image.height(),
+                size,
+                (font.width, font.height),
+            );
+            Ok(Drawing::Blocks(Quadrants::new(&image, fitted)))
+        } else {
+            picker
+                .new_protocol(
+                    image.clone(),
+                    size,
+                    Resize::Scale(Some(FilterType::Triangle)),
+                )
+                .map(Drawing::Protocol)
+        };
+        let reply = match drawing {
+            Ok(d) => Reply::Encoded(size, Box::new(d)),
             Err(err) => Reply::Failed(err.to_string()),
         };
         if replies.send(reply).is_err() {

@@ -103,7 +103,7 @@ fn images_use_the_protocol_the_terminal_says_it_has() {
     assert!(shown.contains("half blocks"), "caption names the protocol");
     assert!(rfind(&blocks, b"\x1bP").is_none(), "no sixel sent");
     assert!(
-        shown.contains('\u{2580}') || shown.contains('\u{2584}'),
-        "half block glyphs"
+        shown.contains(['▀', '▄', '▌', '▐', '▘', '▝', '▖', '▗', '▚', '▞']),
+        "block glyphs"
     );
 }

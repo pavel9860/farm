@@ -12,6 +12,7 @@ pub mod keys;
 pub mod layout;
 pub mod manpage;
 pub mod placeholders;
+pub mod quadrants;
 pub mod runtime;
 pub mod settings;
 pub mod shell;

@@ -3,7 +3,7 @@
 
 use super::draw::{fill, frame, put};
 use super::viewer;
-use crate::app::preview::{ImagePreview, ImageState};
+use crate::app::preview::{Drawing, ImagePreview, ImageState};
 use crate::app::{QuickView, QuickViewContent};
 use crate::style::Styles;
 use crate::theme::{ColorCapability, ColorMode, degrade_color};
@@ -155,11 +155,15 @@ fn image(
     if !graphics && !halfblocks {
         return;
     }
-    if let Some(protocol) = img.for_size(Size::new(area.width, area.height)) {
-        Image::new(protocol).render(area, buf);
-        if halfblocks && let ColorMode::Color(cap) = color {
-            degrade_cells(buf, area, cap);
+    match img.for_size(Size::new(area.width, area.height)) {
+        Some(Drawing::Protocol(protocol)) => Image::new(protocol).render(area, buf),
+        Some(Drawing::Blocks(blocks)) => {
+            blocks.render(area, buf);
+            if let ColorMode::Color(cap) = color {
+                degrade_cells(buf, area, cap);
+            }
         }
+        None => {}
     }
 }
 
