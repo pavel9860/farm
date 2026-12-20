@@ -15,8 +15,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  # Release binary size budget (plan §1): 15 MiB.
-  SIZE_LIMIT_BYTES: 15728640
+  # Release binary size budget (plan §1): 20 MiB.
+  SIZE_LIMIT_BYTES: 20971520
 
 jobs:
   build:

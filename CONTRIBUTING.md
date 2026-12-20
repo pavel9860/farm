@@ -106,7 +106,7 @@ cargo test -p farm-tui --test pty_smoke -- --nocapture
 `.github/workflows/release.yml` builds release archives for a `v*` tag
 (the tag must match the crate version) and uploads them as workflow
 artifacts; it publishes nothing. Packaging templates are in `packaging/`.
-The CI size gate keeps the release binary under 15 MiB.
+The CI size gate keeps the release binary under 20 MiB.
 
 ## License
 

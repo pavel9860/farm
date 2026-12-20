@@ -20,8 +20,8 @@ env:
   # killed on a full runner disk.
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_INCREMENTAL: 0
-  # Release binary size budget (plan §1): 15 MiB.
-  SIZE_LIMIT_BYTES: 15728640
+  # Release binary size budget (plan §1): 20 MiB.
+  SIZE_LIMIT_BYTES: 20971520
 
 jobs:
   check:

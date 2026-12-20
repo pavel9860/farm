@@ -10,7 +10,7 @@ rust-version.workspace = true
 [dependencies]
 filetime = "0.2"
 encoding_rs = "0.8"
-pdf-extract = { version = "0.9", default-features = false }
+pdf_oxide = { version = "0.3", default-features = false, features = ["legacy-crypto"] }
 zip = { version = "9", default-features = false, features = ["deflate"] }
 notify = "9"
 unicode-width = "0.2"

@@ -73,9 +73,24 @@ pub fn extract_text(path: &Path) -> io::Result<String> {
 fn pdf_text(path: &Path) -> io::Result<String> {
     // The parser panics on some malformed files; contain that here.
     let path = path.to_path_buf();
-    std::panic::catch_unwind(move || pdf_extract::extract_text(&path))
-        .map_err(|_| invalid("cannot read this PDF"))?
-        .map_err(|e| invalid(format!("PDF: {e}")))
+    std::panic::catch_unwind(move || {
+        let doc = pdf_oxide::PdfDocument::open(&path).map_err(|e| e.to_string())?;
+        let pages = doc.page_count().map_err(|e| e.to_string())?;
+        let mut out = String::new();
+        for page in 0..pages {
+            // A page without extractable text (images, odd fonts) is skipped.
+            if let Ok(text) = doc.extract_text(page) {
+                out.push_str(&text);
+                out.push('\n');
+            }
+            if out.len() > MAX_TEXT_BYTES * 2 {
+                break;
+            }
+        }
+        Ok::<_, String>(out)
+    })
+    .map_err(|_| invalid("cannot read this PDF"))?
+    .map_err(|e| invalid(format!("PDF: {e}")))
 }
 
 /// Text of the named parts, plus every part whose name starts with one of

@@ -7,6 +7,8 @@ All notable changes to farm. The format follows
 
 ## Unreleased
 
+- PDF text is read through the fonts' ToUnicode maps (pdf_oxide replaces pdf-extract), so PDFs from Word and calibre no longer show "no text found" or garbage. The release binary grew to about 19 MB; the size budget is now 20 MiB.
+
 - Images use sixel in VTE terminals (GNOME Terminal, Ptyxis, Tilix), and any recognised graphics protocol is used even when the terminal reports no pixel size, instead of blurry half blocks.
 - Licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`); community files (code of conduct, security policy, issue and pull request templates, Dependabot).
 - Checkpoints (Ctrl+F10): a snapshot of the active folder kept outside it, with small files copied and larger ones hard-linked. Ctrl+F11 lists what was added, modified or deleted since (Enter: diff, Space: mark, F5: restore; newer files go to the trash first). Alt+F3 diffs the file under the cursor against git HEAD, or the newest checkpoint. Settings in `[safety]`.

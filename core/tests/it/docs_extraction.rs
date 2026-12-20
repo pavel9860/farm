@@ -14,15 +14,20 @@ fn zip_with(path: &Path, parts: &[(&str, &str)]) {
     z.finish().unwrap();
 }
 
-fn minimal_pdf(text: &str) -> Vec<u8> {
-    let stream = format!("BT /F1 18 Tf 20 100 Td ({text}) Tj ET");
-    let objs = [
+fn stream_obj(body: &str) -> String {
+    format!("<< /Length {} >>\nstream\n{body}\nendstream", body.len())
+}
+
+/// A one-page PDF whose objects are `body` (objects 4 and up); object 4 is
+/// the page content, object 5 the font `/F1`.
+fn pdf_with(content: &str, font_objs: &[String]) -> Vec<u8> {
+    let mut objs = vec![
         "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_owned(),
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>".to_owned(),
-        format!("<< /Length {} >>\nstream\n{stream}\nendstream", stream.len()),
-        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned(),
+        stream_obj(content),
     ];
+    objs.extend_from_slice(font_objs);
     let mut out = b"%PDF-1.4\n".to_vec();
     let mut offs = Vec::new();
     for (i, o) in objs.iter().enumerate() {
@@ -42,6 +47,31 @@ fn minimal_pdf(text: &str) -> Vec<u8> {
         .as_bytes(),
     );
     out
+}
+
+fn minimal_pdf(text: &str) -> Vec<u8> {
+    pdf_with(
+        &format!("BT /F1 18 Tf 20 100 Td ({text}) Tj ET"),
+        &["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned()],
+    )
+}
+
+/// Text shown with a CID font (Identity-H) whose glyph ids are not
+/// character codes; only the ToUnicode map says what they mean. Word and
+/// calibre emit PDFs like this.
+fn cid_pdf() -> Vec<u8> {
+    let cmap = "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n\
+        1 begincodespacerange <0000> <FFFF> endcodespacerange\n\
+        4 beginbfchar <0003> <0020> <0024> <0041> <0025> <0042> <0026> <0043> endbfchar\n\
+        endcmap end end";
+    pdf_with(
+        "BT /F1 18 Tf 20 100 Td <00240025002600030024> Tj ET",
+        &[
+            "<< /Type /Font /Subtype /Type0 /BaseFont /Test /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R >>".to_owned(),
+            "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Test /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /DW 600 >>".to_owned(),
+            stream_obj(cmap),
+        ],
+    )
 }
 
 #[test]
@@ -98,6 +128,15 @@ fn word_excel_powerpoint_and_opendocument_files_yield_text() {
         )],
     );
     assert_eq!(extract_text(&d("a.odt")).unwrap(), "Title\nBody\nnext\n");
+}
+
+#[test]
+fn pdf_text_with_glyph_ids_is_read_through_the_tounicode_map() {
+    let dir = crate::tmp();
+    let p = dir.path().join("cid.pdf");
+    std::fs::write(&p, cid_pdf()).unwrap();
+    let text = extract_text(&p).unwrap();
+    assert!(text.contains("ABC A"), "{text:?}");
 }
 
 #[test]

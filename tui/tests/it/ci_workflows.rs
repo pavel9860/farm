@@ -46,7 +46,7 @@ fn toolchain_and_size_budget_agree_across_files() {
         readme.contains("Rust 1.97"),
         "README names the same minimum"
     );
-    assert!(ci.contains("SIZE_LIMIT_BYTES: 15728640"), "15 MiB budget");
+    assert!(ci.contains("SIZE_LIMIT_BYTES: 20971520"), "20 MiB budget");
 }
 
 #[test]
