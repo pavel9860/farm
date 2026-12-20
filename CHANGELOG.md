@@ -7,6 +7,7 @@ All notable changes to farm. The format follows
 
 ## Unreleased
 
+- The F8 dialog offers Trash, Delete permanently and Cancel; Shift+F9 opens the options menu, Shift+F10 quits, Backspace goes to the parent folder; F9 opens the options menu in the editor.
 - PDF text is read through the fonts' ToUnicode maps (pdf_oxide replaces pdf-extract), so PDFs from Word and calibre no longer show "no text found" or garbage, and a 190-page book is extracted in about 0.12 s (1.6 s with the library's own text assembly). The release binary grew to about 19 MB; the size budget is now 20 MiB.
 
 - Images: the graphics protocol is chosen by asking the terminal at startup (device attributes and cell size) instead of guessing from environment variables. Terminals without one (Ptyxis and GNOME Terminal ship with sixel off) get quadrant blocks in quick view, twice the horizontal detail of half blocks, and F3 on a local image opens the desktop image viewer when there is a desktop session.

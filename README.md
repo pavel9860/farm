@@ -125,10 +125,11 @@ keymap. The essentials:
 
 | Key | Action |
 |---|---|
-| F1 / F2 / F9 / F10 | help / user menu / menus / quit |
+| F1 / F2 / F9 / F10 | help / user menu / menus (Shift+F9 too) / quit (Shift+F10 too) |
 | F3 / F4 | view / edit |
 | F5 / F6 / Shift+F6 | copy / move / rename |
-| F7 / F8 / Shift+F8 | make folder / trash / delete permanently |
+| F7 / F8 / Shift+F8 | make folder / trash (the dialog also offers Delete permanently) / delete permanently (Shift+Del too) |
+| Backspace | parent folder (edits the command line when it has text) |
 | Ctrl+Z | undo the last trash, move, rename or new folder |
 | F12 | background jobs |
 | Alt+F1 / Alt+F2 | drives or mount points for the left / right panel |
@@ -396,7 +397,7 @@ git_status = true
 ## typing always act as written. "none" unbinds a chord.
 ## Actions: none, save, quit, undo, redo, delete_line, select_all, copy,
 ##  cut, paste, toggle_syntax, next_encoding, previous_encoding,
-##  trim_whitespace, find, find_next.
+##  trim_whitespace, find, find_next, options.
 #
 # [editor_keys]
 # "ctrl+d" = "delete_line"

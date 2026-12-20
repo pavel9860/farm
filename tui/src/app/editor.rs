@@ -248,6 +248,7 @@ impl App {
                 self.dialog = Some(Dialog::Form(form));
             }
             EditorAction::FindNext => e.find(),
+            EditorAction::Options => self.options_menu(),
         }
     }
 

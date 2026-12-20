@@ -22,6 +22,7 @@ pub const EDITOR_ACTIONS: &[&str] = &[
     "trim_whitespace",
     "find",
     "find_next",
+    "options",
 ];
 
 /// The editor's built-in chords and the actions they run.
@@ -46,6 +47,7 @@ pub const EDITOR_DEFAULT_KEYS: &[(&str, &str)] = &[
     ("ctrl+t", "trim_whitespace"),
     ("F7", "find"),
     ("shift+F7", "find_next"),
+    ("F9", "options"),
 ];
 
 /// Names `[viewer_keys]` accepts as actions, plus `none`.

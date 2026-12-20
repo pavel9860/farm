@@ -145,7 +145,7 @@ impl App {
                     size,
                     "This cannot be undone.".into(),
                 ],
-                buttons: vec!["Delete".into(), "Cancel".into()],
+                buttons: vec!["Delete permanently".into(), "Cancel".into()],
                 focus: 1,
                 danger: true,
                 kind: ConfirmKind::Delete(paths),
@@ -154,7 +154,7 @@ impl App {
             Confirm {
                 title: "Move to trash".into(),
                 lines: vec![format!("Move {what} to the trash?"), size],
-                buttons: vec!["Trash".into(), "Cancel".into()],
+                buttons: vec!["Trash".into(), "Delete permanently".into(), "Cancel".into()],
                 focus: 0,
                 danger: false,
                 kind: ConfirmKind::Trash(paths),
@@ -188,6 +188,10 @@ impl App {
         match (dialog, outcome) {
             (Dialog::Form(form), Outcome::Submit) => self.submit_form(form),
             (Dialog::Confirm(c), Outcome::Button(0)) => self.confirmed(c.kind, fx),
+            // "Delete permanently" on the trash dialog: ask again, as Shift+Del does.
+            (Dialog::Confirm(c), Outcome::Button(1)) if matches!(c.kind, ConfirmKind::Trash(_)) => {
+                self.confirm_delete(true);
+            }
             (Dialog::Secret(s), Outcome::Submit) => self.answer_secret(s),
             (Dialog::Conflict(p), Outcome::Conflict(r)) => self.jobs.answer_conflict(p.id, r),
             (Dialog::JobError(p), Outcome::JobError(a)) => self.jobs.answer_error(p.id, a),

@@ -27,6 +27,7 @@ pub enum EditorAction {
     TrimWhitespace,
     Find,
     FindNext,
+    Options,
 }
 
 const NAMES: &[(&str, EditorAction)] = &[
@@ -45,6 +46,7 @@ const NAMES: &[(&str, EditorAction)] = &[
     ("trim_whitespace", EditorAction::TrimWhitespace),
     ("find", EditorAction::Find),
     ("find_next", EditorAction::FindNext),
+    ("options", EditorAction::Options),
 ];
 
 impl EditorAction {

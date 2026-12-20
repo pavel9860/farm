@@ -31,6 +31,7 @@ mod slow_nav;
 mod themes;
 mod tools_ops;
 mod tools_rename;
+mod ui_commands;
 mod undo;
 mod viewer;
 
