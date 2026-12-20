@@ -7,7 +7,7 @@ All notable changes to farm. The format follows
 
 ## Unreleased
 
-- PDF text is read through the fonts' ToUnicode maps (pdf_oxide replaces pdf-extract), so PDFs from Word and calibre no longer show "no text found" or garbage, and a 190-page book is extracted in about 0.12 s instead of 34 s. The release binary grew to about 19 MB; the size budget is now 20 MiB.
+- PDF text is read through the fonts' ToUnicode maps (pdf_oxide replaces pdf-extract), so PDFs from Word and calibre no longer show "no text found" or garbage, and a 190-page book is extracted in about 0.12 s (1.6 s with the library's own text assembly). The release binary grew to about 19 MB; the size budget is now 20 MiB.
 
 - Images: the graphics protocol is chosen by asking the terminal at startup (device attributes and cell size) instead of guessing from environment variables; a terminal without graphics, or one that does not answer, gets half blocks.
 - Licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`); community files (code of conduct, security policy, issue and pull request templates, Dependabot).
