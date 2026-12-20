@@ -66,8 +66,8 @@ pub fn cell_size() -> Option<(u16, u16)> {
 }
 
 /// The picker for `mode`, or `None` when images are off. `cell` is the
-/// cell size in pixels, when known; a graphics protocol without it falls
-/// back to half blocks, which do not need it to be exact.
+/// cell size in pixels, when known; without it a 10×20 cell is assumed
+/// (many terminals, VTE among them, report no pixel size).
 pub fn picker(
     mode: ImagePreview,
     var: impl Fn(&str) -> Option<String>,
@@ -79,10 +79,7 @@ pub fn picker(
         ImagePreview::Kitty => ProtocolType::Kitty,
         ImagePreview::Iterm2 => ProtocolType::Iterm2,
         ImagePreview::Sixel => ProtocolType::Sixel,
-        ImagePreview::Auto => match (protocol_from_env(var), cell) {
-            (Some(p), Some(_)) => p,
-            _ => ProtocolType::Halfblocks,
-        },
+        ImagePreview::Auto => protocol_from_env(var).unwrap_or(ProtocolType::Halfblocks),
     };
     let (w, h) = cell.unwrap_or(DEFAULT_CELL);
     #[allow(deprecated)]
@@ -144,8 +141,11 @@ mod tests {
         let p = picker(ImagePreview::Auto, &kitty, Some((9, 18))).unwrap();
         assert_eq!(p.protocol_type(), ProtocolType::Kitty);
         assert_eq!((p.font_size().width, p.font_size().height), (9, 18));
-        // No pixel size: half blocks even in kitty.
+        // No pixel size reported: the protocol is still used, with a default cell.
         let p = picker(ImagePreview::Auto, &kitty, None).unwrap();
+        assert_eq!(p.protocol_type(), ProtocolType::Kitty);
+        assert_eq!((p.font_size().width, p.font_size().height), DEFAULT_CELL);
+        let p = picker(ImagePreview::Auto, env(&[("TERM", "xterm-256color")]), None).unwrap();
         assert_eq!(p.protocol_type(), ProtocolType::Halfblocks);
         let p = picker(ImagePreview::Halfblocks, &kitty, Some((9, 18))).unwrap();
         assert_eq!(p.protocol_type(), ProtocolType::Halfblocks);
