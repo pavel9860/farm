@@ -41,6 +41,19 @@ impl App {
             .clone()
     }
 
+    /// Whether `path` is a local image the terminal could only show as
+    /// coarse blocks while the desktop has a proper viewer.
+    pub(super) fn image_wants_desktop_viewer(&mut self, path: &Path) -> bool {
+        let mode = self.settings.config.preview.images;
+        is_image(path)
+            && self.active_panel().is_plain_local()
+            && self.image_picker().is_some_and(|p| {
+                graphics::prefers_external_viewer(mode, p.protocol_type(), |k| {
+                    std::env::var(k).ok()
+                })
+            })
+    }
+
     /// The images next to the cursor entry, as paths.
     fn folder_images(&self) -> Vec<PathBuf> {
         self.active_panel()

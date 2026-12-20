@@ -23,7 +23,7 @@ impl App {
         match action {
             Action::Help => self.screen = Screen::Help { scroll: 0 },
             Action::UserMenu => self.user_menu(),
-            Action::View => self.view_cursor(),
+            Action::View => self.view_cursor(fx),
             Action::Edit => self.edit_cursor(fx, true),
             Action::EditExternal => self.edit_cursor(fx, false),
             Action::Copy => self.transfer_dialog(TransferOp::Copy, false),

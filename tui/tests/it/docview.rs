@@ -3,12 +3,23 @@
 use crate::common::*;
 use crossterm::event::{KeyCode, KeyModifiers};
 use farm_tui::app::{App, Screen};
+use farm_tui::event::Effect;
+use farm_tui::settings::LoadedConfig;
 use std::fs;
 use std::io::Write;
 use std::path::Path;
 use std::time::Duration;
 
 const NONE: KeyModifiers = KeyModifiers::NONE;
+
+/// Images drawn in the terminal whatever the machine running the tests
+/// has (a desktop would otherwise hand F3 to its own viewer).
+fn in_terminal(app: &mut App) {
+    app.apply_config(LoadedConfig::from_text(
+        "[preview]\nimages = \"halfblocks\"\n",
+        None,
+    ));
+}
 
 fn docx(path: &Path, text: &str) {
     let mut z = zip::ZipWriter::new(fs::File::create(path).unwrap());
@@ -92,6 +103,7 @@ fn f3_on_an_image_is_full_screen_and_steps_through_the_folder() {
     png(&dir.path().join("b.png"), [0, 255, 0]);
     fs::write(dir.path().join("c.txt"), "x").unwrap();
     let mut app = app(dir.path(), dir.path());
+    in_terminal(&mut app);
     goto(&mut app, "a.png");
     fkey(&mut app, 3, NONE);
     assert!(matches!(app.screen(), Screen::Image(_)));
@@ -112,6 +124,7 @@ fn a_broken_image_reports_instead_of_crashing() {
     let dir = crate::tmp();
     fs::write(dir.path().join("bad.png"), b"\x89PNG garbage").unwrap();
     let mut app = app(dir.path(), dir.path());
+    in_terminal(&mut app);
     goto(&mut app, "bad.png");
     fkey(&mut app, 3, NONE);
     let mut shown = String::new();
@@ -123,4 +136,31 @@ fn a_broken_image_reports_instead_of_crashing() {
         pump_until(&mut app, Duration::from_millis(20), |_| false);
     }
     assert!(shown.contains("cannot show image"), "{shown}");
+}
+
+#[test]
+fn f3_on_an_image_without_terminal_graphics_goes_to_the_desktop_viewer() {
+    let dir = crate::tmp();
+    png(&dir.path().join("a.png"), [255, 0, 0]);
+    let mut app = app(dir.path(), dir.path());
+    goto(&mut app, "a.png");
+    let effects = fkey(&mut app, 3, NONE);
+    // The test terminal answers no graphics query, so images would be blocks.
+    let desktop = ["WAYLAND_DISPLAY", "DISPLAY"]
+        .iter()
+        .any(|k| std::env::var_os(k).is_some_and(|v| !v.is_empty()));
+    if desktop {
+        assert!(
+            effects
+                .iter()
+                .any(|e| matches!(e, Effect::OpenSystem { .. })),
+            "handed to the desktop viewer"
+        );
+        assert!(matches!(app.screen(), Screen::Panels));
+    } else {
+        assert!(
+            matches!(app.screen(), Screen::Image(_)),
+            "no desktop: in the terminal"
+        );
+    }
 }

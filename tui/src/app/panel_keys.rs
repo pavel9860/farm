@@ -163,7 +163,7 @@ impl App {
         }
     }
 
-    pub(super) fn view_cursor(&mut self) {
+    pub(super) fn view_cursor(&mut self, fx: &mut Vec<Effect>) {
         if self.archive_view() {
             return;
         }
@@ -177,7 +177,11 @@ impl App {
             self.compute_dir_sizes();
         } else {
             let path = entry.path.clone();
-            self.open_viewer(path);
+            if self.image_wants_desktop_viewer(&path) {
+                fx.push(Effect::OpenSystem { path });
+            } else {
+                self.open_viewer(path);
+            }
         }
     }
 

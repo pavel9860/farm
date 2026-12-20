@@ -9,7 +9,7 @@ All notable changes to farm. The format follows
 
 - PDF text is read through the fonts' ToUnicode maps (pdf_oxide replaces pdf-extract), so PDFs from Word and calibre no longer show "no text found" or garbage, and a 190-page book is extracted in about 0.12 s (1.6 s with the library's own text assembly). The release binary grew to about 19 MB; the size budget is now 20 MiB.
 
-- Images: the graphics protocol is chosen by asking the terminal at startup (device attributes and cell size) instead of guessing from environment variables. Terminals without one (Ptyxis and GNOME Terminal ship with sixel off) get quadrant blocks, twice the horizontal detail of half blocks.
+- Images: the graphics protocol is chosen by asking the terminal at startup (device attributes and cell size) instead of guessing from environment variables. Terminals without one (Ptyxis and GNOME Terminal ship with sixel off) get quadrant blocks in quick view, twice the horizontal detail of half blocks, and F3 on a local image opens the desktop image viewer when there is a desktop session.
 - Licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`); community files (code of conduct, security policy, issue and pull request templates, Dependabot).
 - Checkpoints (Ctrl+F10): a snapshot of the active folder kept outside it, with small files copied and larger ones hard-linked. Ctrl+F11 lists what was added, modified or deleted since (Enter: diff, Space: mark, F5: restore; newer files go to the trash first). Alt+F3 diffs the file under the cursor against git HEAD, or the newest checkpoint. Settings in `[safety]`.
 - `[safety] protect`: farm refuses to delete, trash or move away the listed folders and everything below; the home folder, its parents and the filesystem root are always protected.

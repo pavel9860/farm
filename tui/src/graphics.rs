@@ -58,6 +58,21 @@ pub fn picker(mode: ImagePreview, probed: Option<&Picker>) -> Option<Picker> {
     Some(picker)
 }
 
+/// Whether F3 on an image should hand it to the desktop's image viewer:
+/// the terminal can only show it as coarse blocks (`Auto` found no graphics
+/// protocol) and a desktop session exists to open it in. Forcing a protocol
+/// or `halfblocks` keeps the preview in the terminal.
+pub fn prefers_external_viewer(
+    mode: ImagePreview,
+    protocol: ProtocolType,
+    var: impl Fn(&str) -> Option<String>,
+) -> bool {
+    let set = |k: &str| var(k).is_some_and(|v| !v.is_empty());
+    mode == ImagePreview::Auto
+        && protocol == ProtocolType::Halfblocks
+        && (set("WAYLAND_DISPLAY") || set("DISPLAY"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,6 +103,30 @@ mod tests {
         let p = picker(ImagePreview::Auto, None).unwrap();
         assert_eq!(p.protocol_type(), ProtocolType::Halfblocks);
         assert_eq!((p.font_size().width, p.font_size().height), DEFAULT_CELL);
+    }
+
+    #[test]
+    fn blocky_terminals_with_a_desktop_use_the_external_viewer() {
+        let env = |k: &str| (k == "WAYLAND_DISPLAY").then(|| "wayland-0".to_owned());
+        let none = |_: &str| None;
+        let (auto, blocks, sixel) = (
+            ImagePreview::Auto,
+            ProtocolType::Halfblocks,
+            ProtocolType::Sixel,
+        );
+        assert!(prefers_external_viewer(auto, blocks, env));
+        assert!(
+            !prefers_external_viewer(auto, blocks, none),
+            "ssh: no desktop"
+        );
+        assert!(
+            !prefers_external_viewer(auto, sixel, env),
+            "real pixels in the terminal"
+        );
+        assert!(
+            !prefers_external_viewer(ImagePreview::Halfblocks, blocks, env),
+            "asked for blocks"
+        );
     }
 
     #[test]
