@@ -28,6 +28,12 @@ fn pdf_with(content: &str, font_objs: &[String]) -> Vec<u8> {
         stream_obj(content),
     ];
     objs.extend_from_slice(font_objs);
+    write_pdf(&objs)
+}
+
+/// Serializes `objs` (numbered from 1) with a cross-reference table; the
+/// first object is the catalog.
+fn write_pdf(objs: &[String]) -> Vec<u8> {
     let mut out = b"%PDF-1.4\n".to_vec();
     let mut offs = Vec::new();
     for (i, o) in objs.iter().enumerate() {
@@ -47,6 +53,32 @@ fn pdf_with(content: &str, font_objs: &[String]) -> Vec<u8> {
         .as_bytes(),
     );
     out
+}
+
+/// A PDF of `n` pages, page `i` reading "page i".
+fn pdf_pages(n: usize) -> Vec<u8> {
+    let mut objs = vec![
+        "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
+        format!(
+            "<< /Type /Pages /Kids [{}] /Count {n} >>",
+            (0..n)
+                .map(|i| format!("{} 0 R", 4 + 2 * i))
+                .collect::<Vec<_>>()
+                .join(" ")
+        ),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned(),
+    ];
+    for i in 0..n {
+        objs.push(format!(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents {} 0 R /Resources << /Font << /F1 3 0 R >> >> >>",
+            5 + 2 * i
+        ));
+        objs.push(stream_obj(&format!(
+            "BT /F1 18 Tf 20 100 Td (page {}) Tj ET",
+            i + 1
+        )));
+    }
+    write_pdf(&objs)
 }
 
 fn minimal_pdf(text: &str) -> Vec<u8> {
@@ -137,6 +169,31 @@ fn pdf_text_with_glyph_ids_is_read_through_the_tounicode_map() {
     std::fs::write(&p, cid_pdf()).unwrap();
     let text = extract_text(&p).unwrap();
     assert!(text.contains("ABC A"), "{text:?}");
+}
+
+#[test]
+fn pdf_glyphs_become_words_and_lines() {
+    let dir = crate::tmp();
+    let p = dir.path().join("lines.pdf");
+    let content =
+        "BT /F1 18 Tf 20 150 Td (Hello) Tj 70 0 Td (world) Tj -70 -30 Td (Next) Tj ( line) Tj ET";
+    let font = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned();
+    std::fs::write(&p, pdf_with(content, &[font])).unwrap();
+    let text = extract_text(&p).unwrap();
+    assert!(text.contains("Hello world\nNext line"), "{text:?}");
+}
+
+#[test]
+fn pdf_pages_keep_their_order_when_read_in_parallel() {
+    let dir = crate::tmp();
+    let p = dir.path().join("many.pdf");
+    std::fs::write(&p, pdf_pages(40)).unwrap();
+    let text = extract_text(&p).unwrap();
+    let found: Vec<usize> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("page ")?.parse().ok())
+        .collect();
+    assert_eq!(found, (1..=40).collect::<Vec<_>>());
 }
 
 #[test]

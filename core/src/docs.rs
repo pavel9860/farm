@@ -71,26 +71,71 @@ pub fn extract_text(path: &Path) -> io::Result<String> {
 }
 
 fn pdf_text(path: &Path) -> io::Result<String> {
-    // The parser panics on some malformed files; contain that here.
-    let path = path.to_path_buf();
-    std::panic::catch_unwind(move || {
-        let doc = pdf_oxide::PdfDocument::open(&path).map_err(|e| e.to_string())?;
-        let pages = doc.page_count().map_err(|e| e.to_string())?;
-        let mut out = String::new();
-        for page in 0..pages {
+    let pages = pdf_oxide::PdfDocument::open(path)
+        .and_then(|doc| doc.page_count())
+        .map_err(|e| invalid(format!("PDF: {e}")))?;
+    let workers = std::thread::available_parallelism()
+        .map_or(1, usize::from)
+        .min(pages.max(1));
+    let chunk = pages.div_ceil(workers.max(1));
+    // Pages are independent: each worker opens its own copy of the document
+    // (a few milliseconds) and takes a run of `chunk` pages. The parser
+    // panics on some malformed files; a panic only loses that worker's pages.
+    let per_worker: Vec<Vec<(usize, String)>> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|w| scope.spawn(move || worker_pages(path, w * chunk, chunk, pages)))
+            .collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap_or_default())
+            .collect()
+    });
+    let mut text = vec![String::new(); pages];
+    for (page, t) in per_worker.into_iter().flatten() {
+        text[page] = t;
+    }
+    Ok(text.concat())
+}
+
+/// The text of the `len` pages from `first` (fewer at the end).
+fn worker_pages(path: &Path, first: usize, len: usize, pages: usize) -> Vec<(usize, String)> {
+    let Ok(doc) = pdf_oxide::PdfDocument::open(path) else {
+        return Vec::new();
+    };
+    (first..(first + len).min(pages))
+        .filter_map(|page| {
+            // Glyphs, not the library's layout analysis: that costs about
+            // seven times as much and reading needs only lines and words.
             // A page without extractable text (images, odd fonts) is skipped.
-            if let Ok(text) = doc.extract_text(page) {
-                out.push_str(&text);
+            let chars = doc.extract_chars(page).ok()?;
+            let mut text = String::new();
+            glyph_lines(&chars, &mut text);
+            Some((page, text))
+        })
+        .collect()
+}
+
+/// Appends a page of glyphs, in content order, as lines: a new line where
+/// the baseline moves by more than half a font size, a space where the
+/// gap to the previous glyph is over a fifth of one.
+fn glyph_lines(chars: &[pdf_oxide::layout::TextChar], out: &mut String) {
+    let mut prev: Option<&pdf_oxide::layout::TextChar> = None;
+    for c in chars {
+        if let Some(p) = prev {
+            let size = c.font_size.max(1.0);
+            if (c.origin_y - p.origin_y).abs() > size * 0.5 {
                 out.push('\n');
-            }
-            if out.len() > MAX_TEXT_BYTES * 2 {
-                break;
+            } else if c.origin_x - (p.origin_x + p.bbox.width) > size * 0.2
+                && !c.char.is_whitespace()
+                && !p.char.is_whitespace()
+            {
+                out.push(' ');
             }
         }
-        Ok::<_, String>(out)
-    })
-    .map_err(|_| invalid("cannot read this PDF"))?
-    .map_err(|e| invalid(format!("PDF: {e}")))
+        out.push(c.char);
+        prev = Some(c);
+    }
+    out.push('\n');
 }
 
 /// Text of the named parts, plus every part whose name starts with one of
