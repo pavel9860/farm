@@ -17,7 +17,7 @@ unicode-width = "0.2"
 toml = { version = "1.2", default-features = false, features = ["std", "parse", "display", "serde"] }
 chrono = { version = "0.4", default-features = false, features = ["alloc"] }
 regex = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 sha1 = "0.10"
 md-5 = "0.10"
 blake3 = "1"
