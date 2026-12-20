@@ -74,9 +74,12 @@ def send(data, settle=0.3):
 ok = wait_for(b"Name")
 if ok:
     send(b"\x1b[B")  # Down
-    send(b"\r", settle=1.5)  # Enter: into the directory; let the listing load
-    send(b"\x1b[18~")  # F7
-    ok = wait_for(b"Make folder")
+    send(b"\r", settle=0.3)  # Enter: into the directory
+    ok = wait_for(b"root/sub")  # the panel title shows the new folder
+    if ok:
+        pump(0.5)  # let the listing finish loading
+        send(b"\x1b[18~")  # F7
+        ok = wait_for(b"Make folder")
 if ok:
     send(b"newdir", settle=0.6)
     send(b"\r", settle=0.8)

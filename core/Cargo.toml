@@ -17,9 +17,9 @@ unicode-width = "0.2"
 toml = { version = "1.2", default-features = false, features = ["std", "parse", "display", "serde"] }
 chrono = { version = "0.4", default-features = false, features = ["alloc"] }
 regex = "1"
-sha2 = "0.10"
-sha1 = "0.10"
-md-5 = "0.10"
+sha2 = "0.11"
+sha1 = "0.11"
+md-5 = "0.11"
 blake3 = "1"
 tar = { version = "0.4", default-features = false }
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
@@ -34,7 +34,6 @@ russh-sftp = "4"
 tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "sync", "io-util", "macros"] }
 zeroize = "1"
 hmac = "0.13"
-sha1-11 = { package = "sha1", version = "0.11" }
 data-encoding = "2"
 
 [target.'cfg(unix)'.dependencies]
@@ -44,7 +43,7 @@ libc = "0.2"
 trash = "5"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",

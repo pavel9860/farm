@@ -74,7 +74,7 @@ fn hashed_match(entry: &str, name: &str) -> bool {
     let (Some(salt), Some(hash)) = (decode(salt), decode(hash)) else {
         return false;
     };
-    let Ok(mut mac) = Hmac::<sha1_11::Sha1>::new_from_slice(&salt) else {
+    let Ok(mut mac) = Hmac::<sha1::Sha1>::new_from_slice(&salt) else {
         return false;
     };
     mac.update(name.as_bytes());
@@ -267,7 +267,7 @@ mod tests {
     }
 
     fn hashed(name: &str, salt: &[u8]) -> String {
-        let mut mac = Hmac::<sha1_11::Sha1>::new_from_slice(salt).unwrap();
+        let mut mac = Hmac::<sha1::Sha1>::new_from_slice(salt).unwrap();
         mac.update(name.as_bytes());
         let hash = mac.finalize().into_bytes();
         format!(
